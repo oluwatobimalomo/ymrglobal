@@ -6,6 +6,61 @@ const apiKey = (import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY || '').trim();
 // database can legitimately return an empty list.
 const launchStories = [
   {
+    id: 'launch-first-retreat',
+    title: 'The First YMR: Three Days for Fire and Impact',
+    slug: 'the-first-ymr-2017-fire-and-impact',
+    excerpt: 'Inside the 2017 report: the gathering, prayer, teaching and ministry that shaped the first Young Ministers’ Retreat.',
+    category: 'YMR History',
+    cover_image: '/images/gallery/ymr-2017/ymr-2017-02.jpg',
+    cover_alt: 'Young ministers gathered at the first Young Ministers Retreat in 2017',
+    published_at: '2026-11-22T09:00:00Z',
+    body: `The first Young Ministers’ Retreat was held from December 29 to 31, 2017. Its theme, **“Fire for Needed Impact,”** captured the report’s central hope: bring young ministers together to seek God and return ready to serve their generation.
+
+The programme report describes a three-day gathering at the Redemption Camp Teens Auditorium, with prayer, worship, teaching and a prayer walk. It records 721 participants at the venue and more than 1,800 joining online. These are the figures published in the 2017 report, a snapshot of a first edition that reached beyond the room where it began.
+
+## A vision for impact
+
+The report describes YMR as a gathering for young ministers who wanted to see the Kingdom of God influence every field of life. Its stated vision was to bring young men and women together and set them on fire for impact in their generation.
+
+That language shaped the programme. Rather than treating ministry as something confined to a pulpit, the retreat invited participants to think about how faith could inform their service in churches, communities and public life. The aim was spiritual renewal joined to purposeful action.
+
+## A gathering across church communities
+
+The 2017 report lists participants from a range of Christian traditions and churches. It notes that about 11 per cent of participants were from outside RCCG and that 37 per cent came from locations outside Lagos. The report presents the gathering as a shared convocation, with volunteers also serving across denominational lines.
+
+The published overview records 721 participants at the venue, alongside more than 1,800 online participants. It also notes a near-even gender split: 46 per cent female and 54 per cent male. Together, these details give a picture of a retreat that welcomed a broad group of young people around a common purpose.
+
+## Three days shaped by prayer
+
+Prayer was central to the schedule. The report describes 24 hours of praying in the Holy Ghost, multiple sessions of prayer and worship, and a prayer walk around the camp. Participants also fasted during the three-day retreat.
+
+These were shared practices woven through the event rather than a single moment on the programme. They gave participants time to seek God together, pray for their communities and consider how to carry their convictions into daily life after the gathering.
+
+## Teaching for the journey
+
+The programme listed nine speakers and a series of sessions focused on spiritual life, character and service. Topics included **“Why Are You Tired Before You Start,” “Energy for the Journey,”** and **“Character for the Journey.”** Other sessions addressed the next generation, the gifts of the Spirit, consecration and prophetic ministry.
+
+The range of subjects reflected the retreat’s desire to strengthen both inner life and practical service. Participants were invited to consider endurance, integrity and how to use their gifts in the work they felt called to do.
+
+## Testimonies and ministry in practice
+
+The report collected personal testimonies and listed accounts of salvation, healing, fresh baptism in the Holy Ghost and spiritual gifts. These are presented here as experiences recorded by the 2017 report, not as a promise that every participant’s story will be the same.
+
+The retreat also held syndicate sessions, grouping participants around areas of ministry so they could pray and discuss how to serve more effectively. The listed areas included teaching, pastoral work, evangelism, media, business, family, music and the arts, politics and administration, and outreach to people in vulnerable circumstances.
+
+This practical strand connected the retreat’s spiritual focus with the different settings where participants hoped to serve. It made space for people to think together about their particular gifts, responsibilities and communities.
+
+## Looking beyond the first edition
+
+In its closing section, the report looked ahead to a planned 2018 retreat with the theme **“Explosive Exploit.”** It also described plans for a Soul Winners Conference and a monthly gathering for prayer in the Holy Ghost. The document closes by thanking the leadership and volunteers who supported the first event.
+
+The 2017 report preserves the details of an early gathering: its theme, the people who came, the sessions they shared and the plans they carried forward. It offers a record of how the Young Ministers’ Retreat began—and a reminder that a vision becomes a movement through people who keep showing up to pray, learn and serve.
+
+Today, YMR continues that story as a global gathering. The tenth Nigerian edition, **City Takers**, is scheduled for December 26–30, 2026.
+
+[Register for YMR 2026](/register)`,
+  },
+  {
     id: 'launch-vision',
     title: 'YMR Global: Introducing The Vision',
     slug: 'ymr-global-introducing-the-vision',

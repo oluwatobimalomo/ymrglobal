@@ -18,3 +18,9 @@ const articleData = { '@context': 'https://schema.org', '@type': 'BlogPosting', 
   <BlogFooter />
 </SiteLayout>
 
+<script>
+  import { addBlogArticleToc } from '../../scripts/blog-article-toc.js';
+  const article = document.querySelector('.article-page--static article');
+  if (article instanceof HTMLElement) addBlogArticleToc(article);
+</script>
+

@@ -8,11 +8,22 @@
 .article-header time{color:var(--muted);font-size:.82rem}
 .article-cover{width:100%;margin:0 auto clamp(32px,5vw,52px);overflow:hidden;border-radius:16px;background:var(--surface)}
 .article-cover img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:center}
+.article-reader{display:grid;grid-template-columns:minmax(0,190px) minmax(0,720px);gap:clamp(28px,5vw,72px);justify-content:center;align-items:start}
+.article-toc{position:sticky;top:100px;align-self:start;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.article-toc summary{display:flex;min-height:42px;align-items:center;color:var(--ink);font-size:.88rem;font-weight:750;cursor:pointer;list-style:none}
+.article-toc summary::-webkit-details-marker{display:none}
+.article-toc summary::after{margin-inline-start:auto;color:var(--muted);content:'+'}
+.article-toc[open] summary::after{content:'−'}
+.article-toc nav{padding-top:8px}
+.article-toc ol{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+.article-toc a{display:block;padding:7px 0;color:var(--muted);font-size:.8rem;line-height:1.4;text-decoration:none}
+.article-toc a:hover{color:var(--ember-ink);text-decoration:underline;text-underline-offset:3px}
 .article-body{max-width:720px;margin:0 auto;color:var(--ink);font-size:1.08rem;line-height:1.8;overflow-wrap:anywhere}
-.article-body h2,.article-body h3{margin:1.8em 0 .65em;font:620 clamp(1.45rem,3vw,1.8rem)/1.15 var(--display);letter-spacing:-.04em;text-wrap:balance}
+.article-body h2,.article-body h3{margin:1.8em 0 .65em;font:620 clamp(1.45rem,3vw,1.8rem)/1.15 var(--display);letter-spacing:-.04em;text-wrap:balance;scroll-margin-top:100px}
 .article-body p{margin:0 0 1.2em;text-wrap:pretty}
 .article-body img,.article-body video{display:block;width:100%;height:auto;margin:28px 0;border-radius:12px}
 .article-body a{color:var(--ember-ink);text-decoration:underline;text-decoration-thickness:from-font;text-underline-offset:3px}
 .article-body ul,.article-body ol{padding-inline-start:1.35em;margin:0 0 1.3em}
 .article-back--bottom{margin-top:38px}
 @media(max-width:600px){.article-page{padding-top:24px}.article-header{margin-top:28px;text-align:start}.article-header h1{font-size:clamp(2.3rem,11vw,3.4rem)}.article-cover{border-radius:12px}.article-body{font-size:1rem;line-height:1.75}}
+@media(max-width:680px){.article-reader{grid-template-columns:minmax(0,1fr);gap:22px}.article-toc{position:static}.article-toc summary{min-height:44px}.article-body{max-width:720px}}

@@ -14,6 +14,8 @@ const apiKey = (import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY || '').trim();
   <BlogFooter />
 </SiteLayout>
 <script>
+  import { addBlogArticleToc } from '../../scripts/blog-article-toc.js';
+
   const root = document.querySelector('[data-blog-article]');
   if (root instanceof HTMLElement) {
     const article = root.querySelector('[data-article-content]');
@@ -63,6 +65,7 @@ const apiKey = (import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY || '').trim();
         canonicalLink.href = canonicalUrl;
         const date = post.published_at ? new Date(post.published_at).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}) : '';
         article.innerHTML = `<header class="article-header"><span class="section-index">${escapeHtml(post.category || 'YMR BLOG')}</span><h1>${escapeHtml(post.title)}</h1><p>${escapeHtml(post.excerpt)}</p><time>${date}</time></header>${post.cover_image ? `<figure class="article-cover"><img src="${escapeHtml(post.cover_image)}" alt="${escapeHtml(post.cover_alt || '')}"></figure>` : ''}<div class="article-body">${markdown(post.body)}</div><a class="article-back article-back--bottom" href="/blog">← More stories</a>`;
+        addBlogArticleToc(article);
       } catch { article.innerHTML = '<p>This story could not be found. <a href="/blog">Return to the blog</a>.</p>'; }
     };
     load();
