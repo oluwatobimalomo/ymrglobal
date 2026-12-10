@@ -17,13 +17,13 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
 >
   <main id="main" class="bus-page" data-bus-page data-routes-endpoint={routesEndpoint} data-fleet-endpoint={fleetEndpoint} data-reservations-endpoint={reservationsEndpoint} data-availability-endpoint={availabilityEndpoint} data-api-key={supabaseKey}>
     <section class="bus-hero" aria-labelledby="bus-title">
-      <div class="bus-hero__topline"><span>YMR GLOBAL · RIDE TO THE RETREAT</span><span class="bus-hero__free"><i></i> FREE RESERVATION</span></div>
+      <div class="bus-hero__topline"><span>YMR GLOBAL · MISSION BUS RESERVATIONS</span><span class="bus-hero__free"><i></i> FREE RESERVATION</span></div>
       <div class="bus-hero__main">
         <div class="bus-hero__copy">
-          <p class="bus-hero__eyebrow"><span>YOUR JOURNEY</span><span>STARTS HERE</span></p>
-          <h1 id="bus-title">One ride.<br /><span>One revival.</span></h1>
-          <p class="bus-hero__intro">Choose your city, claim your seat, and let’s get to YMR together.</p>
-          <div class="bus-hero__dates"><span class="bus-date-icon" aria-hidden="true">↗</span><span><strong>26 or 27 December 2026</strong><small>Return journey · 30 December, after YMR</small></span></div>
+          <p class="bus-hero__eyebrow"><span>GET TO YMR 2026</span></p>
+          <h1 id="bus-title">Reserve your<br /><span>bus seat.</span></h1>
+          <p class="bus-hero__intro">Choose a departure route and an available seat. Reservations are free.</p>
+          <div class="bus-hero__dates"><span class="bus-date-icon" aria-hidden="true">↗</span><span><strong>26 or 27 December 2026</strong><small>Return trip · 30 December, after YMR</small></span></div>
         </div>
         <div class="bus-hero__route-art" aria-hidden="true">
           <div class="route-orbit route-orbit--one"></div><div class="route-orbit route-orbit--two"></div>
@@ -31,14 +31,14 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
           <div class="route-pin route-pin--start"><span></span><small>YOUR CITY</small></div>
           <div class="route-pin route-pin--end"><span>✦</span><small>YMR</small></div>
           <div class="route-bus-illustration"><span class="bus-art-window"></span><span class="bus-art-window"></span><span class="bus-art-window"></span><span class="bus-art-wheel"></span><span class="bus-art-wheel"></span><b>YMR</b></div>
-          <span class="route-art-caption">LET’S ROLL</span>
+          <span class="route-art-caption">YMR 2026</span>
         </div>
       </div>
       <div class="bus-hero__bottom"><span>18 ROUTES</span><span>·</span><span>51 MISSION BUSES</span><span>·</span><span>50 SEATS PER BUS</span></div>
     </section>
 
     <section class="bus-reserve" id="reserve" aria-labelledby="reserve-title">
-      <div class="bus-reserve__heading"><div><span class="bus-section-label">PICK YOUR RIDE</span><h2 id="reserve-title">Your seat is waiting.</h2></div><span class="bus-step-counter" data-step-counter>STEP 01 <i>/ 04</i></span></div>
+      <div class="bus-reserve__heading"><div><span class="bus-section-label">YMR 2026 TRANSPORT</span><h2 id="reserve-title">Reserve a seat.</h2></div><span class="bus-step-counter" data-step-counter>STEP 01 <i>/ 04</i></span></div>
 
       <div class="bus-stepper" aria-label="Reservation steps">
         <span class="is-active" data-step-indicator="0"><i>01</i> Route</span><b></b>
@@ -48,7 +48,7 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
       </div>
 
       <section class="bus-stage" data-stage="0" aria-labelledby="route-stage-title">
-        <div class="bus-stage__heading"><span class="bus-stage__index">01 / ROUTE</span><h3 id="route-stage-title">Where are you travelling from?</h3><p>Choose the city or route closest to you.</p></div>
+        <div class="bus-stage__heading"><span class="bus-stage__index">01 / ROUTE</span><h3 id="route-stage-title">Which route will you take?</h3><p>Select your departure city or route.</p></div>
         <label class="route-search"><span aria-hidden="true">⌕</span><input type="search" placeholder="Find your city or route" autocomplete="off" data-route-search aria-label="Search city or bus route" /></label>
         <div class="route-date-group"><span class="route-date-group__date">26 <small>DEC</small></span><div class="route-grid" data-routes-26></div></div>
         <div class="route-date-group"><span class="route-date-group__date">27 <small>DEC</small></span><div class="route-grid" data-routes-27></div></div>
@@ -62,7 +62,7 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
 
       <section class="bus-stage" data-stage="2" aria-labelledby="seat-stage-title" hidden>
         <div class="bus-stage__toolbar"><button class="bus-back-link" type="button" data-back-to-bus><span aria-hidden="true">←</span> Change bus</button><span class="bus-selected-summary" data-seat-summary></span></div>
-        <div class="bus-stage__heading"><span class="bus-stage__index">03 / YOUR SEAT</span><h3 id="seat-stage-title">Find your spot.</h3><p>Tap any open seat. Your seat number stays with you on the way home.</p></div>
+        <div class="bus-stage__heading"><span class="bus-stage__index">03 / YOUR SEAT</span><h3 id="seat-stage-title">Choose an available seat.</h3><p>Seat numbers are shown on the bus layout.</p></div>
         <div class="seat-legend"><span><i class="seat-dot seat-dot--open"></i>Available</span><span><i class="seat-dot seat-dot--selected"></i>Your pick</span><span><i class="seat-dot seat-dot--taken"></i>Taken</span></div>
         <div class="bus-layout" aria-label="50 seat bus layout">
           <div class="bus-layout__front"><span>FRONT OF BUS</span><span class="bus-wheel-icon" aria-hidden="true">◉</span><span>DRIVER</span></div>
@@ -75,7 +75,7 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
 
       <section class="bus-stage" data-stage="3" aria-labelledby="details-stage-title" hidden>
         <button class="bus-back-link" type="button" data-back-to-seat><span aria-hidden="true">←</span> Change seat</button>
-        <div class="bus-stage__heading"><span class="bus-stage__index">04 / YOUR DETAILS</span><h3 id="details-stage-title">Who’s coming along?</h3><p>Just the essentials, then your place is saved.</p></div>
+        <div class="bus-stage__heading"><span class="bus-stage__index">04 / YOUR DETAILS</span><h3 id="details-stage-title">Enter your contact details.</h3><p>We’ll use these details to manage your reservation.</p></div>
         <div class="details-ticket"><span class="details-ticket__mark">YMR <i>✦</i></span><span class="details-ticket__separator"></span><span><small>ROUTE</small><strong data-details-route>—</strong></span><span><small>BUS</small><strong data-details-bus>—</strong></span><span><small>SEAT</small><strong data-details-seat>—</strong></span></div>
         <form class="bus-contact-form" data-contact-form>
           <label for="traveller-name">Full name<input id="traveller-name" name="full_name" autocomplete="name" maxlength="120" placeholder="Name on your reservation" required /></label>
@@ -89,17 +89,17 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
       </section>
     </section>
 
-    <section class="bus-fine-print"><span class="bus-fine-print__spark">✳</span><p>Outbound buses leave on <strong>26 or 27 December</strong>, depending on your route. Return buses leave on <strong>30 December immediately after YMR</strong>.</p><span class="bus-fine-print__stamp">SEE YOU<br />AT YMR</span></section>
+    <section class="bus-fine-print"><span class="bus-fine-print__spark" aria-hidden="true">✳</span><p><strong>Travel dates:</strong> Outbound buses leave on <strong>26 or 27 December</strong>, depending on your route. Return buses leave on <strong>30 December immediately after YMR</strong>.</p></section>
   </main>
 
   <dialog class="bus-success-dialog" data-success-dialog aria-labelledby="bus-success-title" aria-describedby="bus-success-copy">
     <span class="bus-success-dialog__emoji" aria-hidden="true">🚌</span>
-    <span class="bus-success-kicker">SEAT RESERVED · ABSOLUTELY FREE</span>
-    <h2 id="bus-success-title">You’re going to YMR, <span data-success-name></span>!</h2>
-    <p id="bus-success-copy">Your seat is saved. Here’s your ride details:</p>
+    <span class="bus-success-kicker">FREE SEAT RESERVED</span>
+    <h2 id="bus-success-title">Reservation confirmed, <span data-success-name></span>.</h2>
+    <p id="bus-success-copy">Your bus and seat details are below.</p>
     <div class="success-ticket"><span><small>ROUTE</small><strong data-success-route></strong></span><span><small>BUS</small><strong data-success-bus></strong></span><span><small>SEAT</small><strong data-success-seat></strong></span></div>
     <p class="bus-success-date">Outbound <span data-success-date></span> · Return 30 December after YMR</p>
-    <button type="button" data-close-success>Brilliant, thank you! <span aria-hidden="true">✦</span></button>
+    <button type="button" data-close-success>Close <span aria-hidden="true">✦</span></button>
   </dialog>
 
   <script>
@@ -140,8 +140,8 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'route-card';
-      button.dataset.routeName = route.name.toLocaleLowerCase();
-      button.innerHTML = `<span class="route-card__index">${String(route.route_order).padStart(2, '0')}</span><span class="route-card__name"></span><span class="route-card__bottom"><span class="route-card__bus-count">${route.bus_count} ${route.bus_count === 1 ? 'BUS' : 'BUSES'}</span><span class="route-card__arrow" aria-hidden="true">↗</span></span>`;
+      button.dataset.routeName = route.route_name.toLocaleLowerCase();
+      button.innerHTML = `<span class="route-card__index">${String(route.route_order).padStart(2, '0')}</span><span class="route-card__name"></span><span class="route-card__bottom"><span class="route-card__bus-count">${route.bus_count} ${Number(route.bus_count) === 1 ? 'BUS' : 'BUSES'}</span><span class="route-card__arrow" aria-hidden="true">↗</span></span>`;
       button.querySelector('.route-card__name').textContent = route.route_name;
       button.addEventListener('click', () => chooseRoute(route));
       return button;
@@ -150,17 +150,34 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
     const paintRoutes = (filter = '') => {
       if (!route26Grid || !route27Grid) return;
       route26Grid.replaceChildren(); route27Grid.replaceChildren();
-      const query = filter.trim().toLocaleLowerCase();
-      fleet.filter((route) => !query || route.route_name.toLocaleLowerCase().includes(query)).forEach((route) => {
+      const query = String(filter || '').trim().toLocaleLowerCase();
+      const matches = fleet.filter((route) => {
+        const name = String(route?.route_name ?? route?.name ?? '').trim();
+        return name && (!query || name.toLocaleLowerCase().includes(query));
+      }).map((route) => ({
+        ...route,
+        route_name: String(route.route_name ?? route.name).trim(),
+        route_order: Number(route.route_order ?? route.id),
+        bus_count: Number(route.bus_count ?? route.buses ?? 0),
+      }));
+      matches.forEach((route) => {
         (route.departure_date === '2026-12-26' ? route26Grid : route27Grid).append(createRouteButton(route));
       });
+      if (!matches.length) {
+        const empty = document.createElement('p');
+        empty.className = 'bus-inline-status';
+        empty.textContent = query ? 'No routes match that search. Try another city name.' : 'No routes are available right now.';
+        route26Grid.append(empty);
+      }
     };
 
     const loadFleet = async () => {
       if (!fleetEndpoint || !apiKey) throw new Error('The reservation service is not configured yet. Please check back soon.');
       const response = await fetch(`${routesEndpoint}?select=route_name,route_order,departure_date,bus_count&order=route_order.asc`, { headers: { apikey: apiKey } });
       if (!response.ok) throw new Error('We could not load the bus routes right now. Please refresh to try again.');
-      fleet.push(...await response.json());
+      const routes = await response.json();
+      if (!Array.isArray(routes)) throw new Error('We could not read the bus routes. Please refresh to try again.');
+      fleet.push(...routes.filter((route) => route && typeof (route.route_name ?? route.name) === 'string' && Number.isFinite(Number(route.route_order ?? route.id))));
       paintRoutes();
       if (!fleet.length) throw new Error('Bus routes are not available right now.');
     };
