@@ -1,0 +1,367 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+
+const supabaseUrl = (import.meta.env.PUBLIC_SUPABASE_URL || '').trim().replace(/\/$/, '');
+const supabaseKey = (import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY || '').trim();
+const endpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/children_registrations` : '';
+---
+
+<SiteLayout
+  title="YMR 2026 Children Registration"
+  description="Register your child and/ward attending for YMR 2026."
+  current="children"
+>
+  <main id="main" class="children-page">
+    <section class="children-hero" aria-labelledby="children-title">
+      <div class="children-hero__art">
+        <img src="/images/children/city-takers-kids.png" alt="YMR 2026 - Children, December 26–30, 2026, at the Old Auditorium, Redemption City of God" width="1080" height="1350" fetchpriority="high" />
+      </div>
+      <div class="children-hero__copy">
+        <span class="children-kicker">YMR GLOBAL · CHILDREN</span>
+        <h1 id="children-title">Big faith.<br /><span>Little hearts.</span></h1>
+        <p>We’re excited your children and wards will be joining us at YMR 2026.</p>
+        <div class="children-event"><span>DECEMBER 26–30, 2026</span><span>OLD AUDITORIUM · REDEMPTION CITY OF GOD</span></div>
+        <a class="children-start" href="#children-form">Start child registration <span aria-hidden="true">↓</span></a>
+      </div>
+    </section>
+
+    <section class="children-form-section" id="children-form" aria-labelledby="form-title">
+      <div class="children-form-card" data-children-form-root>
+        <div class="children-form-heading">
+          <div><span class="children-kicker">LET’S GET TO KNOW THEM</span><h2 id="form-title">Child registration</h2></div>
+          <span class="children-form-mark" aria-hidden="true">✦</span>
+        </div>
+        <div class="children-progress" aria-label="Form progress">
+          <div class="children-progress__meta"><span data-progress-label>Question 1 of 8</span><span data-progress-percent>13%</span></div>
+          <div class="children-progress__track" role="progressbar" aria-label="Registration progress" aria-valuemin="1" aria-valuemax="8" aria-valuenow="1" data-progress-bar><span data-progress-fill></span></div>
+        </div>
+
+        <form class="children-form" data-children-form data-endpoint={endpoint} data-api-key={supabaseKey} novalidate>
+          <section class="children-step" data-step="0" aria-labelledby="question-name">
+            <span class="children-step__number">01 <span>OF 08</span></span>
+            <label class="children-question" id="question-name" for="child-name">Full Name</label>
+            <p class="children-hint">Please use the name they’ll be registered under</p>
+            <input id="child-name" name="child_name" autocomplete="name" placeholder="Enter the child's full name" required maxlength="120" />
+          </section>
+          <section class="children-step" data-step="1" aria-labelledby="question-contact" hidden>
+            <span class="children-step__number">02 <span>OF 08</span></span>
+            <label class="children-question" id="question-contact" for="parent-contact">Phone Number</label>
+            <p></p>
+            <input id="parent-contact" name="parent_contact" type="tel" autocomplete="tel" placeholder="Parent's phone number" required maxlength="40" />
+          </section>
+          <section class="children-step" data-step="2" aria-labelledby="question-email" hidden>
+            <span class="children-step__number">03 <span>OF 08</span></span>
+            <label class="children-question" id="question-email" for="parent-email">Email Address</label>
+            <p class="children-hint"></p>
+            <input id="parent-email" name="parent_email" type="email" autocomplete="email" placeholder="you@example.com" required maxlength="200" />
+          </section>
+          <section class="children-step" data-step="3" aria-labelledby="question-age" hidden>
+            <span class="children-step__number">04 <span>OF 08</span></span>
+            <label class="children-question" id="question-age" for="child-age">Age</label>
+            <p class="children-hint"></p>
+            <div class="children-input-suffix"><input id="child-age" name="age" type="number" min="0" max="17" inputmode="numeric" placeholder="Age" required /><span>years old</span></div>
+          </section>
+          <section class="children-step" data-step="4" aria-labelledby="question-dob" hidden>
+            <span class="children-step__number">05 <span>OF 08</span></span>
+            <label class="children-question" id="question-dob" for="child-dob">Date of Birth?</label>
+            <p class="children-hint"></p>
+            <input id="child-dob" name="date_of_birth" type="date" autocomplete="bday" required />
+          </section>
+          <section class="children-step" data-step="5" aria-labelledby="question-denomination" hidden>
+            <span class="children-step__number">06 <span>OF 08</span></span>
+            <span class="children-question" id="question-denomination">Church denomination:</span>
+            <div class="children-choice-list">
+              <label><input type="radio" name="denomination" value="RCCG" required /><span>RCCG</span><i aria-hidden="true">✓</i></label>
+              <label><input type="radio" name="denomination" value="Others" /><span>Others</span><i aria-hidden="true">✓</i></label>
+            </div>
+            <div class="children-other" data-other-denomination hidden><label for="other-denomination">Please specify</label><input id="other-denomination" name="denomination_other" maxlength="120" placeholder="Name of denomination" /></div>
+          </section>
+          <section class="children-step" data-step="6" aria-labelledby="question-allergies" hidden>
+            <span class="children-step__number">07 <span>OF 08</span></span>
+            <span class="children-question" id="question-allergies">Does your child have any meal allergies?</span>
+            <p class="children-hint">Please tell us about allergies so the team can plan carefully.</p>
+            <div class="children-choice-list">
+              <label><input type="radio" name="has_meal_allergies" value="No" required /><span>No meal allergies</span><i aria-hidden="true">✓</i></label>
+              <label><input type="radio" name="has_meal_allergies" value="Yes" /><span>Yes</span><i aria-hidden="true">✓</i></label>
+            </div>
+            <div class="children-other" data-allergies-details hidden><label for="meal-allergies">Please describe the allergies</label><textarea id="meal-allergies" name="meal_allergies" rows="2" maxlength="1000" placeholder="List any allergies or dietary needs"></textarea></div>
+          </section>
+          <section class="children-step" data-step="7" aria-labelledby="question-quiz" hidden>
+            <span class="children-step__number">08 <span>OF 08</span></span>
+            <span class="children-question" id="question-quiz">Is your child interested in this year’s Bible Quiz?</span>
+            <div class="children-choice-list children-choice-list--inline">
+              <label><input type="radio" name="bible_quiz_interest" value="Yes" required /><span>Yes</span><i aria-hidden="true">✓</i></label>
+              <label><input type="radio" name="bible_quiz_interest" value="No" /><span>No</span><i aria-hidden="true">✓</i></label>
+            </div>
+          </section>
+
+          <label class="children-honeypot" aria-hidden="true">Leave this field empty<input name="website" tabindex="-1" autocomplete="off" /></label>
+          <div class="children-form-controls">
+            <button class="children-back" type="button" data-previous disabled><span aria-hidden="true">←</span> Back</button>
+            
+            <button class="children-next" type="button" data-next>Next <span aria-hidden="true">→</span></button>
+            <button class="children-next" type="submit" data-submit hidden>Submit registration <span aria-hidden="true">✓</span></button>
+          </div>
+          <p class="children-status" data-status role="status" aria-live="polite">Your information will only be used to coordinate your child’s YMR attendance.</p>
+        </form>
+        <section class="children-complete" data-success-screen hidden aria-labelledby="children-complete-title">
+          <span class="children-complete__emoji" aria-hidden="true">🎉</span>
+          <span class="children-kicker">YMR 2026 CHILDREN SESSION · ALL SET</span>
+          <h3 id="children-complete-title">Thanks for signing up!</h3>
+          <p>This registration has been received. We can’t wait to welcome you to YMR 2026.</p>
+          <button class="children-next" type="button" data-start-another>Register another child <span aria-hidden="true">↻</span></button>
+          <a class="children-home-link" href="/">Return to YMR home <span aria-hidden="true">→</span></a>
+        </section>
+      </div>
+      <p class="children-privacy">A parent or guardian should complete this form. See our <a href="/privacy">Privacy Policy</a> for how we handle information.</p>
+    </section>
+  </main>
+
+  <dialog class="children-success-dialog" data-success-dialog aria-labelledby="success-title" aria-describedby="success-description">
+    <span class="children-success-dialog__emoji" aria-hidden="true">🥳</span>
+    <span class="children-kicker">REGISTRATION COMPLETE</span>
+    <h2 id="success-title">See you at YMR 2026, City Taker!</h2>
+    <p id="success-description">Thanks for registering your child for the children sessions of YMR 2026. <br><br>We’ve received your response.</p>
+    <div class="children-success-dialog__actions">
+      <button type="button" data-dismiss-success>Done</button>
+      <button type="button" data-start-another>Register another child <span aria-hidden="true">↻</span></button>
+    </div>
+  </dialog>
+
+  <script>
+    const form = document.querySelector('[data-children-form]');
+    const steps = [...(form?.querySelectorAll('[data-step]') || [])];
+    const previous = form?.querySelector('[data-previous]');
+    const next = form?.querySelector('[data-next]');
+    const submit = form?.querySelector('[data-submit]');
+    const status = form?.querySelector('[data-status]');
+    const progressLabel = form?.querySelector('[data-progress-label]');
+    const progressPercent = form?.querySelector('[data-progress-percent]');
+    const progressBar = form?.querySelector('[data-progress-bar]');
+    const progressFill = form?.querySelector('[data-progress-fill]');
+    const otherDenomination = form?.querySelector('[data-other-denomination]');
+    const denominationDetail = form?.querySelector('[name="denomination_other"]');
+    const allergyDetails = form?.querySelector('[data-allergies-details]');
+    const allergyInput = form?.querySelector('[name="meal_allergies"]');
+    const honeypot = form?.querySelector('[name="website"]');
+    const successDialog = document.querySelector('[data-success-dialog]');
+    const successScreen = document.querySelector('[data-success-screen]');
+    let currentStep = 0;
+
+    const updateStep = (index, focus = true) => {
+      currentStep = index;
+      steps.forEach((step, stepIndex) => { step.hidden = stepIndex !== index; });
+      const count = steps.length;
+      const percent = Math.round(((index + 1) / count) * 100);
+      if (progressLabel) progressLabel.textContent = `Question ${index + 1} of ${count}`;
+      if (progressPercent) progressPercent.textContent = `${percent}%`;
+      if (progressBar) progressBar.setAttribute('aria-valuenow', String(index + 1));
+      if (progressFill instanceof HTMLElement) progressFill.style.width = `${percent}%`;
+      if (previous instanceof HTMLButtonElement) previous.disabled = index === 0;
+      if (next instanceof HTMLButtonElement) next.hidden = index === count - 1;
+      if (submit instanceof HTMLButtonElement) submit.hidden = index !== count - 1;
+      if (focus) steps[index]?.querySelector('input:not([type="radio"]), textarea, input[type="radio"]')?.focus({ preventScroll: true });
+    };
+
+    const stepIsValid = () => {
+      const active = steps[currentStep];
+      if (!active) return false;
+      if (currentStep === 5 && denominationDetail instanceof HTMLInputElement) {
+        const otherSelected = form.querySelector('[name="denomination"]:checked')?.value === 'Others';
+        denominationDetail.required = otherSelected;
+      }
+      if (currentStep === 6 && allergyInput instanceof HTMLTextAreaElement) {
+        const allergiesSelected = form.querySelector('[name="has_meal_allergies"]:checked')?.value === 'Yes';
+        allergyInput.required = allergiesSelected;
+      }
+      const fields = [...active.querySelectorAll('input, textarea')].filter((field) => !field.disabled && field.type !== 'hidden');
+      for (const field of fields) {
+        if (!field.checkValidity()) { field.reportValidity(); field.focus(); return false; }
+      }
+      return true;
+    };
+
+    next?.addEventListener('click', () => { if (stepIsValid()) updateStep(Math.min(currentStep + 1, steps.length - 1)); });
+    previous?.addEventListener('click', () => updateStep(Math.max(currentStep - 1, 0)));
+    form?.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && event.target instanceof HTMLInputElement && event.target.type !== 'radio' && currentStep < steps.length - 1) {
+        event.preventDefault();
+        if (stepIsValid()) updateStep(currentStep + 1);
+      }
+    });
+
+    form?.querySelectorAll('[name="denomination"]').forEach((input) => input.addEventListener('change', () => {
+      const show = form.querySelector('[name="denomination"]:checked')?.value === 'Others';
+      if (otherDenomination instanceof HTMLElement) otherDenomination.hidden = !show;
+      if (!show && denominationDetail instanceof HTMLInputElement) { denominationDetail.value = ''; denominationDetail.required = false; }
+      if (show && denominationDetail instanceof HTMLInputElement) { denominationDetail.required = true; denominationDetail.focus(); }
+    }));
+    form?.querySelectorAll('[name="has_meal_allergies"]').forEach((input) => input.addEventListener('change', () => {
+      const show = form.querySelector('[name="has_meal_allergies"]:checked')?.value === 'Yes';
+      if (allergyDetails instanceof HTMLElement) allergyDetails.hidden = !show;
+      if (!show && allergyInput instanceof HTMLTextAreaElement) { allergyInput.value = ''; allergyInput.required = false; }
+      if (show && allergyInput instanceof HTMLTextAreaElement) { allergyInput.required = true; allergyInput.focus(); }
+    }));
+
+    const startAnotherRegistration = () => {
+      if (!(form instanceof HTMLFormElement)) return;
+      form.reset();
+      form.hidden = false;
+      if (successScreen instanceof HTMLElement) successScreen.hidden = true;
+      if (otherDenomination instanceof HTMLElement) otherDenomination.hidden = true;
+      if (allergyDetails instanceof HTMLElement) allergyDetails.hidden = true;
+      if (denominationDetail instanceof HTMLInputElement) denominationDetail.required = false;
+      if (allergyInput instanceof HTMLTextAreaElement) allergyInput.required = false;
+      if (status) status.textContent = 'Your information will only be used to coordinate your child’s YMR attendance.';
+      updateStep(0);
+      document.querySelector('#children-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+
+    document.querySelectorAll('[data-start-another]').forEach((button) => button.addEventListener('click', () => {
+      if (successDialog instanceof HTMLDialogElement && successDialog.open) successDialog.close();
+      startAnotherRegistration();
+    }));
+    document.querySelector('[data-dismiss-success]')?.addEventListener('click', () => {
+      if (successDialog instanceof HTMLDialogElement) successDialog.close();
+    });
+
+    form?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!stepIsValid()) return;
+      if (honeypot instanceof HTMLInputElement && honeypot.value.trim()) return;
+      const endpoint = form.dataset.endpoint || '';
+      const apiKey = form.dataset.apiKey || '';
+      if (!endpoint || !apiKey) {
+        if (status) status.textContent = 'Online registration is being set up. Please contact info@ymrglobal.org to register your child.';
+        return;
+      }
+      if (submit instanceof HTMLButtonElement) submit.disabled = true;
+      if (previous instanceof HTMLButtonElement) previous.disabled = true;
+      if (status) status.textContent = 'Sending registration…';
+      const data = new FormData(form);
+      const values = Object.fromEntries([...data.entries()].filter(([key]) => key !== 'website'));
+      values.age = Number(values.age);
+      values.denomination_other = values.denomination === 'Others' ? values.denomination_other : null;
+      values.meal_allergies = values.has_meal_allergies === 'Yes' ? values.meal_allergies : null;
+      delete values.has_meal_allergies;
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+          body: JSON.stringify(values),
+        });
+        if (!response.ok) throw new Error('Registration submission failed');
+        form.hidden = true;
+        if (successScreen instanceof HTMLElement) successScreen.hidden = false;
+        if (successDialog instanceof HTMLDialogElement) successDialog.showModal();
+      } catch {
+        if (status) status.textContent = 'We could not send the registration just now. Please try again or contact info@ymrglobal.org.';
+      } finally {
+        if (submit instanceof HTMLButtonElement) submit.disabled = false;
+        if (previous instanceof HTMLButtonElement) previous.disabled = currentStep === 0;
+      }
+    });
+    updateStep(0, false);
+  </script>
+
+  <style>
+    .children-page { --kids-coral: #f44e18; --kids-lime: #b9f51b; --kids-blue: #1767ed; --kids-ink: #171727; overflow: hidden; background: #fff9ed; color: var(--kids-ink); }
+    .children-hero { display: grid; width: min(1440px, calc(100% - 48px)); min-height: 660px; grid-template-columns: minmax(290px, .8fr) minmax(0, 1.2fr); align-items: center; gap: clamp(34px, 7vw, 100px); margin-inline: auto; padding-block: clamp(38px, 6vw, 76px); }
+    .children-hero__art { position: relative; max-width: 500px; margin: 0 auto; padding: 9px; border: 1px solid rgba(23,23,39,.08); border-radius: 24px; background: white; box-shadow: 0 24px 70px rgba(72,49,16,.13); transform: rotate(-2deg); }
+    .children-hero__art::before { position: absolute; z-index: 0; inset: 16px; border-radius: 17px; background: linear-gradient(135deg, var(--kids-lime), var(--kids-blue), var(--kids-coral)); content: ''; transform: rotate(4deg); }
+    .children-hero__art img { position: relative; z-index: 1; display: block; width: 100%; height: auto; border-radius: 16px; }
+    .children-hero__copy { max-width: 700px; }
+    .children-kicker { display: inline-flex; align-items: center; gap: 8px; color: #6b5d39; font-size: 10px; font-weight: 850; letter-spacing: .15em; }
+    .children-kicker::before { width: 22px; height: 4px; border-radius: 4px; background: var(--kids-coral); content: ''; }
+    .children-hero h1 { margin: 18px 0 22px; font: 850 clamp(3.5rem, 8vw, 7.4rem)/.88 var(--display); letter-spacing: -.085em; }
+    .children-hero h1 span { color: var(--kids-blue); }
+    .children-hero__copy > p { max-width: 600px; margin: 0; color: #514f57; font-size: clamp(1rem, 1.5vw, 1.25rem); line-height: 1.7; }
+    .children-event { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 26px; }
+    .children-event span { padding: 9px 12px; border: 1px solid rgba(23,23,39,.12); border-radius: 999px; background: white; color: #4f4a43; font-size: 9px; font-weight: 800; letter-spacing: .08em; }
+    .children-start { display: inline-flex; min-height: 52px; align-items: center; gap: 18px; margin-top: 30px; padding: 0 20px; border-radius: 10px; background: var(--kids-coral); color: white; font-size: 13px; font-weight: 800; box-shadow: 0 8px 18px rgba(244,78,24,.2); transition: transform .18s ease, box-shadow .18s ease; }
+    .children-start:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(244,78,24,.25); }
+    .children-form-section { position: relative; isolation: isolate; overflow: hidden; padding: clamp(50px, 8vw, 100px) 24px 72px; background: linear-gradient(160deg, #edf4ff 0%, #fff 58%, #fff4ec 100%); }
+    .children-form-section::before, .children-form-section::after { position: absolute; z-index: -1; top: 0; bottom: 0; width: 50%; background-position: center; background-size: cover; content: ''; opacity: .23; }
+    .children-form-section::before { left: 0; background-image: linear-gradient(90deg, rgba(242,247,255,.08), rgba(242,247,255,.52)), url('/images/children/city-takers-kids-moment-1.png'); }
+    .children-form-section::after { right: 0; background-image: linear-gradient(270deg, rgba(255,247,239,.08), rgba(255,247,239,.56)), url('/images/children/city-takers-kids-moment-2.png'); }
+    .children-form-card { position: relative; z-index: 1; width: min(760px, 100%); min-height: 460px; margin-inline: auto; padding: clamp(22px, 5vw, 50px); border: 1px solid rgba(23,23,39,.11); border-radius: 22px; background: rgba(255,255,255,.96); box-shadow: 0 22px 65px rgba(21,43,86,.13); backdrop-filter: blur(5px); }
+    .children-form-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+    .children-form-heading h2 { margin: 7px 0 0; font: 750 clamp(1.55rem, 4vw, 2.1rem)/1.1 var(--display); letter-spacing: -.06em; }
+    .children-form-mark { color: var(--kids-coral); font-size: 36px; }
+    .children-progress { margin-top: 28px; }
+    .children-progress__meta { display: flex; justify-content: space-between; margin-bottom: 8px; color: #605b62; font-size: 11px; font-weight: 700; }
+    .children-progress__track { height: 7px; overflow: hidden; border-radius: 999px; background: #eceef2; }
+    .children-progress__track span { display: block; width: 12.5%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--kids-blue), #7849ee, var(--kids-coral)); transition: width .28s ease; }
+    .children-step { min-height: 266px; padding-top: 34px; animation: kids-step-in .24s ease both; }
+    .children-step[hidden] { display: none; }
+    @keyframes kids-step-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .children-step__number { display: block; margin-bottom: 13px; color: var(--kids-coral); font-size: 10px; font-weight: 850; letter-spacing: .12em; }
+    .children-step__number span { color: #98949a; }
+    .children-question { display: block; max-width: 610px; color: var(--kids-ink); font: 720 clamp(1.5rem, 4vw, 2.55rem)/1.14 var(--display); letter-spacing: -.055em; }
+    .children-hint { margin: 9px 0 19px; color: #726f76; font-size: 12px; line-height: 1.55; }
+    .children-step > input, .children-other input, .children-other textarea, .children-input-suffix input { width: 100%; min-height: 54px; padding: 13px 15px; border: 1px solid #d7d9df; border-radius: 10px; background: #fff; color: var(--kids-ink); font: 500 15px/1.4 var(--display); }
+    .children-step > input:focus-visible, .children-other :is(input,textarea):focus-visible, .children-input-suffix input:focus-visible { outline: 3px solid rgba(23,103,237,.22); border-color: var(--kids-blue); }
+    .children-input-suffix { display: flex; align-items: center; gap: 12px; }
+    .children-input-suffix input { max-width: 200px; }
+    .children-input-suffix > span { color: #6c6870; font-size: 13px; }
+    .children-choice-list { display: grid; max-width: 570px; gap: 10px; margin-top: 20px; }
+    .children-choice-list--inline { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .children-choice-list label { position: relative; display: flex; min-height: 58px; align-items: center; gap: 13px; padding: 11px 15px; border: 1px solid #d7d9df; border-radius: 10px; cursor: pointer; transition: border-color .15s ease, background .15s ease; }
+    .children-choice-list label:has(input:checked) { border-color: var(--kids-blue); background: #f2f6ff; }
+    .children-choice-list input { width: 18px; height: 18px; accent-color: var(--kids-blue); }
+    .children-choice-list label > span { flex: 1; font-size: 14px; font-weight: 700; }
+    .children-choice-list i { color: var(--kids-blue); font-style: normal; opacity: 0; }
+    .children-choice-list input:checked ~ i { opacity: 1; }
+    .children-other { display: grid; max-width: 570px; gap: 7px; margin-top: 14px; }
+    .children-other[hidden] { display: none; }
+    .children-other label { color: #5d5961; font-size: 11px; font-weight: 750; }
+    .children-other textarea { resize: vertical; }
+    .children-form-controls { display: flex; min-height: 52px; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; border-top: 1px solid #ececf0; }
+    .children-back, .children-next { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 10px; padding: 0 16px; border: 0; border-radius: 9px; font: 700 12px var(--display); cursor: pointer; }
+    .children-back { background: #f0f1f4; color: #4f4c53; }
+    .children-back:disabled { opacity: .45; cursor: not-allowed; }
+    .children-next { min-width: 106px; background: var(--kids-blue); color: white; }
+    .children-next:hover { background: #0f52c4; }
+    .children-next[hidden] { display: none; }
+    .children-enter-hint { color: #96929a; font-size: 10px; }
+    .children-status { min-height: 18px; margin: 14px 0 0; color: #77727a; font-size: 11px; line-height: 1.5; }
+    .children-honeypot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .children-privacy { width: min(760px, 100%); margin: 17px auto 0; color: #706c73; font-size: 11px; text-align: center; }
+    .children-privacy a { color: #235fc5; text-decoration: underline; text-underline-offset: 2px; }
+    .children-complete { display: grid; min-height: 420px; align-content: center; justify-items: start; padding-block: 26px; animation: kids-step-in .3s ease both; }
+    .children-complete[hidden] { display: none; }
+    .children-complete__emoji { display: grid; width: 72px; height: 72px; place-items: center; margin-bottom: 21px; border-radius: 24px; background: #fff0d4; font-size: 38px; }
+    .children-complete h3 { max-width: 15ch; margin: 12px 0; font: 780 clamp(2rem, 5vw, 3.2rem)/1 var(--display); letter-spacing: -.07em; }
+    .children-complete p { max-width: 480px; margin: 0 0 23px; color: #66616b; font-size: 14px; line-height: 1.65; }
+    .children-complete > .children-next { min-height: 48px; }
+    .children-home-link { display: inline-block; margin-top: 15px; color: #235fc5; font-size: 12px; font-weight: 750; text-underline-offset: 3px; }
+    .children-success-dialog { width: min(440px, calc(100vw - 28px)); margin: auto; padding: 34px; border: 1px solid rgba(23,23,39,.12); border-radius: 24px; background: #fffdf8; color: var(--kids-ink); text-align: center; box-shadow: 0 28px 90px rgba(13,21,42,.26); }
+    .children-success-dialog::backdrop { background: rgba(21,25,40,.58); backdrop-filter: blur(6px); }
+    .children-success-dialog[open] { animation: kids-dialog-in .25s cubic-bezier(.2,.7,.25,1) both; }
+    @keyframes kids-dialog-in { from { opacity: 0; transform: translateY(12px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .children-success-dialog__emoji { display: grid; width: 78px; height: 78px; place-items: center; margin: 0 auto 17px; border-radius: 26px; background: linear-gradient(145deg, #eaf4ff, #fff0d6); font-size: 43px; }
+    .children-success-dialog .children-kicker { justify-content: center; }
+    .children-success-dialog .children-kicker::before { display: none; }
+    .children-success-dialog h2 { margin: 10px 0; font: 780 clamp(2rem, 8vw, 2.8rem)/1 var(--display); letter-spacing: -.07em; }
+    .children-success-dialog p { margin: 0 auto; max-width: 34ch; color: #696570; font-size: 13px; line-height: 1.65; }
+    .children-success-dialog__actions { display: grid; gap: 9px; margin-top: 24px; }
+    .children-success-dialog__actions button { min-height: 46px; padding: 0 14px; border: 0; border-radius: 10px; background: #eef0f5; color: var(--kids-ink); font: 750 12px var(--display); cursor: pointer; }
+    .children-success-dialog__actions button:last-child { background: var(--kids-blue); color: white; }
+    .children-success-dialog__actions button:hover { filter: brightness(.96); }
+    @media (max-width: 760px) {
+      .children-hero { width: min(600px, calc(100% - 32px)); min-height: 0; grid-template-columns: 1fr; gap: 37px; padding-block: 30px 48px; }
+      .children-hero__art { width: min(76%, 330px); }
+      .children-hero__copy { text-align: center; }
+      .children-kicker { justify-content: center; }
+      .children-hero__copy > p { margin-inline: auto; }
+      .children-event { justify-content: center; }
+      .children-hero h1 { font-size: clamp(3.2rem, 15vw, 5.2rem); }
+      .children-form-section { padding-inline: 16px; }
+      .children-form-section::before, .children-form-section::after { width: 100%; opacity: .12; }
+      .children-form-section::after { display: none; }
+      .children-form-card { min-height: 430px; padding: 22px 18px; border-radius: 17px; }
+      .children-step { min-height: 260px; padding-top: 30px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .children-step, .children-progress__track span, .children-start, .children-success-dialog[open] { animation: none; transition: none; } }
+  </style>
+</SiteLayout>

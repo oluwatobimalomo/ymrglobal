@@ -11,6 +11,7 @@ const options = [
   { title: 'Attendee & Volunteer Registration', audience: 'ATTENDING OR SERVING', description: 'Join us at YMR 2026 or serve as a volunteer. Continue to the official attendee portal.', icon: 'users', kind: 'external', href: 'https://register.ymrglobal.org/', label: 'Open attendee portal' },
   { title: 'Campus Fellowship Leaders', audience: 'CAMPUS MINISTRY', description: 'Share your campus and fellowship details so we can connect with your ministry.', icon: 'book', kind: 'campus', label: 'Register as a campus leader' },
   { title: 'Pastors & Ministry Heads', audience: 'CHURCH LEADERSHIP', description: 'Tell us about your visit and any hospitality or logistics support you may need.', icon: 'hands', kind: 'pastors', label: 'Register as a ministry leader' },
+  { title: 'City Takers - Children', audience: 'CHILDREN ATTENDING YMR', description: 'Register a child for City Takers Kids with a quick, one-question-at-a-time form.', icon: 'users', kind: 'link', href: '/children', label: 'Register a child' },
 ];
 ---
 
@@ -34,7 +35,7 @@ const options = [
 
     <section class="registration-options section-wrap" aria-label="Registration options">
       {options.map((option, index) => option.kind === 'external' ? (
-        <a class="registration-option" href={option.href} target="_blank" rel="noopener noreferrer">
+      <a class="registration-option" href={option.href} target={option.kind === 'external' ? '_blank' : undefined} rel={option.kind === 'external' ? 'noopener noreferrer' : undefined}>
           <span class="registration-option__top"><span class="registration-option__icon"><Icon name={option.icon} size={23} /></span><span class="registration-option__index">0{index + 1}</span></span>
           <span class="registration-option__copy"><span class="registration-option__audience">{option.audience}</span><strong>{option.title}</strong><span>{option.description}</span></span>
           <span class="registration-option__action">{option.label}<Icon name="arrowRight" size={17} /></span>

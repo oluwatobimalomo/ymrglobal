@@ -45,6 +45,12 @@ if (root instanceof HTMLElement) {
       columns: [['created_at', 'Received'], ['host_name', 'Host name'], ['contact', 'Contact'], ['email', 'Email'], ['location_scope', 'Location'], ['country', 'Country'], ['geopolitical_zone', 'Geopolitical zone'], ['exact_address', 'Exact address']],
       displayColumns: [['host_name', 'Host name'], ['contact', 'Phone number'], ['email', 'Email address']],
     },
+    children: {
+      label: 'City Takers Kids', table: 'children_registrations',
+      fields: ['id', 'created_at', 'child_name', 'parent_contact', 'parent_email', 'age', 'date_of_birth', 'denomination', 'denomination_other', 'meal_allergies', 'bible_quiz_interest'],
+      columns: [['created_at', 'Received'], ['child_name', 'Child name'], ['parent_contact', 'Parent / guardian contact'], ['parent_email', 'Parent / guardian email'], ['age', 'Age'], ['date_of_birth', 'Date of birth'], ['denomination', 'Denomination'], ['denomination_other', 'Other denomination'], ['meal_allergies', 'Meal allergies'], ['bible_quiz_interest', 'Bible Quiz']],
+      displayColumns: [['child_name', 'Child name'], ['parent_contact', 'Parent contact'], ['parent_email', 'Parent email']],
+    },
   };
   let activeSession = null;
   let activeTab = 'pastors';
