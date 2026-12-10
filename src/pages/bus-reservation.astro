@@ -12,17 +12,17 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
 
 <SiteLayout
   title="YMR Bus Seat Reservation"
-  description="Reserve your free seat on a YMR mission bus to Redemption City, December 2026. Choose your route, bus, and seat."
+  description="Reserve your seat on a YMR bus to Redemption City, December 2026. Choose your route, bus, and seat."
   current="bus-reservation"
 >
   <main id="main" class="bus-page" data-bus-page data-routes-endpoint={routesEndpoint} data-fleet-endpoint={fleetEndpoint} data-reservations-endpoint={reservationsEndpoint} data-availability-endpoint={availabilityEndpoint} data-api-key={supabaseKey}>
     <section class="bus-hero" aria-labelledby="bus-title">
-      <div class="bus-hero__topline"><span>YMR GLOBAL · MISSION BUS RESERVATIONS</span><span class="bus-hero__free"><i></i> FREE RESERVATION</span></div>
+      <div class="bus-hero__topline"><span>YMR GLOBAL · BUS RESERVATIONS</span><span class="bus-hero__free"><i></i> BUS RESERVATION</span></div>
       <div class="bus-hero__main">
         <div class="bus-hero__copy">
           <p class="bus-hero__eyebrow"><span>GET TO YMR 2026</span></p>
           <h1 id="bus-title">Reserve your<br /><span>bus seat.</span></h1>
-          <p class="bus-hero__intro">Choose a departure route and an available seat. Reservations are free.</p>
+          <p class="bus-hero__intro">Choose a departure route and an available seat.</p>
           <div class="bus-hero__dates"><span class="bus-date-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg></span><span><strong>26 or 27 December 2026</strong><small>Return trip · 30 December, after YMR</small></span></div>
         </div>
         <div class="bus-hero__route-art" aria-hidden="true">
@@ -34,7 +34,7 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
           <span class="route-art-caption">YMR 2026</span>
         </div>
       </div>
-      <div class="bus-hero__bottom"><span>18 ROUTES</span><span>·</span><span>51 MISSION BUSES</span><span>·</span><span>50 SEATS PER BUS</span></div>
+      <div class="bus-hero__bottom"><span>18 ROUTES</span><span>·</span><span>51 BUSES</span><span>·</span><span>50 SEATS PER BUS</span></div>
     </section>
 
     <section class="bus-reserve" id="reserve" aria-labelledby="reserve-title">
