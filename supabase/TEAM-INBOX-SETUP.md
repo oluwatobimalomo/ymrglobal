@@ -4,7 +4,7 @@ Prayer and testimony teams use `/team/prayer` and `/team/testimonies`. Secretari
 
 ## One-time setup
 
-1. In the Supabase SQL Editor, run `schema.sql` if it has not already been applied, then run `registration-forms.sql`, `delegate-registration.sql`, `team-inbox-access.sql`, `secretariat-access.sql`, `children-registration.sql`, and `bus-seat-reservations.sql`. The registration migrations preserve public insert-only submissions while giving Secretariat members read access to registration responses.
+1. In the Supabase SQL Editor, run `schema.sql` if it has not already been applied, then run `registration-forms.sql`, `delegate-registration.sql`, `team-inbox-access.sql`, `secretariat-access.sql`, `children-registration.sql`, and `bus-seat-reservations.sql`. For an existing bus-reservation database, also run `bus-seat-reservations-refinement.sql` after the original bus migration. The registration migrations preserve public insert-only submissions while giving Secretariat members read access to registration responses.
 2. In Supabase Dashboard → Authentication → Users, create one Auth user per staff member. Do not enable public sign-ups for this purpose. Give each person an individual account rather than sharing credentials.
 3. Copy each account's UUID from the Users list.
 4. In the SQL Editor, assign each person to the appropriate team(s). Replace the example UUIDs before running:

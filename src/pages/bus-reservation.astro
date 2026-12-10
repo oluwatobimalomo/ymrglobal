@@ -23,13 +23,13 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
           <p class="bus-hero__eyebrow"><span>GET TO YMR 2026</span></p>
           <h1 id="bus-title">Reserve your<br /><span>bus seat.</span></h1>
           <p class="bus-hero__intro">Choose a departure route and an available seat. Reservations are free.</p>
-          <div class="bus-hero__dates"><span class="bus-date-icon" aria-hidden="true">↗</span><span><strong>26 or 27 December 2026</strong><small>Return trip · 30 December, after YMR</small></span></div>
+          <div class="bus-hero__dates"><span class="bus-date-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg></span><span><strong>26 or 27 December 2026</strong><small>Return trip · 30 December, after YMR</small></span></div>
         </div>
         <div class="bus-hero__route-art" aria-hidden="true">
           <div class="route-orbit route-orbit--one"></div><div class="route-orbit route-orbit--two"></div>
-          <div class="route-sun">✳</div><div class="route-line route-line--one"></div><div class="route-line route-line--two"></div>
+          <div class="route-line route-line--one"></div><div class="route-line route-line--two"></div>
           <div class="route-pin route-pin--start"><span></span><small>YOUR CITY</small></div>
-          <div class="route-pin route-pin--end"><span>✦</span><small>YMR</small></div>
+          <div class="route-pin route-pin--end"><span></span><small>YMR</small></div>
           <div class="route-bus-illustration"><span class="bus-art-window"></span><span class="bus-art-window"></span><span class="bus-art-window"></span><span class="bus-art-wheel"></span><span class="bus-art-wheel"></span><b>YMR</b></div>
           <span class="route-art-caption">YMR 2026</span>
         </div>
@@ -55,50 +55,49 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
       </section>
 
       <section class="bus-stage" data-stage="1" aria-labelledby="bus-stage-title" hidden>
-        <button class="bus-back-link" type="button" data-back-to-route aria-label="Back to route selection"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path></svg><span>Back</span></button>
-        <div class="bus-stage__heading"><span class="bus-stage__index">02 / BUS</span><h3 id="bus-stage-title">Choose a bus for <span data-picked-route></span></h3><p>Select one of the buses assigned to this route.</p></div>
+        <button class="bus-back-link" type="button" data-back-to-route aria-label="Back to route selection"><span>Back</span></button>
+        <div class="bus-stage__top"><div class="bus-stage__heading"><span class="bus-stage__index">02 / BUS</span><h3 id="bus-stage-title">Choose a bus for <span data-picked-route></span></h3><p>Select one of the buses assigned to this route.</p></div><aside class="departure-date-card"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg><span><small>DEPARTS:</small><strong data-departure-date></strong></span></aside></div>
         <div class="bus-list" data-bus-list></div>
       </section>
 
       <section class="bus-stage" data-stage="2" aria-labelledby="seat-stage-title" hidden>
-        <div class="bus-stage__toolbar"><button class="bus-back-link" type="button" data-back-to-bus aria-label="Back to bus selection"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path></svg><span>Back</span></button><span class="bus-selected-summary" data-seat-summary></span></div>
+        <div class="bus-stage__toolbar"><button class="bus-back-link" type="button" data-back-to-bus aria-label="Back to bus selection"><span>Back</span></button><span class="bus-selected-summary" data-seat-summary></span></div>
         <div class="bus-stage__heading"><span class="bus-stage__index">03 / SEAT</span><h3 id="seat-stage-title">Select a seat.</h3><p>Choose any seat marked available.</p></div>
         <div class="seat-legend"><span><i class="seat-dot seat-dot--open"></i>Available</span><span><i class="seat-dot seat-dot--selected"></i>Your pick</span><span><i class="seat-dot seat-dot--taken"></i>Taken</span></div>
         <div class="bus-layout" aria-label="50 seat bus layout">
-          <div class="bus-layout__front"><span>FRONT</span><svg class="bus-wheel-icon" viewBox="0 0 32 32" aria-label="Driver position"><circle cx="16" cy="16" r="11"></circle><circle cx="16" cy="16" r="3"></circle><path d="M16 5v8m-9 5 7-2m11 2-7-2"></path></svg><span>DRIVER</span></div>
+          <div class="bus-layout__front"><span>DRIVER</span><svg class="bus-wheel-icon" viewBox="0 0 32 32" aria-label="Driver position"><circle cx="16" cy="16" r="11"></circle><circle cx="16" cy="16" r="3"></circle><path d="M16 5v8m-9 5 7-2m11 2-7-2"></path></svg><span>FRONT OF BUS</span></div>
           <div class="seat-grid" data-seat-grid role="group" aria-label="Choose a seat"></div>
           <div class="bus-layout__rear"><span>REAR OF BUS</span><span>EMERGENCY EXIT</span></div>
         </div>
-        <div class="seat-selection-bar" data-seat-selection hidden><div><span class="bus-section-label">SELECTED SEAT</span><strong data-selected-seat-number>—</strong></div><button class="bus-continue" type="button" data-continue-details>Continue <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button></div>
+        <div class="seat-selection-bar" data-seat-selection hidden><div><span class="bus-section-label">SELECTED SEAT</span><strong data-selected-seat-number>—</strong></div><button class="bus-continue" type="button" data-continue-details>Continue</button></div>
         <p class="bus-seat-note" data-seat-note role="status" aria-live="polite"></p>
       </section>
 
       <section class="bus-stage" data-stage="3" aria-labelledby="details-stage-title" hidden>
-        <button class="bus-back-link" type="button" data-back-to-seat aria-label="Back to seat selection"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path></svg><span>Back</span></button>
+        <button class="bus-back-link" type="button" data-back-to-seat aria-label="Back to seat selection"><span>Back</span></button>
         <div class="bus-stage__heading"><span class="bus-stage__index">04 / DETAILS</span><h3 id="details-stage-title">Your details.</h3><p>Enter your contact information to confirm the reservation.</p></div>
-        <div class="details-ticket"><span class="details-ticket__mark">YMR <i>✦</i></span><span class="details-ticket__separator"></span><span><small>ROUTE</small><strong data-details-route>—</strong></span><span><small>BUS</small><strong data-details-bus>—</strong></span><span><small>SEAT</small><strong data-details-seat>—</strong></span></div>
+        <div class="details-ticket"><span class="details-ticket__logos"><img src="/images/brand/ymr-site-logo.png" alt="YMR" /><img src="/images/brand/ymr-at-10-logo.webp" alt="YMR at 10" /></span><span class="details-ticket__separator"></span><span><small>ROUTE</small><strong data-details-route>—</strong></span><span><small>BUS</small><strong data-details-bus>—</strong></span><span><small>SEAT</small><strong data-details-seat>—</strong></span></div>
         <form class="bus-contact-form" data-contact-form>
           <label for="traveller-name">Full name<input id="traveller-name" name="full_name" autocomplete="name" maxlength="120" placeholder="Name on your reservation" required /></label>
           <label for="traveller-phone">Phone number<input id="traveller-phone" name="phone_number" type="tel" autocomplete="tel" maxlength="40" placeholder="e.g. +234 801 234 5678" required /></label>
           <label for="traveller-email">Email address<input id="traveller-email" name="email" type="email" autocomplete="email" maxlength="200" placeholder="you@example.com" required /></label>
           <label class="bus-honeypot" aria-hidden="true">Leave blank<input name="website" tabindex="-1" autocomplete="off" /></label>
-          <p class="bus-contact-note">Your reservation is <strong>absolutely free.</strong> No payment is required.</p>
-          <button class="bus-confirm" type="submit" data-confirm-button>Reserve my free seat <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button>
+          <button class="bus-confirm" type="submit" data-confirm-button>Research Seat</button>
           <p class="bus-form-status" data-form-status role="status" aria-live="polite"></p>
         </form>
       </section>
     </section>
 
-    <section class="bus-fine-print"><span class="bus-fine-print__spark" aria-hidden="true">✳</span><p><strong>Travel dates:</strong> Outbound buses leave on <strong>26 or 27 December</strong>, depending on your route. Return buses leave on <strong>30 December immediately after YMR</strong>.</p></section>
+    <section class="bus-fine-print" aria-label="Travel dates"><p><strong>Outbound</strong><span>26 December for routes departing on the 26th; 27 December for routes departing on the 27th.</span></p><p><strong>Return</strong><span>30 December, immediately after YMR.</span></p></section>
   </main>
 
   <dialog class="bus-success-dialog" data-success-dialog aria-labelledby="bus-success-title" aria-describedby="bus-success-copy">
     <span class="bus-success-dialog__emoji" aria-hidden="true">🚌</span>
-    <span class="bus-success-kicker">FREE SEAT RESERVED</span>
-    <h2 id="bus-success-title">Reservation confirmed, <span data-success-name></span>.</h2>
+    <span class="bus-success-kicker">YOUR SEAT IS RESERVED</span>
+    <h2 id="bus-success-title">You’re about to be a City Taker, <span data-success-name></span>.</h2>
     <p id="bus-success-copy">Your bus and seat details are below.</p>
-    <div class="success-ticket"><span><small>ROUTE</small><strong data-success-route></strong></span><span><small>BUS</small><strong data-success-bus></strong></span><span><small>SEAT</small><strong data-success-seat></strong></span></div>
-    <p class="bus-success-date">Outbound <span data-success-date></span> · Return 30 December after YMR</p>
+    <div class="success-ticket"><span class="success-ticket__id"><small>TICKET ID</small><strong data-success-ticket></strong></span><span><small>ROUTE</small><strong data-success-route></strong></span><span><small>BUS</small><strong data-success-bus></strong></span><span><small>SEAT</small><strong data-success-seat></strong></span></div>
+    <p class="bus-success-date"><span>Outbound <span data-success-date></span></span><span>·</span><span>Return 30 December after YMR</span></p>
     <button type="button" data-close-success>Close</button>
   </dialog>
 
@@ -123,10 +122,10 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
     const fleet = [];
     const reservation = { route: null, bus: null, seat: null, occupied: new Set() };
     const dateLabel = (date) => new Intl.DateTimeFormat('en-NG', { day: 'numeric', month: 'long' }).format(new Date(`${date}T12:00:00`));
+    const departureLabel = (date) => { const day = Number(String(date).slice(-2)); const suffix = day % 10 === 1 && day !== 11 ? 'st' : day % 10 === 2 && day !== 12 ? 'nd' : day % 10 === 3 && day !== 13 ? 'rd' : 'th'; return `${day}${suffix} December`; };
+    const ticketId = (route, bus, seat) => `${route.route_code}-${String(bus.bus_number).padStart(2, '0')}-${String(seat).padStart(2, '0')}`;
     const seatLabel = (number) => `Seat ${String(number).padStart(2, '0')}`;
-    const arrowIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>';
     const busIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10"></path><path d="M4 16h16v3H4z"></path><path d="M7 19v2m10-2v2M7 8h10v5H7zM5 16h.01M19 16h.01"></path></svg>';
-    const diagonalIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg>';
 
     const showStage = (index) => {
       stages.forEach((stage, stageIndex) => { stage.hidden = index !== stageIndex; });
@@ -144,7 +143,7 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
       button.type = 'button';
       button.className = 'route-card';
       button.dataset.routeName = route.route_name.toLocaleLowerCase();
-      button.innerHTML = `<span class="route-card__index">ROUTE ${String(route.route_order).padStart(2, '0')}</span><span class="route-card__name"></span><span class="route-card__bottom"><span class="route-card__bus-count">${route.bus_count} ${Number(route.bus_count) === 1 ? 'BUS' : 'BUSES'}</span><span class="route-card__arrow">${diagonalIcon}</span></span>`;
+      button.innerHTML = `<span class="route-card__index">ROUTE ${String(route.route_order).padStart(2, '0')}</span><span class="route-card__name"></span><span class="route-card__bottom"><span class="route-card__bus-count">${route.bus_count} ${Number(route.bus_count) === 1 ? 'BUS' : 'BUSES'}</span></span>`;
       button.querySelector('.route-card__name').textContent = route.route_name;
       button.addEventListener('click', () => chooseRoute(route));
       return button;
@@ -176,7 +175,7 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
 
     const loadFleet = async () => {
       if (!fleetEndpoint || !apiKey) throw new Error('The reservation service is not configured yet. Please check back soon.');
-      const response = await fetch(`${routesEndpoint}?select=route_name,route_order,departure_date,bus_count&order=route_order.asc`, { headers: { apikey: apiKey } });
+      const response = await fetch(`${routesEndpoint}?select=route_name,route_code,route_order,departure_date,bus_count&order=route_order.asc`, { headers: { apikey: apiKey } });
       if (!response.ok) throw new Error('We could not load the bus routes right now. Please refresh to try again.');
       const routes = await response.json();
       if (!Array.isArray(routes)) throw new Error('We could not read the bus routes. Please refresh to try again.');
@@ -189,6 +188,8 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
       reservation.route = route; reservation.bus = null; reservation.seat = null;
       const picked = page?.querySelector('[data-picked-route]');
       if (picked) picked.textContent = route.route_name;
+      const date = page?.querySelector('[data-departure-date]');
+      if (date) date.textContent = departureLabel(route.departure_date);
       if (busList) busList.replaceChildren();
       showStage(1);
       try {
@@ -199,7 +200,7 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
         buses.forEach((bus) => {
           const card = document.createElement('button');
           card.type = 'button'; card.className = 'bus-choice';
-          card.innerHTML = `<span class="bus-choice__icon">${busIcon}</span><span class="bus-choice__text"><small>DEPARTS ${dateLabel(route.departure_date).toUpperCase()} · RETURNS 30 DEC</small><strong>Bus ${String(bus.bus_number).padStart(2, '0')}</strong><span>50 seats</span></span><span class="bus-choice__arrow">${diagonalIcon}</span>`;
+          card.innerHTML = `<span class="bus-choice__icon">${busIcon}</span><span class="bus-choice__text"><strong>${route.route_name} Bus ${bus.bus_number}</strong><span>50 seats</span></span>`;
           card.addEventListener('click', () => chooseBus(route, bus));
           busList.append(card);
         });
@@ -216,7 +217,7 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
       if (seatSelection instanceof HTMLElement) seatSelection.hidden = true;
       showStage(2);
       const summary = page?.querySelector('[data-seat-summary]');
-      if (summary) summary.textContent = `${route.route_name} · BUS ${String(bus.bus_number).padStart(2, '0')}`;
+      if (summary) summary.textContent = `${route.route_name} Bus ${bus.bus_number}`;
       if (seatGrid) seatGrid.replaceChildren();
       try {
         const response = await fetch(`${availabilityEndpoint}?select=seat_number&bus_id=eq.${encodeURIComponent(bus.id)}`, { headers: { apikey: apiKey } });
@@ -255,12 +256,18 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
         rowElement.append(button);
         });
         seatGrid.append(rowElement);
+        if (row === 5) {
+          const door = document.createElement('div');
+          door.className = 'bus-middle-door';
+          door.innerHTML = '<span aria-hidden="true"></span><strong>PASSENGER DOOR</strong><span aria-hidden="true"></span>';
+          seatGrid.append(door);
+        }
       }
     };
 
     const fillDetailsTicket = () => {
       const route = reservation.route?.route_name || '';
-      const bus = reservation.bus ? `Bus ${String(reservation.bus.bus_number).padStart(2, '0')}` : '';
+      const bus = reservation.bus ? `${reservation.route.route_name} Bus ${reservation.bus.bus_number}` : '';
       const seat = reservation.seat ? String(reservation.seat).padStart(2, '0') : '';
       for (const [selector, value] of [['[data-details-route]', route], ['[data-details-bus]', bus], ['[data-details-seat]', seat]]) {
         const target = page?.querySelector(selector); if (target) target.textContent = value;
@@ -306,14 +313,18 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
         });
         if (!response.ok) {
           const detail = await response.json().catch(() => ({}));
-          if (response.status === 409 || detail.code === '23505') throw new Error('That seat or reservation is no longer available. Please go back, refresh the seats, and choose an open one.');
+          const constraint = `${detail.constraint || ''} ${detail.message || ''}`;
+          if (/unique_(email|phone)/i.test(constraint)) throw new Error('Sorry, you already have a seat reserved.');
+          if (/unique_seat/i.test(constraint)) throw new Error('That seat has just been taken. Please choose another available seat.');
+          if (response.status === 409 || detail.code === '23505') throw new Error('We could not reserve this seat. Please go back and choose an available seat.');
           throw new Error('We could not save that reservation. Please try again in a moment.');
         }
         const successName = document.querySelector('[data-success-name]'); if (successName) successName.textContent = name;
         const successRoute = document.querySelector('[data-success-route]'); if (successRoute) successRoute.textContent = reservation.route.route_name;
-        const successBus = document.querySelector('[data-success-bus]'); if (successBus) successBus.textContent = `Bus ${String(reservation.bus.bus_number).padStart(2, '0')}`;
+        const successBus = document.querySelector('[data-success-bus]'); if (successBus) successBus.textContent = `${reservation.route.route_name} Bus ${reservation.bus.bus_number}`;
         const successSeat = document.querySelector('[data-success-seat]'); if (successSeat) successSeat.textContent = String(reservation.seat).padStart(2, '0');
         const successDate = document.querySelector('[data-success-date]'); if (successDate) successDate.textContent = dateLabel(reservation.route.departure_date);
+        const successTicket = document.querySelector('[data-success-ticket]'); if (successTicket) successTicket.textContent = ticketId(reservation.route, reservation.bus, reservation.seat);
         if (successDialog instanceof HTMLDialogElement) successDialog.showModal();
         contactForm.reset();
       } catch (error) {
@@ -352,7 +363,6 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
     .bus-hero__route-art { position: relative; width: min(100%, 490px); aspect-ratio: 1.2; justify-self: center; }
     .route-orbit { position: absolute; top: 50%; left: 50%; width: 83%; aspect-ratio: 1; border: 1px solid rgba(255,255,255,.09); border-radius: 50%; transform: translate(-50%,-50%) scaleY(.65) rotate(-16deg); }
     .route-orbit--two { width: 62%; border-color: rgba(246,129,29,.23); transform: translate(-50%,-50%) scaleY(.65) rotate(28deg); }
-    .route-sun { position: absolute; top: 11%; right: 18%; color: #ffba45; font-size: 30px; }
     .route-line { position: absolute; top: 51%; left: 16%; width: 66%; height: 1px; border-top: 1px dashed rgba(246,129,29,.75); transform: rotate(-20deg); }
     .route-line--two { top: 46%; left: 38%; width: 38%; border-color: rgba(255,255,255,.3); transform: rotate(34deg); }
     .route-pin { position: absolute; z-index: 2; display: grid; justify-items: center; gap: 5px; color: #e4ded8; font-size: 8px; font-weight: 800; letter-spacing: .12em; }
@@ -387,6 +397,13 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
     .bus-stage { padding: clamp(20px,3.5vw,36px); border: 1px solid var(--bus-line); border-radius: 20px; background: #fff; box-shadow: 0 14px 45px rgba(34,30,26,.04); scroll-margin-top: 110px; }
     .bus-stage[hidden] { display: none; }
     .bus-stage__heading { margin-bottom: 21px; }
+    .bus-stage__top { display: flex; align-items: center; justify-content: space-between; gap: 22px; margin-bottom: 20px; }
+    .bus-stage__top .bus-stage__heading { margin: 0; }
+    .departure-date-card { display: flex; min-width: 180px; align-items: center; gap: 12px; padding: 13px 15px; border: 1px solid #f0d8be; border-radius: 13px; background: #fff8ef; color: var(--bus-orange-dark); }
+    .departure-date-card svg { width: 25px; height: 25px; flex: 0 0 25px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .departure-date-card > span { display: grid; gap: 4px; }
+    .departure-date-card small { color: #8f7760; font-size: 8px; font-weight: 850; letter-spacing: .12em; }
+    .departure-date-card strong { color: var(--bus-ink); font: 750 15px var(--display); white-space: nowrap; }
     .bus-stage__heading h3 { margin: 8px 0 5px; font: 730 clamp(1.55rem,3.5vw,2.35rem)/1.1 var(--display); letter-spacing: -.055em; }
     .bus-stage__heading h3 span { color: var(--bus-orange-dark); }
     .bus-stage__heading p { margin: 0; color: var(--bus-muted); font-size: 12px; line-height: 1.5; }
@@ -394,6 +411,7 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
     .route-search > svg { width: 19px; height: 19px; flex: 0 0 19px; fill: none; stroke: #8b8985; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .route-search input { width: 100%; border: 0; outline: 0; background: transparent; color: var(--bus-ink); font: 500 13px var(--display); }
     .route-date-group { display: grid; grid-template-columns: 49px minmax(0,1fr); gap: 12px; margin-top: 20px; }
+    .route-date-group + .route-date-group { margin-top: 38px; padding: 24px 16px 17px; border: 1px solid #e2e8ef; border-radius: 16px; background: #f6f8fb; }
     .route-date-group__date { display: grid; align-content: start; justify-items: center; padding-top: 12px; color: var(--bus-ink); font: 850 23px/1 var(--display); }
     .route-date-group__date small { margin-top: 4px; color: var(--bus-orange-dark); font-size: 8px; letter-spacing: .14em; }
     .route-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 9px; }
@@ -401,23 +419,19 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
     .route-card:hover, .route-card:focus-visible { transform: translateY(-2px); border-color: var(--bus-orange); box-shadow: 0 9px 24px rgba(246,129,29,.12); outline: none; }
     .route-card__index { color: #a39f9b; font-size: 8px; font-weight: 800; letter-spacing: .12em; }
     .route-card__name { align-self: center; padding-block: 9px; font: 700 14px/1.1 var(--display); letter-spacing: -.03em; }
-    .route-card__bottom { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #eeeae6; padding-top: 8px; }
+    .route-card__bottom { display: flex; align-items: center; border-top: 1px solid #eeeae6; padding-top: 8px; }
     .route-card__bus-count { color: #79736d; font-size: 8px; font-weight: 800; letter-spacing: .08em; }
-    .route-card__arrow { display: grid; width: 25px; height: 25px; place-items: center; border-radius: 50%; background: #fff0dd; color: var(--bus-orange-dark); }
-    .route-card__arrow svg, .bus-choice__arrow svg, .bus-back-link svg, .bus-continue svg, .bus-confirm svg { display: block; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-    .bus-back-link { display: inline-flex; min-height: 38px; align-items: center; gap: 8px; padding: 0 12px 0 10px; border: 1px solid #dedbd7; border-radius: 9px; background: #fff; color: #534e49; font: 700 11px var(--display); cursor: pointer; transition: border-color .15s ease, background .15s ease, color .15s ease; }
+    .bus-back-link { display: inline-flex; min-height: 38px; align-items: center; justify-content: center; padding: 0 14px; border: 1px solid #dedbd7; border-radius: 9px; background: #fff; color: #534e49; font: 700 11px var(--display); cursor: pointer; transition: border-color .15s ease, background .15s ease, color .15s ease; }
     .bus-back-link:hover, .bus-back-link:focus-visible { border-color: var(--bus-orange); background: #fff8ef; color: var(--bus-orange-dark); outline: none; }
     .bus-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
-    .bus-choice { display: flex; min-height: 86px; align-items: center; gap: 13px; padding: 14px; border: 1px solid var(--bus-line); border-radius: 13px; background: #fffdfa; color: var(--bus-ink); text-align: left; cursor: pointer; transition: border-color .15s ease, transform .15s ease; }
+    .bus-choice { display: flex; min-height: 86px; align-items: center; gap: 17px; padding: 14px 17px; border: 1px solid var(--bus-line); border-radius: 13px; background: #fffdfa; color: var(--bus-ink); text-align: left; cursor: pointer; transition: border-color .15s ease, transform .15s ease; }
     .bus-choice:hover { transform: translateY(-1px); border-color: var(--bus-orange); }
     .bus-choice:focus-visible { border-color: var(--bus-orange); outline: 3px solid rgba(246,129,29,.22); outline-offset: 2px; }
     .bus-choice__icon { display: grid; width: 44px; height: 44px; flex: 0 0 44px; place-items: center; border-radius: 12px; background: #fff0dd; color: var(--bus-orange-dark); }
     .bus-choice__icon svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-    .bus-choice__text { display: grid; min-width: 0; gap: 4px; }
-    .bus-choice__text small { overflow: hidden; color: #938b82; font-size: 7px; font-weight: 850; letter-spacing: .09em; text-overflow: ellipsis; white-space: nowrap; }
-    .bus-choice__text strong { font: 750 18px/1 var(--display); }
+    .bus-choice__text { display: grid; min-width: 0; gap: 6px; }
+    .bus-choice__text strong { font: 750 16px/1.15 var(--display); }
     .bus-choice__text > span { color: var(--bus-muted); font-size: 9px; }
-    .bus-choice__arrow { display: grid; margin-left: auto; color: var(--bus-orange-dark); }
     .bus-inline-status { grid-column: 1/-1; padding: 12px; border-radius: 10px; background: #fff4e9; color: #764516; font-size: 12px; }
     .bus-stage__toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .bus-selected-summary { color: #6e6963; font-size: 10px; font-weight: 800; letter-spacing: .08em; }
@@ -427,10 +441,13 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
     .seat-dot--selected { border-color: var(--bus-orange); background: var(--bus-orange); }
     .seat-dot--taken { border-color: #d9d8d6; background: #e7e5e2; }
     .bus-layout { width: min(560px,100%); margin: 0 auto; padding: 15px 19px; border: 1px solid #dedbd7; border-radius: 72px 72px 22px 22px; background: linear-gradient(180deg,#f8f7f4 0%,#fff 15%,#fff 88%,#f8f7f4 100%); box-shadow: 0 10px 30px rgba(31,27,23,.055); }
-    .bus-layout__front { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin: 0 0 16px; padding: 11px 13px; border-bottom: 1px dashed #d4d0cb; color: #807a73; font-size: 8px; font-weight: 850; letter-spacing: .12em; }
+    .bus-layout__front { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 10px; margin: 0 0 16px; padding: 11px 13px; border-bottom: 1px dashed #d4d0cb; color: #807a73; font-size: 8px; font-weight: 850; letter-spacing: .12em; }
     .bus-wheel-icon { display: block; width: 38px; height: 38px; fill: none; stroke: #827a72; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
     .bus-layout__front span:last-child { text-align: right; }
     .seat-grid { display: grid; max-width: 440px; gap: 7px; margin: 0 auto; }
+    .bus-middle-door { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin: 7px 0; padding: 5px 0; color: #77716a; }
+    .bus-middle-door > span { height: 1px; background: #d8d3cc; }
+    .bus-middle-door strong { padding: 5px 10px; border: 1px solid #d8d3cc; border-radius: 999px; background: #f6f4f0; font-size: 7px; font-weight: 850; letter-spacing: .12em; white-space: nowrap; }
     .seat-row { display: grid; min-height: 41px; grid-template-columns: 1fr 1fr .55fr 1fr 1fr; align-items: center; justify-items: center; gap: 6px; }
     .seat-row--rear { grid-template-columns: 1fr 1fr 1fr .55fr 1fr 1fr 1fr; }
     .seat { position: relative; width: min(100%,55px); height: 40px; border: 1px solid #d9d5cf; border-radius: 9px 9px 6px 6px; background: #fff; color: #4b4742; font: 750 10px var(--display); cursor: pointer; box-shadow: inset 0 -4px 0 #eeece9, 0 1px 2px rgba(26,24,22,.04); transition: transform .12s ease, background .12s ease, border-color .12s ease, box-shadow .12s ease; }
@@ -450,9 +467,10 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
     .bus-continue, .bus-confirm { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 10px; padding: 0 16px; border: 0; border-radius: 9px; background: var(--bus-orange); color: #201911; font: 800 11px var(--display); cursor: pointer; }
     .bus-continue:hover, .bus-confirm:hover { background: #ff9a39; }
     .bus-seat-note { min-height: 18px; margin: 9px auto 0; color: #79736d; font-size: 10px; text-align: center; }
-    .details-ticket { display: grid; grid-template-columns: 1fr 1px repeat(3,minmax(0,.7fr)); align-items: center; gap: 12px; margin: 19px 0 22px; padding: 15px 17px; border: 1px solid #f1d9ba; border-radius: 14px; background: #fff7ec; }
-    .details-ticket__mark { color: #28232b; font: 900 17px var(--display); }
-    .details-ticket__mark i { color: var(--bus-orange); font-style: normal; }
+    .details-ticket { display: grid; grid-template-columns: 1.25fr 1px repeat(3,minmax(0,.7fr)); align-items: center; gap: 15px; margin: 19px 0 22px; padding: 15px 17px; border: 1px solid #f1d9ba; border-radius: 14px; background: #fff7ec; }
+    .details-ticket__logos { display: flex; min-width: 0; align-items: center; gap: 12px; }
+    .details-ticket__logos img { display: block; width: auto; max-width: 104px; height: 43px; object-fit: contain; }
+    .details-ticket__logos img + img { max-width: 54px; }
     .details-ticket__separator { height: 38px; background: #e6d4bf; }
     .details-ticket > span:not(.details-ticket__separator) { display: grid; gap: 4px; }
     .details-ticket small, .success-ticket small { color: #8c7f72; font-size: 7px; font-weight: 850; letter-spacing: .12em; }
@@ -463,16 +481,12 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
     .bus-contact-form input { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid #dedbd7; border-radius: 9px; background: #fff; color: var(--bus-ink); font: 500 12px var(--display); }
     .bus-contact-form input:focus-visible { border-color: var(--bus-orange); outline: 3px solid rgba(246,129,29,.17); }
     .bus-honeypot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .bus-contact-note { grid-column: 1/-1; margin: 1px 0 0; color: #74706b; font-size: 10px; }
-    .bus-contact-note strong { color: #437d1e; }
     .bus-confirm { grid-column: 1/-1; width: 100%; min-height: 52px; font-size: 12px; }
     .bus-confirm:disabled { cursor: wait; opacity: .62; }
     .bus-form-status { grid-column: 1/-1; min-height: 17px; margin: 0; color: #a13d20; font-size: 10px; line-height: 1.5; }
-    .bus-fine-print { display: flex; width: min(1160px,calc(100% - 40px)); align-items: center; gap: 15px; margin: 0 auto 65px; padding: 17px; border: 1px solid var(--bus-line); border-radius: 14px; background: #fff; }
-    .bus-fine-print__spark { display: grid; width: 39px; height: 39px; flex: 0 0 39px; place-items: center; border-radius: 12px; background: #f3f4ef; color: #648b2c; font-size: 21px; }
-    .bus-fine-print p { flex: 1; margin: 0; color: #6a655f; font-size: 10px; line-height: 1.6; }
-    .bus-fine-print strong { color: #292622; }
-    .bus-fine-print__stamp { color: var(--bus-orange-dark); font-size: 8px; font-weight: 900; letter-spacing: .12em; line-height: 1.45; text-align: right; }
+    .bus-fine-print { display: grid; width: min(1160px,calc(100% - 40px)); grid-template-columns: 1fr 1fr; gap: 14px; margin: 0 auto 65px; }
+    .bus-fine-print p { display: grid; gap: 7px; min-height: 88px; margin: 0; padding: 17px 20px; border: 1px solid var(--bus-line); border-radius: 14px; background: #fff; color: #6a655f; font-size: 13px; line-height: 1.55; }
+    .bus-fine-print strong { color: #292622; font-size: 12px; }
     .bus-success-dialog { --bus-orange: #f6811d; --bus-orange-dark: #9a4d0b; --bus-ink: #19191e; width: min(470px,calc(100vw - 26px)); margin: auto; padding: 31px; border: 1px solid rgba(25,25,30,.12); border-radius: 23px; background: #fffdfa; color: var(--bus-ink); text-align: center; box-shadow: 0 27px 90px rgba(12,15,21,.3); }
     .bus-success-dialog::backdrop { background: rgba(17,19,25,.63); backdrop-filter: blur(6px); }
     .bus-success-dialog[open] { animation: bus-dialog-in .25s cubic-bezier(.2,.7,.25,1) both; }
@@ -482,12 +496,14 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
     .bus-success-dialog h2 { margin: 10px 0; font: 780 clamp(1.8rem,7vw,2.5rem)/1.02 var(--display); letter-spacing: -.065em; }
     .bus-success-dialog h2 span { color: var(--bus-orange-dark); }
     .bus-success-dialog > p { margin: 0 auto; max-width: 35ch; color: #706c67; font-size: 11px; line-height: 1.6; }
-    .success-ticket { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin: 20px 0 12px; padding: 15px 8px; border: 1px dashed #d9c7b2; border-radius: 12px; background: #fff7ec; text-align: left; }
+    .success-ticket { display: grid; grid-template-columns: 1.3fr repeat(3,1fr); gap: 6px; margin: 20px 0 12px; padding: 15px 8px; border: 1px dashed #d9c7b2; border-radius: 12px; background: #fff7ec; text-align: left; }
     .success-ticket > span { display: grid; justify-items: center; gap: 5px; padding-inline: 3px; }
     .success-ticket > span + span { border-left: 1px solid #eadbca; }
     .success-ticket strong { color: #302922; font-size: 10px; text-align: center; }
-    .bus-success-dialog > .bus-success-date { font-size: 9px; }
-    .bus-success-dialog > button { width: 100%; min-height: 47px; margin-top: 18px; border: 0; border-radius: 10px; background: var(--bus-orange); color: #211a12; font: 800 11px var(--display); cursor: pointer; }
+    .success-ticket__id { border-right: 1px solid #eadbca; }
+    .success-ticket__id strong { color: var(--bus-orange-dark); font-variant-numeric: tabular-nums; }
+    .bus-success-dialog > .bus-success-date { display: flex; justify-content: center; gap: 7px; max-width: none; font-size: 9px; white-space: nowrap; }
+    .bus-success-dialog > button { display: block; width: 40%; min-width: 112px; min-height: 42px; margin: 18px auto 0; border: 0; border-radius: 10px; background: var(--bus-orange); color: #211a12; font: 800 11px var(--display); cursor: pointer; }
     @media (max-width: 900px) { .route-grid { grid-template-columns: repeat(3,minmax(0,1fr)); } }
     @media (max-width: 650px) {
       .bus-hero { padding-inline: 17px; }
@@ -508,14 +524,17 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
       .bus-stage__heading { margin-bottom: 17px; }
       .bus-stage__heading h3 { font-size: 23px; }
       .bus-stage__heading p { font-size: 10px; }
+      .bus-stage__top { align-items: stretch; flex-direction: column; gap: 13px; }
+      .departure-date-card { min-width: 0; align-self: flex-start; }
       .route-date-group { grid-template-columns: 34px minmax(0,1fr); gap: 8px; }
+      .route-date-group + .route-date-group { margin-top: 30px; padding: 18px 9px 12px; gap: 7px; }
       .route-date-group__date { font-size: 18px; }
       .route-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
       .route-card { min-height: 105px; padding: 10px; }
       .route-card__name { font-size: 12px; }
       .route-card__bus-count { font-size: 7px; }
       .bus-list { grid-template-columns: 1fr; }
-      .bus-choice { min-height: 76px; padding: 11px; }
+      .bus-choice { min-height: 76px; gap: 15px; padding: 11px; }
       .seat-legend { justify-content: flex-start; gap: 10px; font-size: 8px; }
       .bus-layout { padding: 11px 10px; border-radius: 48px 48px 17px 17px; }
       .bus-layout__front { margin-bottom: 13px; padding-inline: 6px; font-size: 7px; }
@@ -524,12 +543,19 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
       .seat { width: 100%; height: 40px; font-size: 9px; }
       .seat-row--rear .seat { max-width: 42px; }
       .details-ticket { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; padding: 11px 9px; }
-      .details-ticket__mark, .details-ticket__separator { display: none !important; }
+      .details-ticket__logos { grid-column: 1/-1; flex-direction: row; align-items: center; gap: 12px; }
+      .details-ticket__separator { display: none; }
+      .details-ticket__logos img { max-width: 76px; height: 30px; }
+      .details-ticket__logos img + img { max-width: 38px; height: 25px; }
       .details-ticket strong { font-size: 9px; }
       .bus-contact-form { grid-template-columns: 1fr; gap: 11px; }
-      .bus-contact-form > label:first-child, .bus-contact-note, .bus-confirm, .bus-form-status { grid-column: auto; }
-      .bus-fine-print { width: calc(100% - 28px); align-items: flex-start; margin-bottom: 40px; padding: 12px; }
-      .bus-fine-print__stamp { display: none; }
+      .bus-contact-form > label:first-child, .bus-confirm, .bus-form-status { grid-column: auto; }
+      .bus-fine-print { width: calc(100% - 28px); grid-template-columns: 1fr; gap: 9px; margin-bottom: 40px; }
+      .bus-fine-print p { min-height: 0; padding: 13px 15px; font-size: 12px; }
+      .success-ticket { grid-template-columns: repeat(3,1fr); row-gap: 11px; }
+      .success-ticket__id { grid-column: 1/-1; }
+      .success-ticket__id { border-right: 0; }
+      .bus-success-dialog > .bus-success-date { gap: 4px; font-size: 8px; }
       .bus-success-dialog { padding: 25px 20px; border-radius: 19px; }
     }
     @media (prefers-reduced-motion: reduce) { .route-card,.bus-choice,.seat,.bus-success-dialog[open] { animation: none; transition: none; } }

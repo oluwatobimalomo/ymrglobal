@@ -5,51 +5,53 @@
 create table if not exists public.ymr_bus_routes (
   route_order smallint primary key,
   route_name text not null unique,
+  route_code text not null unique,
   departure_date date not null,
   bus_count smallint not null check (bus_count > 0)
 );
 
-insert into public.ymr_bus_routes (route_order, route_name, departure_date, bus_count) values
-  (1, 'Ilaro', '2026-12-26', 4),
-  (2, 'Sango Ota', '2026-12-26', 3),
-  (3, 'Ogbomoso / Oyo', '2026-12-26', 2),
-  (4, 'Osogbo / Ede', '2026-12-26', 5),
-  (5, 'Ile-Ife', '2026-12-26', 3),
-  (6, 'Ilesha', '2026-12-26', 2),
-  (7, 'Akure', '2026-12-26', 4),
-  (8, 'Ore', '2026-12-26', 1),
-  (9, 'Ilaje / Okitipupa', '2026-12-26', 2),
-  (10, 'Ondo Town / Ile Oluji', '2026-12-26', 1),
-  (11, 'Akoko / Owo', '2026-12-26', 1),
-  (12, 'Ekiti', '2026-12-26', 5),
-  (13, 'Ilorin', '2026-12-26', 4),
-  (14, 'Benin Republic', '2026-12-26', 1),
-  (15, 'Abeokuta', '2026-12-27', 5),
-  (16, 'Ijebu-Ode', '2026-12-27', 1),
-  (17, 'Ago-Iwoye', '2026-12-27', 1),
-  (18, 'Ibadan', '2026-12-27', 6)
+insert into public.ymr_bus_routes (route_order, route_name, route_code, departure_date, bus_count) values
+  (1, 'Ilaro', 'ILA', '2026-12-26', 4),
+  (2, 'Sango Ota', 'SGO', '2026-12-26', 3),
+  (3, 'Ogbomoso / Oyo', 'OYO', '2026-12-26', 2),
+  (4, 'Osogbo / Ede', 'OSE', '2026-12-26', 5),
+  (5, 'Ile-Ife', 'IFE', '2026-12-26', 3),
+  (6, 'Ilesha', 'ILS', '2026-12-26', 2),
+  (7, 'Akure', 'AKR', '2026-12-26', 4),
+  (8, 'Ore', 'ORE', '2026-12-26', 1),
+  (9, 'Ilaje / Okitipupa', 'IOK', '2026-12-26', 2),
+  (10, 'Ondo Town / Ile Oluji', 'OND', '2026-12-26', 1),
+  (11, 'Akoko / Owo', 'AOW', '2026-12-26', 1),
+  (12, 'Ekiti', 'EKT', '2026-12-26', 5),
+  (13, 'Ilorin', 'ILO', '2026-12-26', 4),
+  (14, 'Benin Republic', 'BEN', '2026-12-26', 1),
+  (15, 'Abeokuta', 'ABK', '2026-12-27', 5),
+  (16, 'Ijebu-Ode', 'IJO', '2026-12-27', 1),
+  (17, 'Ago-Iwoye', 'AGI', '2026-12-27', 1),
+  (18, 'Ibadan', 'IBA', '2026-12-27', 6)
 on conflict (route_order) do update set
   route_name = excluded.route_name,
+  route_code = excluded.route_code,
   departure_date = excluded.departure_date,
   bus_count = excluded.bus_count;
 
 create table if not exists public.ymr_bus_fleet (
   id text primary key,
   route_order smallint not null references public.ymr_bus_routes(route_order),
-  bus_number smallint not null unique check (bus_number between 1 and 99),
-  constraint ymr_bus_fleet_route_bus_unique unique (route_order, id)
+  bus_number smallint not null check (bus_number between 1 and 99),
+  constraint ymr_bus_fleet_route_bus_unique unique (route_order, bus_number),
+  constraint ymr_bus_fleet_route_id_unique unique (route_order, id)
 );
 
 with route_ranges as (
-  select route_order, bus_count,
-    sum(bus_count) over (order by route_order rows between unbounded preceding and current row) - bus_count + 1 as first_bus
+  select route_order, bus_count
   from public.ymr_bus_routes
 ), fleet_rows as (
-  select route_order, generate_series(first_bus, first_bus + bus_count - 1) as bus_number
+  select route_order, generate_series(1, bus_count) as bus_number
   from route_ranges
 )
 insert into public.ymr_bus_fleet (id, route_order, bus_number)
-select 'ymr-bus-' || lpad(bus_number::text, 2, '0'), route_order, bus_number
+select 'ymr-route-' || lpad(route_order::text, 2, '0') || '-bus-' || lpad(bus_number::text, 2, '0'), route_order, bus_number
 from fleet_rows
 on conflict (id) do update set route_order = excluded.route_order, bus_number = excluded.bus_number;
 
@@ -57,6 +59,7 @@ create table if not exists public.bus_seat_reservations (
   id uuid primary key default gen_random_uuid(),
   bus_id text not null references public.ymr_bus_fleet(id),
   route_name text not null,
+  ticket_id text not null unique,
   bus_number smallint not null,
   departure_date date not null,
   seat_number smallint not null check (seat_number between 1 and 50),
@@ -79,15 +82,18 @@ language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+  v_route_code text;
 begin
-  select route.route_name, fleet.bus_number, route.departure_date
-    into new.route_name, new.bus_number, new.departure_date
+  select route.route_name, route.route_code, fleet.bus_number, route.departure_date
+    into new.route_name, v_route_code, new.bus_number, new.departure_date
   from public.ymr_bus_fleet as fleet
   join public.ymr_bus_routes as route using (route_order)
   where fleet.id = new.bus_id;
   if new.route_name is null then
     raise exception 'Unknown mission bus';
   end if;
+  new.ticket_id := v_route_code || '-' || lpad(new.bus_number::text, 2, '0') || '-' || lpad(new.seat_number::text, 2, '0');
   return new;
 end;
 $$;
