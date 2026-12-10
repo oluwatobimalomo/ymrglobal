@@ -82,13 +82,13 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
           <label for="traveller-phone">Phone number<input id="traveller-phone" name="phone_number" type="tel" autocomplete="tel" maxlength="40" placeholder="e.g. +234 801 234 5678" required /></label>
           <label for="traveller-email">Email address<input id="traveller-email" name="email" type="email" autocomplete="email" maxlength="200" placeholder="you@example.com" required /></label>
           <label class="bus-honeypot" aria-hidden="true">Leave blank<input name="website" tabindex="-1" autocomplete="off" /></label>
-          <button class="bus-confirm" type="submit" data-confirm-button>Research Seat</button>
+          <button class="bus-confirm" type="submit" data-confirm-button>Reserve Seat</button>
           <p class="bus-form-status" data-form-status role="status" aria-live="polite"></p>
         </form>
       </section>
     </section>
 
-    <section class="bus-fine-print" aria-label="Travel dates"><p><strong>Outbound</strong><span>26 December for routes departing on the 26th; 27 December for routes departing on the 27th.</span></p><p><strong>Return</strong><span>30 December, immediately after YMR.</span></p></section>
+    <section class="bus-fine-print" aria-label="Travel dates"><p><strong>Outbound</strong><span>Buses from Abeokuta, Ijebu-Ode, Ago-Iwoye and Ibadan routes depart on 27th December. Every other route takes off on 26th December</span></p><p><strong>Return</strong><span>Immediately after YMR on 30th December for all buses across all routes</span></p></section>
   </main>
 
   <dialog class="bus-success-dialog" data-success-dialog aria-labelledby="bus-success-title" aria-describedby="bus-success-copy">
@@ -100,6 +100,9 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
     <p class="bus-success-date"><span>Outbound <span data-success-date></span></span><span>·</span><span>Return 30 December after YMR</span></p>
     <button type="button" data-close-success>Close</button>
   </dialog>
+  <div class="bus-duplicate-toast" data-duplicate-toast role="alert" aria-live="assertive" hidden>
+    <span aria-hidden="true">😅</span><p>Sorry, you already have a seat reserved.</p><button type="button" data-close-duplicate aria-label="Dismiss message">×</button>
+  </div>
 
   <script>
     const page = document.querySelector('[data-bus-page]');
@@ -144,7 +147,16 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
       button.className = 'route-card';
       button.dataset.routeName = route.route_name.toLocaleLowerCase();
       button.innerHTML = `<span class="route-card__index">ROUTE ${String(route.route_order).padStart(2, '0')}</span><span class="route-card__name"></span><span class="route-card__bottom"><span class="route-card__bus-count">${route.bus_count} ${Number(route.bus_count) === 1 ? 'BUS' : 'BUSES'}</span></span>`;
-      button.querySelector('.route-card__name').textContent = route.route_name;
+      const routeName = button.querySelector('.route-card__name');
+      if (route.route_code === 'BEN') {
+        const flag = document.createElement('svg');
+        flag.classList.add('benin-flag');
+        flag.setAttribute('viewBox', '0 0 30 20');
+        flag.setAttribute('role', 'img');
+        flag.setAttribute('aria-label', 'Flag of Benin');
+        flag.innerHTML = '<rect x="0" y="0" width="10" height="20" fill="#008751"/><rect x="10" y="0" width="20" height="10" fill="#fcd116"/><rect x="10" y="10" width="20" height="10" fill="#e8112d"/>';
+        routeName.append(flag, document.createTextNode(route.route_name));
+      } else routeName.textContent = route.route_name;
       button.addEventListener('click', () => chooseRoute(route));
       return button;
     };
@@ -280,6 +292,16 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
     page?.querySelector('[data-continue-details]')?.addEventListener('click', () => { fillDetailsTicket(); showStage(3); contactForm?.querySelector('input[name="full_name"]')?.focus({ preventScroll: true }); });
     routeSearch?.addEventListener('input', () => paintRoutes(routeSearch.value));
 
+    const duplicateToast = document.querySelector('[data-duplicate-toast]');
+    let duplicateToastTimer;
+    const showDuplicateToast = () => {
+      if (!(duplicateToast instanceof HTMLElement)) return;
+      duplicateToast.hidden = false;
+      clearTimeout(duplicateToastTimer);
+      duplicateToastTimer = window.setTimeout(() => { duplicateToast.hidden = true; }, 7000);
+    };
+    const closeDuplicateToast = () => { if (duplicateToast instanceof HTMLElement) duplicateToast.hidden = true; clearTimeout(duplicateToastTimer); };
+    document.querySelector('[data-close-duplicate]')?.addEventListener('click', closeDuplicateToast);
     document.querySelector('[data-close-success]')?.addEventListener('click', () => { if (successDialog instanceof HTMLDialogElement) successDialog.close(); });
     successDialog?.addEventListener('close', () => {
       reservation.route = null; reservation.bus = null; reservation.seat = null;
@@ -328,7 +350,9 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
         if (successDialog instanceof HTMLDialogElement) successDialog.showModal();
         contactForm.reset();
       } catch (error) {
-        if (status) status.textContent = error instanceof Error ? error.message : 'We could not save that reservation. Please try again.';
+        const message = error instanceof Error ? error.message : 'We could not save that reservation. Please try again.';
+        if (message === 'Sorry, you already have a seat reserved.') { if (status) status.textContent = ''; showDuplicateToast(); }
+        else if (status) status.textContent = message;
       } finally { if (submit instanceof HTMLButtonElement) submit.disabled = false; }
     });
 
@@ -418,7 +442,8 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
     .route-card { display: grid; min-height: 116px; grid-template-rows: auto 1fr auto; padding: 13px; border: 1px solid var(--bus-line); border-radius: 13px; background: #fffdfa; color: var(--bus-ink); text-align: left; cursor: pointer; transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease; }
     .route-card:hover, .route-card:focus-visible { transform: translateY(-2px); border-color: var(--bus-orange); box-shadow: 0 9px 24px rgba(246,129,29,.12); outline: none; }
     .route-card__index { color: #a39f9b; font-size: 8px; font-weight: 800; letter-spacing: .12em; }
-    .route-card__name { align-self: center; padding-block: 9px; font: 700 14px/1.1 var(--display); letter-spacing: -.03em; }
+    .route-card__name { display: flex; align-items: center; gap: 9px; align-self: center; padding-block: 9px; font: 700 14px/1.1 var(--display); letter-spacing: -.03em; }
+    .benin-flag { display: block; width: 25px; height: 17px; flex: 0 0 25px; border: 1px solid rgba(25,25,30,.16); border-radius: 2px; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
     .route-card__bottom { display: flex; align-items: center; border-top: 1px solid #eeeae6; padding-top: 8px; }
     .route-card__bus-count { color: #79736d; font-size: 8px; font-weight: 800; letter-spacing: .08em; }
     .bus-back-link { display: inline-flex; min-height: 38px; align-items: center; justify-content: center; padding: 0 14px; border: 1px solid #dedbd7; border-radius: 9px; background: #fff; color: #534e49; font: 700 11px var(--display); cursor: pointer; transition: border-color .15s ease, background .15s ease, color .15s ease; }
@@ -504,6 +529,11 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
     .success-ticket__id strong { color: var(--bus-orange-dark); font-variant-numeric: tabular-nums; }
     .bus-success-dialog > .bus-success-date { display: flex; justify-content: center; gap: 7px; max-width: none; font-size: 9px; white-space: nowrap; }
     .bus-success-dialog > button { display: block; width: 40%; min-width: 112px; min-height: 42px; margin: 18px auto 0; border: 0; border-radius: 10px; background: var(--bus-orange); color: #211a12; font: 800 11px var(--display); cursor: pointer; }
+    .bus-duplicate-toast { position: fixed; z-index: 10020; right: 22px; bottom: 22px; display: flex; width: min(370px,calc(100vw - 32px)); align-items: center; gap: 13px; padding: 14px 15px; border: 1px solid #f1d9ba; border-radius: 15px; background: #fffdfa; color: var(--bus-ink); box-shadow: 0 15px 45px rgba(24,20,18,.2); animation: bus-dialog-in .2s ease-out both; }
+    .bus-duplicate-toast[hidden] { display: none; }
+    .bus-duplicate-toast > span { display: grid; width: 40px; height: 40px; flex: 0 0 40px; place-items: center; border-radius: 12px; background: #fff0dd; font-size: 23px; }
+    .bus-duplicate-toast p { flex: 1; margin: 0; font-size: 12px; font-weight: 700; line-height: 1.4; }
+    .bus-duplicate-toast button { display: grid; width: 30px; height: 30px; flex: 0 0 30px; place-items: center; border: 0; border-radius: 8px; background: #f1efed; color: #4a4642; font-size: 20px; cursor: pointer; }
     @media (max-width: 900px) { .route-grid { grid-template-columns: repeat(3,minmax(0,1fr)); } }
     @media (max-width: 650px) {
       .bus-hero { padding-inline: 17px; }
@@ -532,6 +562,7 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
       .route-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
       .route-card { min-height: 105px; padding: 10px; }
       .route-card__name { font-size: 12px; }
+      .benin-flag { width: 22px; height: 15px; flex-basis: 22px; }
       .route-card__bus-count { font-size: 7px; }
       .bus-list { grid-template-columns: 1fr; }
       .bus-choice { min-height: 76px; gap: 15px; padding: 11px; }
@@ -557,6 +588,7 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
       .success-ticket__id { border-right: 0; }
       .bus-success-dialog > .bus-success-date { gap: 4px; font-size: 8px; }
       .bus-success-dialog { padding: 25px 20px; border-radius: 19px; }
+      .bus-duplicate-toast { right: 16px; bottom: 16px; }
     }
     @media (prefers-reduced-motion: reduce) { .route-card,.bus-choice,.seat,.bus-success-dialog[open] { animation: none; transition: none; } }
   </style>
