@@ -51,6 +51,12 @@ if (root instanceof HTMLElement) {
       columns: [['created_at', 'Received'], ['child_name', 'Child name'], ['parent_contact', 'Parent / guardian contact'], ['parent_email', 'Parent / guardian email'], ['age', 'Age'], ['date_of_birth', 'Date of birth'], ['denomination', 'Denomination'], ['denomination_other', 'Other denomination'], ['meal_allergies', 'Meal allergies'], ['bible_quiz_interest', 'Bible Quiz']],
       displayColumns: [['child_name', 'Child name'], ['parent_contact', 'Parent contact'], ['parent_email', 'Parent email']],
     },
+    buses: {
+      label: 'Bus Seat Reservations', table: 'bus_seat_reservations',
+      fields: ['id', 'created_at', 'full_name', 'phone_number', 'email', 'route_name', 'bus_number', 'departure_date', 'seat_number'],
+      columns: [['created_at', 'Received'], ['full_name', 'Full name'], ['phone_number', 'Phone'], ['email', 'Email'], ['route_name', 'Route'], ['bus_number', 'Bus number'], ['departure_date', 'Departure'], ['seat_number', 'Seat number']],
+      displayColumns: [['full_name', 'Name'], ['phone_number', 'Phone number'], ['email', 'Email'], ['route_name', 'Route'], ['bus_number', 'Bus'], ['seat_number', 'Seat']],
+    },
   };
   let activeSession = null;
   let activeTab = 'pastors';

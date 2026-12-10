@@ -1,0 +1,513 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+
+const supabaseUrl = (import.meta.env.PUBLIC_SUPABASE_URL || '').trim().replace(/\/$/, '');
+const supabaseKey = (import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY || '').trim();
+const routesEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_routes` : '';
+const fleetEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_fleet` : '';
+const reservationsEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/bus_seat_reservations` : '';
+const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_availability` : '';
+
+---
+
+<SiteLayout
+  title="YMR Bus Seat Reservation"
+  description="Reserve your free seat on a YMR mission bus to Redemption City, December 2026. Choose your route, bus, and seat."
+  current="bus-reservation"
+>
+  <main id="main" class="bus-page" data-bus-page data-routes-endpoint={routesEndpoint} data-fleet-endpoint={fleetEndpoint} data-reservations-endpoint={reservationsEndpoint} data-availability-endpoint={availabilityEndpoint} data-api-key={supabaseKey}>
+    <section class="bus-hero" aria-labelledby="bus-title">
+      <div class="bus-hero__topline"><span>YMR GLOBAL · RIDE TO THE RETREAT</span><span class="bus-hero__free"><i></i> FREE RESERVATION</span></div>
+      <div class="bus-hero__main">
+        <div class="bus-hero__copy">
+          <p class="bus-hero__eyebrow"><span>YOUR JOURNEY</span><span>STARTS HERE</span></p>
+          <h1 id="bus-title">One ride.<br /><span>One revival.</span></h1>
+          <p class="bus-hero__intro">Choose your city, claim your seat, and let’s get to YMR together.</p>
+          <div class="bus-hero__dates"><span class="bus-date-icon" aria-hidden="true">↗</span><span><strong>26 or 27 December 2026</strong><small>Return journey · 30 December, after YMR</small></span></div>
+        </div>
+        <div class="bus-hero__route-art" aria-hidden="true">
+          <div class="route-orbit route-orbit--one"></div><div class="route-orbit route-orbit--two"></div>
+          <div class="route-sun">✳</div><div class="route-line route-line--one"></div><div class="route-line route-line--two"></div>
+          <div class="route-pin route-pin--start"><span></span><small>YOUR CITY</small></div>
+          <div class="route-pin route-pin--end"><span>✦</span><small>YMR</small></div>
+          <div class="route-bus-illustration"><span class="bus-art-window"></span><span class="bus-art-window"></span><span class="bus-art-window"></span><span class="bus-art-wheel"></span><span class="bus-art-wheel"></span><b>YMR</b></div>
+          <span class="route-art-caption">LET’S ROLL</span>
+        </div>
+      </div>
+      <div class="bus-hero__bottom"><span>18 ROUTES</span><span>·</span><span>51 MISSION BUSES</span><span>·</span><span>50 SEATS PER BUS</span></div>
+    </section>
+
+    <section class="bus-reserve" id="reserve" aria-labelledby="reserve-title">
+      <div class="bus-reserve__heading"><div><span class="bus-section-label">PICK YOUR RIDE</span><h2 id="reserve-title">Your seat is waiting.</h2></div><span class="bus-step-counter" data-step-counter>STEP 01 <i>/ 04</i></span></div>
+
+      <div class="bus-stepper" aria-label="Reservation steps">
+        <span class="is-active" data-step-indicator="0"><i>01</i> Route</span><b></b>
+        <span data-step-indicator="1"><i>02</i> Bus</span><b></b>
+        <span data-step-indicator="2"><i>03</i> Seat</span><b></b>
+        <span data-step-indicator="3"><i>04</i> Details</span>
+      </div>
+
+      <section class="bus-stage" data-stage="0" aria-labelledby="route-stage-title">
+        <div class="bus-stage__heading"><span class="bus-stage__index">01 / ROUTE</span><h3 id="route-stage-title">Where are you travelling from?</h3><p>Choose the city or route closest to you.</p></div>
+        <label class="route-search"><span aria-hidden="true">⌕</span><input type="search" placeholder="Find your city or route" autocomplete="off" data-route-search aria-label="Search city or bus route" /></label>
+        <div class="route-date-group"><span class="route-date-group__date">26 <small>DEC</small></span><div class="route-grid" data-routes-26></div></div>
+        <div class="route-date-group"><span class="route-date-group__date">27 <small>DEC</small></span><div class="route-grid" data-routes-27></div></div>
+      </section>
+
+      <section class="bus-stage" data-stage="1" aria-labelledby="bus-stage-title" hidden>
+        <button class="bus-back-link" type="button" data-back-to-route><span aria-hidden="true">←</span> Change route</button>
+        <div class="bus-stage__heading"><span class="bus-stage__index">02 / YOUR BUS</span><h3 id="bus-stage-title">Pick a bus for <span data-picked-route></span></h3><p>Each bus has its own seat list. Choose the one that works for you.</p></div>
+        <div class="bus-list" data-bus-list></div>
+      </section>
+
+      <section class="bus-stage" data-stage="2" aria-labelledby="seat-stage-title" hidden>
+        <div class="bus-stage__toolbar"><button class="bus-back-link" type="button" data-back-to-bus><span aria-hidden="true">←</span> Change bus</button><span class="bus-selected-summary" data-seat-summary></span></div>
+        <div class="bus-stage__heading"><span class="bus-stage__index">03 / YOUR SEAT</span><h3 id="seat-stage-title">Find your spot.</h3><p>Tap any open seat. Your seat number stays with you on the way home.</p></div>
+        <div class="seat-legend"><span><i class="seat-dot seat-dot--open"></i>Available</span><span><i class="seat-dot seat-dot--selected"></i>Your pick</span><span><i class="seat-dot seat-dot--taken"></i>Taken</span></div>
+        <div class="bus-layout" aria-label="50 seat bus layout">
+          <div class="bus-layout__front"><span>FRONT OF BUS</span><span class="bus-wheel-icon" aria-hidden="true">◉</span><span>DRIVER</span></div>
+          <div class="seat-grid" data-seat-grid role="group" aria-label="Choose a seat"></div>
+          <div class="bus-layout__rear"><span>REAR OF BUS</span><span aria-hidden="true">✦</span></div>
+        </div>
+        <div class="seat-selection-bar" data-seat-selection hidden><div><span class="bus-section-label">YOUR SEAT</span><strong data-selected-seat-number>—</strong></div><button class="bus-continue" type="button" data-continue-details>Continue <span aria-hidden="true">→</span></button></div>
+        <p class="bus-seat-note" data-seat-note role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="bus-stage" data-stage="3" aria-labelledby="details-stage-title" hidden>
+        <button class="bus-back-link" type="button" data-back-to-seat><span aria-hidden="true">←</span> Change seat</button>
+        <div class="bus-stage__heading"><span class="bus-stage__index">04 / YOUR DETAILS</span><h3 id="details-stage-title">Who’s coming along?</h3><p>Just the essentials, then your place is saved.</p></div>
+        <div class="details-ticket"><span class="details-ticket__mark">YMR <i>✦</i></span><span class="details-ticket__separator"></span><span><small>ROUTE</small><strong data-details-route>—</strong></span><span><small>BUS</small><strong data-details-bus>—</strong></span><span><small>SEAT</small><strong data-details-seat>—</strong></span></div>
+        <form class="bus-contact-form" data-contact-form>
+          <label for="traveller-name">Full name<input id="traveller-name" name="full_name" autocomplete="name" maxlength="120" placeholder="Name on your reservation" required /></label>
+          <label for="traveller-phone">Phone number<input id="traveller-phone" name="phone_number" type="tel" autocomplete="tel" maxlength="40" placeholder="e.g. +234 801 234 5678" required /></label>
+          <label for="traveller-email">Email address<input id="traveller-email" name="email" type="email" autocomplete="email" maxlength="200" placeholder="you@example.com" required /></label>
+          <label class="bus-honeypot" aria-hidden="true">Leave blank<input name="website" tabindex="-1" autocomplete="off" /></label>
+          <p class="bus-contact-note">Your reservation is <strong>absolutely free.</strong> No payment is required.</p>
+          <button class="bus-confirm" type="submit" data-confirm-button>Reserve my free seat <span aria-hidden="true">↗</span></button>
+          <p class="bus-form-status" data-form-status role="status" aria-live="polite"></p>
+        </form>
+      </section>
+    </section>
+
+    <section class="bus-fine-print"><span class="bus-fine-print__spark">✳</span><p>Outbound buses leave on <strong>26 or 27 December</strong>, depending on your route. Return buses leave on <strong>30 December immediately after YMR</strong>.</p><span class="bus-fine-print__stamp">SEE YOU<br />AT YMR</span></section>
+  </main>
+
+  <dialog class="bus-success-dialog" data-success-dialog aria-labelledby="bus-success-title" aria-describedby="bus-success-copy">
+    <span class="bus-success-dialog__emoji" aria-hidden="true">🚌</span>
+    <span class="bus-success-kicker">SEAT RESERVED · ABSOLUTELY FREE</span>
+    <h2 id="bus-success-title">You’re going to YMR, <span data-success-name></span>!</h2>
+    <p id="bus-success-copy">Your seat is saved. Here’s your ride details:</p>
+    <div class="success-ticket"><span><small>ROUTE</small><strong data-success-route></strong></span><span><small>BUS</small><strong data-success-bus></strong></span><span><small>SEAT</small><strong data-success-seat></strong></span></div>
+    <p class="bus-success-date">Outbound <span data-success-date></span> · Return 30 December after YMR</p>
+    <button type="button" data-close-success>Brilliant, thank you! <span aria-hidden="true">✦</span></button>
+  </dialog>
+
+  <script>
+    const page = document.querySelector('[data-bus-page]');
+    const routesEndpoint = page?.dataset.routesEndpoint || '';
+    const fleetEndpoint = page?.dataset.fleetEndpoint || '';
+    const reservationEndpoint = page?.dataset.reservationsEndpoint || '';
+    const availabilityEndpoint = page?.dataset.availabilityEndpoint || '';
+    const apiKey = page?.dataset.apiKey || '';
+    const stages = [...(page?.querySelectorAll('[data-stage]') || [])];
+    const stepIndicators = [...(page?.querySelectorAll('[data-step-indicator]') || [])];
+    const route26Grid = page?.querySelector('[data-routes-26]');
+    const route27Grid = page?.querySelector('[data-routes-27]');
+    const routeSearch = page?.querySelector('[data-route-search]');
+    const busList = page?.querySelector('[data-bus-list]');
+    const seatGrid = page?.querySelector('[data-seat-grid]');
+    const seatNote = page?.querySelector('[data-seat-note]');
+    const seatSelection = page?.querySelector('[data-seat-selection]');
+    const contactForm = page?.querySelector('[data-contact-form]');
+    const successDialog = document.querySelector('[data-success-dialog]');
+    const fleet = [];
+    const reservation = { route: null, bus: null, seat: null, occupied: new Set() };
+    const dateLabel = (date) => new Intl.DateTimeFormat('en-NG', { day: 'numeric', month: 'long' }).format(new Date(`${date}T12:00:00`));
+    const seatLabel = (number) => `Seat ${String(number).padStart(2, '0')}`;
+
+    const showStage = (index) => {
+      stages.forEach((stage, stageIndex) => { stage.hidden = index !== stageIndex; });
+      stepIndicators.forEach((item, itemIndex) => {
+        item.classList.toggle('is-active', itemIndex === index);
+        item.classList.toggle('is-complete', itemIndex < index);
+      });
+      const counter = page?.querySelector('[data-step-counter]');
+      if (counter) counter.innerHTML = `STEP 0${index + 1} <i>/ 04</i>`;
+      page?.querySelector('.bus-reserve')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    const createRouteButton = (route) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'route-card';
+      button.dataset.routeName = route.name.toLocaleLowerCase();
+      button.innerHTML = `<span class="route-card__index">${String(route.route_order).padStart(2, '0')}</span><span class="route-card__name"></span><span class="route-card__bottom"><span class="route-card__bus-count">${route.bus_count} ${route.bus_count === 1 ? 'BUS' : 'BUSES'}</span><span class="route-card__arrow" aria-hidden="true">↗</span></span>`;
+      button.querySelector('.route-card__name').textContent = route.route_name;
+      button.addEventListener('click', () => chooseRoute(route));
+      return button;
+    };
+
+    const paintRoutes = (filter = '') => {
+      if (!route26Grid || !route27Grid) return;
+      route26Grid.replaceChildren(); route27Grid.replaceChildren();
+      const query = filter.trim().toLocaleLowerCase();
+      fleet.filter((route) => !query || route.route_name.toLocaleLowerCase().includes(query)).forEach((route) => {
+        (route.departure_date === '2026-12-26' ? route26Grid : route27Grid).append(createRouteButton(route));
+      });
+    };
+
+    const loadFleet = async () => {
+      if (!fleetEndpoint || !apiKey) throw new Error('The reservation service is not configured yet. Please check back soon.');
+      const response = await fetch(`${routesEndpoint}?select=route_name,route_order,departure_date,bus_count&order=route_order.asc`, { headers: { apikey: apiKey } });
+      if (!response.ok) throw new Error('We could not load the bus routes right now. Please refresh to try again.');
+      fleet.push(...await response.json());
+      paintRoutes();
+      if (!fleet.length) throw new Error('Bus routes are not available right now.');
+    };
+
+    const chooseRoute = async (route) => {
+      reservation.route = route; reservation.bus = null; reservation.seat = null;
+      const picked = page?.querySelector('[data-picked-route]');
+      if (picked) picked.textContent = route.route_name;
+      if (busList) busList.replaceChildren();
+      showStage(1);
+      try {
+        const response = await fetch(`${fleetEndpoint}?select=id,bus_number&route_order=eq.${route.route_order}&order=bus_number.asc`, { headers: { apikey: apiKey } });
+        if (!response.ok) throw new Error('We could not load these buses right now. Please try again.');
+        const buses = await response.json();
+        if (!buses.length) throw new Error('There are no buses available for this route yet.');
+        buses.forEach((bus) => {
+          const card = document.createElement('button');
+          card.type = 'button'; card.className = 'bus-choice';
+          card.innerHTML = `<span class="bus-choice__icon" aria-hidden="true">▰</span><span class="bus-choice__text"><small>MISSION BUS · ${dateLabel(route.departure_date).toUpperCase()} DEPARTURE</small><strong>Bus ${String(bus.bus_number).padStart(2, '0')}</strong><span>50 seats · Return 30 December</span></span><span class="bus-choice__arrow" aria-hidden="true">↗</span>`;
+          card.addEventListener('click', () => chooseBus(route, bus));
+          busList.append(card);
+        });
+      } catch (error) { showRouteError(error instanceof Error ? error.message : 'Unable to load buses.'); }
+    };
+
+    const showRouteError = (message) => {
+      const note = document.createElement('p'); note.className = 'bus-inline-status'; note.textContent = message; busList?.append(note);
+    };
+
+    const chooseBus = async (route, bus) => {
+      reservation.route = route; reservation.bus = bus; reservation.seat = null;
+      if (seatNote) seatNote.textContent = 'Checking seat availability…';
+      if (seatSelection instanceof HTMLElement) seatSelection.hidden = true;
+      showStage(2);
+      const summary = page?.querySelector('[data-seat-summary]');
+      if (summary) summary.textContent = `${route.route_name} · BUS ${String(bus.bus_number).padStart(2, '0')}`;
+      if (seatGrid) seatGrid.replaceChildren();
+      try {
+        const response = await fetch(`${availabilityEndpoint}?select=seat_number&bus_id=eq.${encodeURIComponent(bus.id)}`, { headers: { apikey: apiKey } });
+        if (!response.ok) throw new Error('Seat availability could not be loaded. Please go back and try again.');
+        const seats = await response.json();
+        reservation.occupied = new Set(seats.map((item) => Number(item.seat_number)));
+        renderSeatMap();
+        if (seatNote) seatNote.textContent = 'Select one available seat to continue.';
+      } catch (error) { if (seatNote) seatNote.textContent = error instanceof Error ? error.message : 'Unable to load seats.'; }
+    };
+
+    const renderSeatMap = () => {
+      if (!seatGrid) return;
+      seatGrid.replaceChildren();
+      for (let row = 0; row < 13; row += 1) {
+        const rowElement = document.createElement('div');
+        rowElement.className = 'seat-row';
+        const rowSeats = [row * 4 + 1, row * 4 + 2, row * 4 + 3, row * 4 + 4].filter((number) => number <= 50);
+        rowSeats.forEach((number, seatIndex) => {
+        if (seatIndex === 2) { const gap = document.createElement('span'); gap.className = 'seat-aisle'; gap.setAttribute('aria-hidden', 'true'); rowElement.append(gap); }
+        const button = document.createElement('button');
+        button.type = 'button'; button.className = 'seat'; button.textContent = String(number).padStart(2, '0');
+        button.setAttribute('aria-label', `${seatLabel(number)}${reservation.occupied.has(number) ? ', taken' : ', available'}`);
+        button.disabled = reservation.occupied.has(number);
+        button.setAttribute('aria-pressed', String(reservation.seat === number));
+        if (button.disabled) button.classList.add('is-taken');
+        if (reservation.seat === number) button.classList.add('is-selected');
+        button.addEventListener('click', () => {
+          reservation.seat = number;
+          seatGrid.querySelectorAll('.seat').forEach((seat) => { seat.classList.toggle('is-selected', seat === button); seat.setAttribute('aria-pressed', String(seat === button)); });
+          const seatNumber = page?.querySelector('[data-selected-seat-number]');
+          if (seatNumber) seatNumber.textContent = String(number).padStart(2, '0');
+          if (seatSelection instanceof HTMLElement) seatSelection.hidden = false;
+          if (seatNote) seatNote.textContent = `${seatLabel(number)} is selected.`;
+        });
+        rowElement.append(button);
+        });
+        if (rowSeats.length < 4) {
+          const spacerCount = rowSeats.length === 2 ? 1 : 0;
+          for (let spacer = 0; spacer < spacerCount; spacer += 1) { const blank = document.createElement('span'); blank.setAttribute('aria-hidden', 'true'); rowElement.append(blank); }
+        }
+        seatGrid.append(rowElement);
+      }
+    };
+
+    const fillDetailsTicket = () => {
+      const route = reservation.route?.route_name || '';
+      const bus = reservation.bus ? `Bus ${String(reservation.bus.bus_number).padStart(2, '0')}` : '';
+      const seat = reservation.seat ? String(reservation.seat).padStart(2, '0') : '';
+      for (const [selector, value] of [['[data-details-route]', route], ['[data-details-bus]', bus], ['[data-details-seat]', seat]]) {
+        const target = page?.querySelector(selector); if (target) target.textContent = value;
+      }
+    };
+
+    page?.querySelector('[data-back-to-route]')?.addEventListener('click', () => showStage(0));
+    page?.querySelector('[data-back-to-bus]')?.addEventListener('click', () => showStage(1));
+    page?.querySelector('[data-back-to-seat]')?.addEventListener('click', () => showStage(2));
+    page?.querySelector('[data-continue-details]')?.addEventListener('click', () => { fillDetailsTicket(); showStage(3); contactForm?.querySelector('input[name="full_name"]')?.focus({ preventScroll: true }); });
+    routeSearch?.addEventListener('input', () => paintRoutes(routeSearch.value));
+
+    document.querySelector('[data-close-success]')?.addEventListener('click', () => { if (successDialog instanceof HTMLDialogElement) successDialog.close(); });
+    successDialog?.addEventListener('close', () => {
+      reservation.route = null; reservation.bus = null; reservation.seat = null;
+      contactForm?.reset();
+      if (seatSelection instanceof HTMLElement) seatSelection.hidden = true;
+      if (seatNote) seatNote.textContent = '';
+      showStage(0);
+    });
+    successDialog?.addEventListener('click', (event) => { if (event.target === successDialog && successDialog instanceof HTMLDialogElement) successDialog.close(); });
+
+    contactForm?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!(contactForm instanceof HTMLFormElement) || !contactForm.reportValidity()) return;
+      const honeypot = contactForm.querySelector('[name="website"]');
+      if (honeypot instanceof HTMLInputElement && honeypot.value.trim()) return;
+      const submit = contactForm.querySelector('[data-confirm-button]');
+      const status = contactForm.querySelector('[data-form-status]');
+      if (!(reservation.route && reservation.bus && reservation.seat)) { if (status) status.textContent = 'Choose a route, bus, and seat to continue.'; return; }
+      if (submit instanceof HTMLButtonElement) submit.disabled = true;
+      if (status) status.textContent = 'Saving your seat…';
+      const data = new FormData(contactForm);
+      const phone = String(data.get('phone_number') || '').trim();
+      const email = String(data.get('email') || '').trim();
+      const name = String(data.get('full_name') || '').trim();
+      const payload = { bus_id: reservation.bus.id, full_name: name, phone_number: phone, email, seat_number: reservation.seat };
+      try {
+        const response = await fetch(reservationEndpoint, {
+          method: 'POST',
+          headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+          body: JSON.stringify(payload),
+        });
+        if (!response.ok) {
+          const detail = await response.json().catch(() => ({}));
+          if (response.status === 409 || detail.code === '23505') throw new Error('That seat or reservation is no longer available. Please go back, refresh the seats, and choose an open one.');
+          throw new Error('We could not save that reservation. Please try again in a moment.');
+        }
+        const successName = document.querySelector('[data-success-name]'); if (successName) successName.textContent = name;
+        const successRoute = document.querySelector('[data-success-route]'); if (successRoute) successRoute.textContent = reservation.route.route_name;
+        const successBus = document.querySelector('[data-success-bus]'); if (successBus) successBus.textContent = `Bus ${String(reservation.bus.bus_number).padStart(2, '0')}`;
+        const successSeat = document.querySelector('[data-success-seat]'); if (successSeat) successSeat.textContent = String(reservation.seat).padStart(2, '0');
+        const successDate = document.querySelector('[data-success-date]'); if (successDate) successDate.textContent = dateLabel(reservation.route.departure_date);
+        if (successDialog instanceof HTMLDialogElement) successDialog.showModal();
+        contactForm.reset();
+      } catch (error) {
+        if (status) status.textContent = error instanceof Error ? error.message : 'We could not save that reservation. Please try again.';
+      } finally { if (submit instanceof HTMLButtonElement) submit.disabled = false; }
+    });
+
+    loadFleet().catch((error) => {
+      const message = error instanceof Error ? error.message : 'Bus routes could not be loaded.';
+      if (route26Grid) route26Grid.innerHTML = '';
+      if (route27Grid) route27Grid.innerHTML = '';
+      const notice = page?.querySelector('.bus-stage[data-stage="0"]');
+      if (notice) { const p = document.createElement('p'); p.className = 'bus-inline-status'; p.textContent = message; notice.append(p); }
+    });
+  </script>
+
+  <style>
+    .bus-page { --bus-orange: #f6811d; --bus-orange-dark: #9a4d0b; --bus-ink: #19191e; --bus-muted: #74737b; --bus-line: #e7e5e2; --bus-paper: #fffdfa; background: #fffdfa; color: var(--bus-ink); }
+    .bus-hero { position: relative; isolation: isolate; overflow: hidden; padding: 20px max(24px, calc((100vw - 1320px)/2)) 0; background: #19191e; color: #fffdfa; }
+    .bus-hero::before { position: absolute; z-index: -1; top: -260px; right: -170px; width: 760px; height: 760px; border: 1px solid rgba(246,129,29,.15); border-radius: 50%; box-shadow: 0 0 0 70px rgba(246,129,29,.025), 0 0 0 140px rgba(246,129,29,.02); content: ''; }
+    .bus-hero__topline { display: flex; min-height: 40px; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid rgba(255,255,255,.13); color: #d1c9c0; font-size: 9px; font-weight: 800; letter-spacing: .13em; }
+    .bus-hero__free { display: inline-flex; align-items: center; gap: 7px; color: #c6f385; }
+    .bus-hero__free i { width: 7px; height: 7px; border-radius: 50%; background: #a9ef52; box-shadow: 0 0 12px #a9ef52; }
+    .bus-hero__main { display: grid; min-height: 470px; grid-template-columns: 1.1fr .9fr; align-items: center; gap: 30px; padding-block: 44px 35px; }
+    .bus-hero__copy { position: relative; z-index: 2; }
+    .bus-hero__eyebrow { display: flex; align-items: center; gap: 8px; margin: 0; color: #f4a148; font-size: 10px; font-weight: 800; letter-spacing: .19em; }
+    .bus-hero__eyebrow span:first-child { padding: 7px 10px; border: 1px solid rgba(246,129,29,.4); border-radius: 999px; }
+    .bus-hero h1 { margin: 20px 0 18px; font: 800 clamp(3.3rem, 7vw, 6.3rem)/.91 var(--display); letter-spacing: -.08em; }
+    .bus-hero h1 span { color: var(--bus-orange); }
+    .bus-hero__intro { max-width: 420px; margin: 0; color: #d2cfcf; font-size: clamp(1rem,1.7vw,1.22rem); line-height: 1.6; }
+    .bus-hero__dates { display: inline-flex; align-items: center; gap: 12px; margin-top: 24px; padding: 12px 16px 12px 12px; border: 1px solid rgba(255,255,255,.16); border-radius: 14px; background: rgba(255,255,255,.05); }
+    .bus-date-icon { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 11px; background: var(--bus-orange); color: var(--bus-ink); font-size: 21px; }
+    .bus-hero__dates strong, .bus-hero__dates small { display: block; }
+    .bus-hero__dates strong { font-size: 12px; }
+    .bus-hero__dates small { margin-top: 4px; color: #bcb8b5; font-size: 10px; }
+    .bus-hero__route-art { position: relative; width: min(100%, 490px); aspect-ratio: 1.2; justify-self: center; }
+    .route-orbit { position: absolute; top: 50%; left: 50%; width: 83%; aspect-ratio: 1; border: 1px solid rgba(255,255,255,.09); border-radius: 50%; transform: translate(-50%,-50%) scaleY(.65) rotate(-16deg); }
+    .route-orbit--two { width: 62%; border-color: rgba(246,129,29,.23); transform: translate(-50%,-50%) scaleY(.65) rotate(28deg); }
+    .route-sun { position: absolute; top: 11%; right: 18%; color: #ffba45; font-size: 30px; }
+    .route-line { position: absolute; top: 51%; left: 16%; width: 66%; height: 1px; border-top: 1px dashed rgba(246,129,29,.75); transform: rotate(-20deg); }
+    .route-line--two { top: 46%; left: 38%; width: 38%; border-color: rgba(255,255,255,.3); transform: rotate(34deg); }
+    .route-pin { position: absolute; z-index: 2; display: grid; justify-items: center; gap: 5px; color: #e4ded8; font-size: 8px; font-weight: 800; letter-spacing: .12em; }
+    .route-pin > span { display: grid; width: 39px; height: 39px; place-items: center; border: 1px solid rgba(246,129,29,.6); border-radius: 50%; background: #27262a; color: var(--bus-orange); font-size: 16px; box-shadow: 0 0 0 7px rgba(246,129,29,.09); }
+    .route-pin--start { top: 24%; left: 17%; }
+    .route-pin--end { right: 15%; bottom: 19%; }
+    .route-pin--end > span { border-color: rgba(190,236,119,.6); color: #c6f385; box-shadow: 0 0 0 7px rgba(190,236,119,.08); }
+    .route-bus-illustration { position: absolute; top: 38%; left: 31%; display: flex; width: 45%; height: 85px; align-items: flex-start; gap: 5px; padding: 15px 18px 20px; border: 2px solid #1c1b1d; border-radius: 20px 24px 9px 9px; background: linear-gradient(145deg,#ffb43d,var(--bus-orange)); color: #262126; box-shadow: 0 16px 45px rgba(0,0,0,.35); transform: rotate(-8deg); }
+    .route-bus-illustration::before { position: absolute; top: 9px; right: 8px; width: 14px; height: 35px; border-radius: 3px 9px 2px 2px; background: #35323a; content: ''; }
+    .route-bus-illustration::after { position: absolute; right: 0; bottom: 7px; width: 10px; height: 8px; border-radius: 3px 0 0 3px; background: #fff2ae; content: ''; }
+    .bus-art-window { width: 21%; height: 28px; border: 2px solid #27252b; border-radius: 5px; background: #a9c8d7; }
+    .route-bus-illustration b { align-self: center; margin-left: auto; font: 900 12px var(--display); }
+    .bus-art-wheel { position: absolute; bottom: -9px; left: 21%; width: 23px; height: 23px; border: 5px solid #171619; border-radius: 50%; background: #b6b3b3; }
+    .bus-art-wheel:last-child { right: 18%; left: auto; }
+    .route-art-caption { position: absolute; right: 24%; bottom: 11%; color: #f7ad41; font-size: 9px; font-weight: 850; letter-spacing: .21em; transform: rotate(-8deg); }
+    .bus-hero__bottom { display: flex; min-height: 42px; align-items: center; justify-content: center; gap: 15px; border-top: 1px solid rgba(255,255,255,.13); color: #cbc6c1; font-size: 9px; font-weight: 800; letter-spacing: .12em; }
+    .bus-hero__bottom span:nth-child(even) { color: var(--bus-orange); }
+
+    .bus-reserve { width: min(1160px, calc(100% - 40px)); margin-inline: auto; padding: 58px 0 76px; scroll-margin-top: 76px; }
+    .bus-reserve__heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
+    .bus-section-label, .bus-stage__index { color: var(--bus-orange-dark); font-size: 9px; font-weight: 850; letter-spacing: .15em; }
+    .bus-reserve__heading h2 { margin: 8px 0 0; font: 740 clamp(2rem,4vw,3.25rem)/1 var(--display); letter-spacing: -.065em; }
+    .bus-step-counter { color: #706b66; font-size: 10px; font-weight: 850; letter-spacing: .1em; }
+    .bus-step-counter i { color: #aaa4a0; font-style: normal; }
+    .bus-stepper { display: flex; align-items: center; gap: 9px; margin: 28px 0 32px; }
+    .bus-stepper span { display: flex; align-items: center; gap: 7px; color: #9a9691; font-size: 10px; font-weight: 750; white-space: nowrap; }
+    .bus-stepper span i { display: grid; width: 28px; height: 28px; place-items: center; border: 1px solid #dedbd7; border-radius: 50%; font-size: 9px; font-style: normal; }
+    .bus-stepper span.is-active { color: var(--bus-ink); }
+    .bus-stepper span.is-active i { border-color: var(--bus-orange); background: var(--bus-orange); color: #201912; }
+    .bus-stepper span.is-complete i { border-color: #26242a; background: #26242a; color: #fff; }
+    .bus-stepper > b { width: clamp(12px,5vw,72px); height: 1px; background: #e6e2de; }
+    .bus-stage { padding: clamp(20px,3.5vw,36px); border: 1px solid var(--bus-line); border-radius: 20px; background: #fff; box-shadow: 0 14px 45px rgba(34,30,26,.04); }
+    .bus-stage[hidden] { display: none; }
+    .bus-stage__heading { margin-bottom: 21px; }
+    .bus-stage__heading h3 { margin: 8px 0 5px; font: 730 clamp(1.55rem,3.5vw,2.35rem)/1.1 var(--display); letter-spacing: -.055em; }
+    .bus-stage__heading h3 span { color: var(--bus-orange-dark); }
+    .bus-stage__heading p { margin: 0; color: var(--bus-muted); font-size: 12px; line-height: 1.5; }
+    .route-search { display: flex; min-height: 47px; align-items: center; gap: 10px; margin-bottom: 25px; padding: 0 13px; border: 1px solid var(--bus-line); border-radius: 10px; color: #999; }
+    .route-search > span { font-size: 24px; line-height: 1; }
+    .route-search input { width: 100%; border: 0; outline: 0; background: transparent; color: var(--bus-ink); font: 500 13px var(--display); }
+    .route-date-group { display: grid; grid-template-columns: 49px minmax(0,1fr); gap: 12px; margin-top: 20px; }
+    .route-date-group__date { display: grid; align-content: start; justify-items: center; padding-top: 12px; color: var(--bus-ink); font: 850 23px/1 var(--display); }
+    .route-date-group__date small { margin-top: 4px; color: var(--bus-orange-dark); font-size: 8px; letter-spacing: .14em; }
+    .route-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 9px; }
+    .route-card { display: grid; min-height: 116px; grid-template-rows: auto 1fr auto; padding: 13px; border: 1px solid var(--bus-line); border-radius: 13px; background: #fffdfa; color: var(--bus-ink); text-align: left; cursor: pointer; transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease; }
+    .route-card:hover, .route-card:focus-visible { transform: translateY(-2px); border-color: var(--bus-orange); box-shadow: 0 9px 24px rgba(246,129,29,.12); outline: none; }
+    .route-card__index { color: #a39f9b; font-size: 8px; font-weight: 800; letter-spacing: .12em; }
+    .route-card__name { align-self: center; padding-block: 9px; font: 700 14px/1.1 var(--display); letter-spacing: -.03em; }
+    .route-card__bottom { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #eeeae6; padding-top: 8px; }
+    .route-card__bus-count { color: #79736d; font-size: 8px; font-weight: 800; letter-spacing: .08em; }
+    .route-card__arrow { display: grid; width: 23px; height: 23px; place-items: center; border-radius: 50%; background: #fff0dd; color: var(--bus-orange-dark); font-size: 12px; }
+    .bus-back-link { display: inline-flex; min-height: 34px; align-items: center; gap: 8px; padding: 0; border: 0; background: transparent; color: #6f6b67; font: 700 11px var(--display); cursor: pointer; }
+    .bus-back-link:hover { color: var(--bus-orange-dark); }
+    .bus-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+    .bus-choice { display: flex; min-height: 86px; align-items: center; gap: 13px; padding: 14px; border: 1px solid var(--bus-line); border-radius: 13px; background: #fffdfa; color: var(--bus-ink); text-align: left; cursor: pointer; transition: border-color .15s ease, transform .15s ease; }
+    .bus-choice:hover { transform: translateY(-1px); border-color: var(--bus-orange); }
+    .bus-choice__icon { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; border-radius: 12px; background: #fff0dd; color: var(--bus-orange-dark); font-size: 22px; }
+    .bus-choice__text { display: grid; min-width: 0; gap: 4px; }
+    .bus-choice__text small { overflow: hidden; color: #938b82; font-size: 7px; font-weight: 850; letter-spacing: .09em; text-overflow: ellipsis; white-space: nowrap; }
+    .bus-choice__text strong { font: 750 18px/1 var(--display); }
+    .bus-choice__text > span { color: var(--bus-muted); font-size: 9px; }
+    .bus-choice__arrow { margin-left: auto; color: var(--bus-orange-dark); font-size: 17px; }
+    .bus-inline-status { grid-column: 1/-1; padding: 12px; border-radius: 10px; background: #fff4e9; color: #764516; font-size: 12px; }
+    .bus-stage__toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .bus-selected-summary { color: #6e6963; font-size: 10px; font-weight: 800; letter-spacing: .08em; }
+    .seat-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin: 18px 0; color: #69645e; font-size: 9px; font-weight: 700; }
+    .seat-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+    .seat-dot { width: 13px; height: 13px; border: 1px solid #dedbd6; border-radius: 4px; background: #fff; }
+    .seat-dot--selected { border-color: var(--bus-orange); background: var(--bus-orange); }
+    .seat-dot--taken { border-color: #d9d8d6; background: #e7e5e2; }
+    .bus-layout { width: min(540px,100%); margin: 0 auto; padding: 13px 18px; border: 1px solid #dedbd7; border-radius: 75px 75px 24px 24px; background: #fbfaf8; }
+    .bus-layout__front { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin: 0 0 16px; padding: 11px 13px; border-bottom: 1px dashed #d4d0cb; color: #807a73; font-size: 8px; font-weight: 850; letter-spacing: .12em; }
+    .bus-wheel-icon { display: grid; width: 33px; height: 33px; place-items: center; border: 2px solid #bcb7b1; border-radius: 50%; color: #827a72; font-size: 19px; }
+    .bus-layout__front span:last-child { text-align: right; }
+    .seat-grid { display: grid; gap: 8px 5px; }
+    .seat-row { display: grid; grid-template-columns: 1fr 1fr .45fr 1fr 1fr; align-items: center; justify-items: center; gap: 5px; }
+    .seat { width: clamp(39px,8vw,49px); height: clamp(37px,7vw,44px); border: 1px solid #dfdcd7; border-radius: 9px 9px 6px 6px; background: #fff; color: #57524d; font: 750 10px var(--display); cursor: pointer; box-shadow: inset 0 -4px 0 #eeece9; transition: transform .12s ease, background .12s ease; }
+    .seat:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--bus-orange); }
+    .seat.is-selected { border-color: var(--bus-orange); background: var(--bus-orange); color: #211911; box-shadow: inset 0 -4px 0 rgba(113,58,12,.16); }
+    .seat.is-taken { border-color: #e1dfdc; background: #e9e7e4; color: #aaa6a1; box-shadow: inset 0 -4px 0 #dedbd7; cursor: not-allowed; }
+    .seat-aisle { display: block; width: 100%; height: 100%; }
+    .bus-layout__rear { display: flex; justify-content: space-between; margin-top: 17px; padding-top: 12px; border-top: 1px dashed #d4d0cb; color: #8a847d; font-size: 8px; font-weight: 800; letter-spacing: .13em; }
+    .bus-layout__rear span:last-child { color: var(--bus-orange); font-size: 14px; }
+    .seat-selection-bar { position: sticky; z-index: 3; bottom: 9px; display: flex; max-width: 540px; align-items: center; justify-content: space-between; gap: 12px; margin: 16px auto 0; padding: 11px 13px; border: 1px solid #e9e3dc; border-radius: 13px; background: rgba(255,255,255,.97); box-shadow: 0 8px 30px rgba(27,24,21,.11); backdrop-filter: blur(8px); }
+    .seat-selection-bar[hidden] { display: none; }
+    .seat-selection-bar > div { display: grid; gap: 3px; }
+    .seat-selection-bar strong { font: 800 21px var(--display); }
+    .bus-continue, .bus-confirm { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 10px; padding: 0 16px; border: 0; border-radius: 9px; background: var(--bus-orange); color: #201911; font: 800 11px var(--display); cursor: pointer; }
+    .bus-continue:hover, .bus-confirm:hover { background: #ff9a39; }
+    .bus-seat-note { min-height: 18px; margin: 9px auto 0; color: #79736d; font-size: 10px; text-align: center; }
+    .details-ticket { display: grid; grid-template-columns: 1fr 1px repeat(3,minmax(0,.7fr)); align-items: center; gap: 12px; margin: 19px 0 22px; padding: 15px 17px; border: 1px solid #f1d9ba; border-radius: 14px; background: #fff7ec; }
+    .details-ticket__mark { color: #28232b; font: 900 17px var(--display); }
+    .details-ticket__mark i { color: var(--bus-orange); font-style: normal; }
+    .details-ticket__separator { height: 38px; background: #e6d4bf; }
+    .details-ticket > span:not(.details-ticket__separator) { display: grid; gap: 4px; }
+    .details-ticket small, .success-ticket small { color: #8c7f72; font-size: 7px; font-weight: 850; letter-spacing: .12em; }
+    .details-ticket strong { overflow: hidden; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+    .bus-contact-form { display: grid; max-width: 670px; grid-template-columns: 1fr 1fr; gap: 13px; }
+    .bus-contact-form > label:not(.bus-honeypot) { display: grid; gap: 6px; color: #4d4945; font-size: 10px; font-weight: 750; }
+    .bus-contact-form > label:first-child { grid-column: 1/-1; }
+    .bus-contact-form input { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid #dedbd7; border-radius: 9px; background: #fff; color: var(--bus-ink); font: 500 12px var(--display); }
+    .bus-contact-form input:focus-visible { border-color: var(--bus-orange); outline: 3px solid rgba(246,129,29,.17); }
+    .bus-honeypot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .bus-contact-note { grid-column: 1/-1; margin: 1px 0 0; color: #74706b; font-size: 10px; }
+    .bus-contact-note strong { color: #437d1e; }
+    .bus-confirm { grid-column: 1/-1; width: 100%; min-height: 52px; font-size: 12px; }
+    .bus-confirm:disabled { cursor: wait; opacity: .62; }
+    .bus-form-status { grid-column: 1/-1; min-height: 17px; margin: 0; color: #a13d20; font-size: 10px; line-height: 1.5; }
+    .bus-fine-print { display: flex; width: min(1160px,calc(100% - 40px)); align-items: center; gap: 15px; margin: 0 auto 65px; padding: 17px; border: 1px solid var(--bus-line); border-radius: 14px; background: #fff; }
+    .bus-fine-print__spark { display: grid; width: 39px; height: 39px; flex: 0 0 39px; place-items: center; border-radius: 12px; background: #f3f4ef; color: #648b2c; font-size: 21px; }
+    .bus-fine-print p { flex: 1; margin: 0; color: #6a655f; font-size: 10px; line-height: 1.6; }
+    .bus-fine-print strong { color: #292622; }
+    .bus-fine-print__stamp { color: var(--bus-orange-dark); font-size: 8px; font-weight: 900; letter-spacing: .12em; line-height: 1.45; text-align: right; }
+    .bus-success-dialog { width: min(470px,calc(100vw - 26px)); margin: auto; padding: 31px; border: 1px solid rgba(25,25,30,.12); border-radius: 23px; background: #fffdfa; color: var(--bus-ink); text-align: center; box-shadow: 0 27px 90px rgba(12,15,21,.3); }
+    .bus-success-dialog::backdrop { background: rgba(17,19,25,.63); backdrop-filter: blur(6px); }
+    .bus-success-dialog[open] { animation: bus-dialog-in .25s cubic-bezier(.2,.7,.25,1) both; }
+    @keyframes bus-dialog-in { from { opacity: 0; transform: translateY(13px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .bus-success-dialog__emoji { display: grid; width: 75px; height: 75px; place-items: center; margin: 0 auto 15px; border-radius: 24px; background: linear-gradient(145deg,#fff0d7,#f1f8e9); font-size: 39px; }
+    .bus-success-kicker { color: #557c2b; font-size: 8px; font-weight: 850; letter-spacing: .12em; }
+    .bus-success-dialog h2 { margin: 10px 0; font: 780 clamp(1.8rem,7vw,2.5rem)/1.02 var(--display); letter-spacing: -.065em; }
+    .bus-success-dialog h2 span { color: var(--bus-orange-dark); }
+    .bus-success-dialog > p { margin: 0 auto; max-width: 35ch; color: #706c67; font-size: 11px; line-height: 1.6; }
+    .success-ticket { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin: 20px 0 12px; padding: 15px 8px; border: 1px dashed #d9c7b2; border-radius: 12px; background: #fff7ec; text-align: left; }
+    .success-ticket > span { display: grid; justify-items: center; gap: 5px; padding-inline: 3px; }
+    .success-ticket > span + span { border-left: 1px solid #eadbca; }
+    .success-ticket strong { color: #302922; font-size: 10px; text-align: center; }
+    .bus-success-dialog > .bus-success-date { font-size: 9px; }
+    .bus-success-dialog > button { width: 100%; min-height: 47px; margin-top: 18px; border: 0; border-radius: 10px; background: var(--bus-orange); color: #211a12; font: 800 11px var(--display); cursor: pointer; }
+    @media (max-width: 900px) { .route-grid { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+    @media (max-width: 650px) {
+      .bus-hero { padding-inline: 17px; }
+      .bus-hero__topline { font-size: 7px; letter-spacing: .08em; }
+      .bus-hero__main { min-height: 0; grid-template-columns: 1fr; gap: 4px; padding-block: 38px 10px; }
+      .bus-hero h1 { margin-block: 16px; font-size: clamp(3.2rem,16vw,5rem); }
+      .bus-hero__intro { max-width: 320px; font-size: 13px; }
+      .bus-hero__dates { margin-top: 19px; }
+      .bus-hero__route-art { width: min(100%,340px); margin-top: -8px; }
+      .bus-hero__bottom { gap: 8px; min-height: 38px; font-size: 7px; letter-spacing: .06em; }
+      .bus-reserve { width: calc(100% - 28px); padding-block: 38px 52px; scroll-margin-top: 62px; }
+      .bus-reserve__heading h2 { font-size: 27px; }
+      .bus-stepper { gap: 5px; margin: 21px 0 18px; }
+      .bus-stepper span { gap: 4px; font-size: 8px; }
+      .bus-stepper span i { width: 25px; height: 25px; font-size: 8px; }
+      .bus-stepper > b { width: 100%; min-width: 6px; }
+      .bus-stage { padding: 17px 13px; border-radius: 15px; }
+      .bus-stage__heading { margin-bottom: 17px; }
+      .bus-stage__heading h3 { font-size: 23px; }
+      .bus-stage__heading p { font-size: 10px; }
+      .route-date-group { grid-template-columns: 34px minmax(0,1fr); gap: 8px; }
+      .route-date-group__date { font-size: 18px; }
+      .route-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
+      .route-card { min-height: 105px; padding: 10px; }
+      .route-card__name { font-size: 12px; }
+      .route-card__bus-count { font-size: 7px; }
+      .bus-list { grid-template-columns: 1fr; }
+      .bus-choice { min-height: 76px; padding: 11px; }
+      .seat-legend { justify-content: flex-start; gap: 10px; font-size: 8px; }
+      .bus-layout { padding: 11px 10px; border-radius: 48px 48px 17px 17px; }
+      .bus-layout__front { margin-bottom: 13px; padding-inline: 6px; font-size: 7px; }
+      .seat-grid { gap: 8px 3px; }
+      .seat-row { gap: 3px; }
+      .seat { width: clamp(39px,11vw,49px); height: 40px; font-size: 9px; }
+      .details-ticket { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; padding: 11px 9px; }
+      .details-ticket__mark, .details-ticket__separator { display: none !important; }
+      .details-ticket strong { font-size: 9px; }
+      .bus-contact-form { grid-template-columns: 1fr; gap: 11px; }
+      .bus-contact-form > label:first-child, .bus-contact-note, .bus-confirm, .bus-form-status { grid-column: auto; }
+      .bus-fine-print { width: calc(100% - 28px); align-items: flex-start; margin-bottom: 40px; padding: 12px; }
+      .bus-fine-print__stamp { display: none; }
+      .bus-success-dialog { padding: 25px 20px; border-radius: 19px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .route-card,.bus-choice,.seat,.bus-success-dialog[open] { animation: none; transition: none; } }
+  </style>
+</SiteLayout>
