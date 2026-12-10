@@ -76,7 +76,7 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
       <section class="bus-stage" data-stage="3" aria-labelledby="details-stage-title" hidden>
         <button class="bus-back-link" type="button" data-back-to-seat aria-label="Back to seat selection"><span>Back</span></button>
         <div class="bus-stage__heading"><span class="bus-stage__index">04 / DETAILS</span><h3 id="details-stage-title">Your details.</h3><p>Enter your contact information to confirm the reservation.</p></div>
-        <div class="details-ticket"><span class="details-ticket__logos"><img src="/images/brand/ymr-site-logo.png" alt="YMR" /><img src="/images/brand/ymr-at-10-logo.webp" alt="YMR at 10" /></span><span class="details-ticket__separator"></span><span><small>ROUTE</small><strong data-details-route>—</strong></span><span><small>BUS</small><strong data-details-bus>—</strong></span><span><small>SEAT</small><strong data-details-seat>—</strong></span></div>
+        <div class="details-ticket"><div class="ticket-brand-block"><span class="details-ticket__logos"><img src="/images/brand/ymr-site-logo.png" alt="YMR" /><img src="/images/brand/ymr-at-10-logo.webp" alt="YMR at 10" /></span><span class="ticket-brand-block__id"><small>TICKET ID</small><strong data-details-ticket>—</strong></span></div><span class="details-ticket__separator"></span><span><small>ROUTE</small><strong data-details-route>—</strong></span><span><small>BUS</small><strong data-details-bus>—</strong></span><span><small>SEAT</small><strong data-details-seat>—</strong></span></div>
         <form class="bus-contact-form" data-contact-form>
           <label for="traveller-name">Full name<input id="traveller-name" name="full_name" autocomplete="name" maxlength="120" placeholder="Name on your reservation" required /></label>
           <label for="traveller-phone">Phone number<input id="traveller-phone" name="phone_number" type="tel" autocomplete="tel" maxlength="40" placeholder="e.g. +234 801 234 5678" required /></label>
@@ -97,7 +97,7 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
     <span class="bus-success-kicker">YOUR SEAT IS RESERVED</span>
     <h2 id="bus-success-title">You’re about to be a City Taker, <span data-success-name></span>.</h2>
     <p id="bus-success-copy">Your bus and seat details are below.</p>
-    <div class="success-ticket"><div class="success-ticket__brand"><img src="/images/brand/ymr-site-logo.png" alt="YMR" /><img src="/images/brand/ymr-at-10-logo.webp" alt="YMR at 10" /></div><span class="success-ticket__id"><small>TICKET ID</small><strong data-success-ticket></strong></span><span><small>ROUTE</small><strong data-success-route></strong></span><span><small>BUS</small><strong data-success-bus></strong></span><span><small>SEAT</small><strong data-success-seat></strong></span></div>
+    <div class="success-ticket"><div class="success-ticket__brand"><span class="success-ticket__logos"><img src="/images/brand/ymr-site-logo.png" alt="YMR" /><img src="/images/brand/ymr-at-10-logo.webp" alt="YMR at 10" /></span><span class="success-ticket__id"><small>TICKET ID</small><strong data-success-ticket></strong></span></div><span><small>ROUTE</small><strong data-success-route></strong></span><span><small>BUS</small><strong data-success-bus></strong></span><span><small>SEAT</small><strong data-success-seat></strong></span></div>
     <p class="bus-success-date"><span>Outbound <span data-success-date></span></span><span>·</span><span>Return 30 December after YMR</span></p>
     <button type="button" data-close-success>Close</button>
   </dialog>
@@ -282,7 +282,8 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
       const route = reservation.route?.route_name || '';
       const bus = reservation.bus ? `${reservation.route.route_name} Bus ${reservation.bus.bus_number}` : '';
       const seat = reservation.seat ? String(reservation.seat).padStart(2, '0') : '';
-      for (const [selector, value] of [['[data-details-route]', route], ['[data-details-bus]', bus], ['[data-details-seat]', seat]]) {
+      const id = reservation.route && reservation.bus && reservation.seat ? ticketId(reservation.route, reservation.bus, reservation.seat) : '—';
+      for (const [selector, value] of [['[data-details-route]', route], ['[data-details-bus]', bus], ['[data-details-seat]', seat], ['[data-details-ticket]', id]]) {
         const target = page?.querySelector(selector); if (target) target.textContent = value;
       }
     };
@@ -494,14 +495,19 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
     .bus-continue, .bus-confirm { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 10px; padding: 0 16px; border: 0; border-radius: 9px; background: var(--bus-orange); color: #201911; font: 800 11px var(--display); cursor: pointer; }
     .bus-continue:hover, .bus-confirm:hover { background: #ff9a39; }
     .bus-seat-note { min-height: 18px; margin: 9px auto 0; color: #79736d; font-size: 10px; text-align: center; }
-    .details-ticket { display: grid; grid-template-columns: 1.25fr 1px repeat(3,minmax(0,.7fr)); align-items: center; gap: 15px; margin: 19px 0 22px; padding: 15px 17px; border: 1px solid #f1d9ba; border-radius: 14px; background: #fff7ec; }
-    .details-ticket__logos { display: flex; min-width: 0; align-items: center; gap: 15px; padding: 8px 12px; border-radius: 10px; background: #19191e; }
-    .details-ticket__logos img { display: block; width: auto; max-width: 104px; height: 43px; object-fit: contain; }
-    .details-ticket__logos img + img { max-width: 54px; }
+    .details-ticket { display: grid; grid-template-columns: minmax(0,1fr) repeat(3,minmax(0,1fr)); align-items: stretch; gap: 12px; margin: 19px 0 22px; padding: 15px 17px; border: 1px solid #f1d9ba; border-radius: 14px; background: #fff7ec; }
+    .ticket-brand-block { display: grid; grid-column: 1/-1; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 18px; padding: 12px 16px; border-radius: 11px; background: #19191e; }
+    .details-ticket__logos, .success-ticket__logos { display: flex; min-width: 0; flex-direction: row !important; align-items: center; justify-content: flex-start; gap: 20px; }
+    .details-ticket__logos img, .success-ticket__logos img { display: block; width: auto; max-width: 120px; height: 46px; flex: 0 0 auto; object-fit: contain; }
+    .details-ticket__logos img + img, .success-ticket__logos img + img { max-width: 70px; height: 48px; }
+    .ticket-brand-block__id, .success-ticket__id { display: grid; justify-items: end; gap: 5px; border: 0; color: #fff; }
+    .ticket-brand-block__id small, .success-ticket__id small { color: #d8d5d2; font-size: 9px; }
+    .ticket-brand-block__id strong { color: #fff; font: 850 24px/1 var(--display); letter-spacing: .06em; font-variant-numeric: tabular-nums; }
     .details-ticket__separator { height: 38px; background: #e6d4bf; }
-    .details-ticket > span:not(.details-ticket__separator) { display: grid; gap: 4px; }
+    .details-ticket > span:not(.details-ticket__separator) { display: grid; align-content: center; gap: 6px; padding: 10px 12px; border-radius: 9px; background: #fff; }
     .details-ticket small, .success-ticket small { color: #8c7f72; font-size: 7px; font-weight: 850; letter-spacing: .12em; }
-    .details-ticket strong { overflow: hidden; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+    .details-ticket > span > small { font-size: 9px; }
+    .details-ticket strong { overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
     .bus-contact-form { display: grid; max-width: 670px; grid-template-columns: 1fr 1fr; gap: 13px; }
     .bus-contact-form > label:not(.bus-honeypot) { display: grid; gap: 6px; color: #4d4945; font-size: 10px; font-weight: 750; }
     .bus-contact-form > label:first-child { grid-column: 1/-1; }
@@ -527,14 +533,13 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
     .bus-success-dialog h2 span { color: var(--bus-orange-dark); }
     .bus-success-dialog > p { margin: 0 auto; max-width: 35ch; color: #706c67; font-size: 11px; line-height: 1.6; }
     .success-ticket { display: grid; grid-template-columns: 1.3fr repeat(3,1fr); gap: 6px; margin: 20px 0 12px; padding: 15px 8px; border: 1px dashed #d9c7b2; border-radius: 12px; background: #fff7ec; text-align: left; }
-    .success-ticket__brand { display: flex; grid-column: 1/-1; align-items: center; justify-content: center; gap: 17px; padding: 8px 12px; border-radius: 9px; background: #19191e; }
+    .success-ticket__brand { display: grid; grid-column: 1/-1; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 9px; background: #19191e; }
     .success-ticket__brand img { display: block; width: auto; height: 40px; max-width: 110px; object-fit: contain; }
     .success-ticket__brand img + img { height: 45px; max-width: 65px; }
     .success-ticket > span { display: grid; justify-items: center; gap: 5px; padding-inline: 3px; }
     .success-ticket > span + span { border-left: 1px solid #eadbca; }
     .success-ticket strong { color: #302922; font-size: 10px; text-align: center; }
-    .success-ticket__id { border-right: 1px solid #eadbca; }
-    .success-ticket__id strong { color: var(--bus-orange-dark); font: 850 22px/1.1 var(--display); letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+    .success-ticket__id strong { color: #fff; font: 850 24px/1.1 var(--display); letter-spacing: .04em; font-variant-numeric: tabular-nums; }
     .bus-success-dialog > .bus-success-date { display: flex; justify-content: center; gap: 7px; max-width: none; font-size: 9px; white-space: nowrap; }
     .bus-success-dialog > button { display: block; width: 40%; min-width: 112px; min-height: 42px; margin: 18px auto 0; border: 0; border-radius: 10px; background: var(--bus-orange); color: #211a12; font: 800 11px var(--display); cursor: pointer; }
     .bus-duplicate-toast { position: fixed; z-index: 10020; top: 50%; left: 50%; display: flex; width: min(370px,calc(100vw - 32px)); align-items: center; gap: 13px; padding: 14px 15px; transform: translate(-50%,-50%); border: 1px solid #f1d9ba; border-radius: 15px; background: #fffdfa; color: var(--bus-ink); box-shadow: 0 15px 45px rgba(24,20,18,.2); animation: duplicate-toast-in .2s ease-out both; }
@@ -583,22 +588,22 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
       .seat { width: 100%; height: 40px; font-size: 9px; }
       .seat-row--rear .seat { max-width: 42px; }
       .details-ticket { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; padding: 11px 9px; }
-      .details-ticket__logos { grid-column: 1/-1; flex-direction: row; align-items: center; justify-content: center; gap: 15px; }
+      .ticket-brand-block { grid-template-columns: minmax(0,1fr) auto; gap: 8px; padding: 10px 11px; }
+      .details-ticket__logos, .success-ticket__logos { flex-direction: row !important; justify-content: center; gap: 10px; }
       .details-ticket__separator { display: none; }
-      .details-ticket__logos img { max-width: 92px; height: 36px; }
-      .details-ticket__logos img + img { max-width: 54px; height: 37px; }
-      .details-ticket strong { font-size: 9px; }
+      .details-ticket__logos img, .success-ticket__logos img { max-width: 92px; height: 35px; }
+      .details-ticket__logos img + img, .success-ticket__logos img + img { max-width: 51px; height: 36px; }
+      .ticket-brand-block__id strong { font-size: 16px; }
+      .details-ticket > span:not(.details-ticket__separator) { padding: 9px 7px; }
+      .details-ticket strong { font-size: 11px; }
       .bus-contact-form { grid-template-columns: 1fr; gap: 11px; }
       .bus-contact-form > label:first-child, .bus-confirm, .bus-form-status { grid-column: auto; }
       .bus-fine-print { width: calc(100% - 28px); grid-template-columns: 1fr; gap: 9px; margin-bottom: 40px; }
       .bus-fine-print p { min-height: 0; padding: 13px 15px; font-size: 12px; }
       .success-ticket { grid-template-columns: repeat(3,1fr); row-gap: 11px; }
-      .success-ticket__brand { grid-column: 1/-1; gap: 16px; }
-      .success-ticket__brand img { height: 36px; max-width: 96px; }
-      .success-ticket__brand img + img { height: 40px; max-width: 58px; }
-      .success-ticket__id { grid-column: 1/-1; }
-      .success-ticket__id { border-right: 0; }
-      .success-ticket__id strong { font-size: 25px; }
+      .success-ticket__brand { grid-template-columns: minmax(0,1fr) auto; gap: 8px; padding: 10px 11px; }
+      .success-ticket__id { justify-items: end; }
+      .success-ticket__id strong { font-size: 17px; }
       .bus-success-dialog > .bus-success-date { gap: 4px; font-size: 8px; }
       .bus-success-dialog { padding: 25px 20px; border-radius: 19px; }
       .success-brand-row img { height: 32px; max-width: 84px; }
