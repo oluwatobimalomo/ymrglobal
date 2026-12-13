@@ -7,7 +7,7 @@ export async function GET() {
   const site = 'https://ymrglobal.org';
   const routes = [
     '/', '/register', '/nations', '/initiatives', '/delegates', '/faq', '/blog', '/viewing-centre',
-    '/testimonies', '/prayer-wall', '/giving', '/partner', '/counselling', '/privacy',
+    '/testimonies', '/prayer-wall', '/giving', '/partner', '/counselling', '/privacy', '/ymr-at-10',
     '/gallery',
     ...Array.from({ length: Math.ceil(galleryPhotos.length / 12) - 1 }, (_, index) => `/gallery/${index + 2}`),
   ];

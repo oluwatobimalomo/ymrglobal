@@ -1,0 +1,585 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+
+const days = [
+  {
+    date: '2026-12-26', day: 'Saturday', label: 'Day 1', sessions: [
+      { period: 'Morning', title: '', start: '', end: '' },
+      { period: 'Afternoon', title: '', start: '', end: '' },
+      { period: 'Evening', title: 'Hallelujah Night', start: '19:00', end: '06:00', endDate: '2026-12-27' },
+    ],
+  },
+  {
+    date: '2026-12-27', day: 'Sunday', label: 'Day 2', sessions: [
+      { period: 'Morning', title: '', start: '', end: '' },
+      { period: 'Afternoon', title: 'Afternoon Session', start: '12:00', end: '18:00' },
+      { period: 'Evening', title: 'Night of Encounter', start: '19:00', end: '03:00', endDate: '2026-12-28' },
+    ],
+  },
+  {
+    date: '2026-12-28', day: 'Monday', label: 'Day 3', sessions: [
+      { period: 'Morning', title: 'Prayer Walk · 6 AM, then Morning Session', start: '06:00', end: '13:30' },
+      { period: 'Afternoon', title: 'Afternoon Session', start: '15:00', end: '18:00' },
+      { period: 'Evening', title: 'Night of Mercy', start: '20:00', end: '03:00', endDate: '2026-12-29' },
+    ],
+  },
+  {
+    date: '2026-12-29', day: 'Tuesday', label: 'Day 4', sessions: [
+      { period: 'Morning', title: 'Prayer Walk · 6 AM, then Morning Session', start: '06:00', end: '12:00' },
+      { period: 'Afternoon', title: 'Afternoon Session', start: '14:00', end: '17:00' },
+      { period: 'Evening', title: 'Night of Fire · Final session', start: '20:00', end: '06:00', endDate: '2026-12-30', final: true },
+    ],
+  },
+];
+
+const sessionTimes = [
+  { id: 'hallelujah-night', name: 'Hallelujah Night', date: '2026-12-26', start: '19:00', end: '2026-12-27T06:00:00+01:00' },
+  { id: 'afternoon-dec27', name: 'Afternoon Session', date: '2026-12-27', start: '12:00', end: '18:00' },
+  { id: 'night-encounter', name: 'Night of Encounter', date: '2026-12-27', start: '19:00', end: '2026-12-28T03:00:00+01:00' },
+  { id: 'prayer-morning-dec28', name: 'Prayer Walk and Morning Session', date: '2026-12-28', start: '06:00', end: '13:30' },
+  { id: 'afternoon-dec28', name: 'Afternoon Session', date: '2026-12-28', start: '15:00', end: '18:00' },
+  { id: 'night-mercy', name: 'Night of Mercy', date: '2026-12-28', start: '20:00', end: '2026-12-29T03:00:00+01:00' },
+  { id: 'prayer-morning-dec29', name: 'Prayer Walk and Morning Session', date: '2026-12-29', start: '06:00', end: '12:00' },
+  { id: 'afternoon-dec29', name: 'Afternoon Session', date: '2026-12-29', start: '14:00', end: '17:00' },
+  { id: 'night-fire', name: 'Night of Fire · Final session', date: '2026-12-29', start: '20:00', end: '2026-12-30T06:00:00+01:00' },
+];
+---
+
+<SiteLayout
+  title="YMR 2026 · City Takers"
+  description="Follow the YMR 2026 City Takers programme, find event information, and join online or in person."
+  canonical="/ymr-at-10"
+>
+  <main id="main" class="event-hub">
+    <section class="hub-hero" aria-labelledby="hub-title">
+      <div class="hub-hero__image" aria-hidden="true"></div>
+      <div class="hub-hero__content">
+        <p class="eyebrow"><span></span> Young Ministers Retreat · December 2026</p>
+        <h1 id="hub-title" class="hub-visually-hidden">YMR 2026: City Takers</h1>
+        <div class="hub-lockup" aria-label="YMR at ten years, City Takers">
+          <div class="hub-lockup__anniversary" aria-hidden="true">
+            <span class="hub-lockup__orbit hub-lockup__orbit--outer"></span>
+            <span class="hub-lockup__orbit hub-lockup__orbit--inner"></span>
+            <img src="/images/brand/ymr-at-10-logo.webp" alt="" width="1600" height="1238" />
+          </div>
+          <div class="hub-lockup__theme"><img src="/images/brand/ymr-city-takers-wordmark.webp" alt="City Takers" width="609" height="342" /><span>YMR Global Revival 2026</span></div>
+        </div>
+        <p class="hub-hero__theme">Worship, prayer and teaching for young ministers.</p>
+        <div class="hub-hero__meta"><span>26–30 December 2026</span><span>Old Auditorium, Redemption City</span></div>
+        <audio data-intro-audio src="/audio/ymr-vision-intro.mp3" preload="none"></audio>
+        <button class="hub-sound-toggle" type="button" data-sound-toggle aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Zm4 4a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"/></svg><span>Play YMR intro</span></button>
+        <div class="hub-countdown" aria-label="Countdown to the first session, Hallelujah Night, Saturday 26 December at 7 PM WAT">
+          <div class="hub-countdown__heading"><span data-countdown-title>Hallelujah Night begins in</span><span>26 Dec · 7:00 PM WAT</span></div>
+          <div class="hub-countdown__clock" data-countdown-clock>
+            <span><strong data-countdown-days>—</strong><small>Days</small></span>
+            <span><strong data-countdown-hours>—</strong><small>Hours</small></span>
+            <span><strong data-countdown-minutes>—</strong><small>Minutes</small></span>
+            <span><strong data-countdown-seconds>—</strong><small>Seconds</small></span>
+          </div>
+        </div>
+      </div>
+      <aside class="hub-live" aria-label="Event status">
+        <div class="hub-live__status"><span class="hub-live__dot"></span><span data-event-status>Coming up</span></div>
+        <p class="hub-live__label">Next on the programme</p>
+        <strong data-next-session>Hallelujah Night</strong>
+        <p data-next-time>Saturday, 26 December · 7:00 PM WAT</p>
+        <a href="https://www.youtube.com/@PDanielOlawande" target="_blank" rel="noopener noreferrer" class="hub-live__link">YMR on YouTube</a>
+      </aside>
+      <div class="hub-hero__foot"><span>Rooted in the Word</span><span>Ready for the world</span></div>
+    </section>
+
+    <section class="hub-section hub-programme" id="programme" aria-labelledby="programme-title">
+      <div class="hub-section__heading">
+        <div><p class="eyebrow">The programme</p><h2 id="programme-title">Four days to the fire</h2><p>Session times are shown in West Africa Time (WAT).</p></div>
+        <button class="hub-time-toggle" type="button" data-time-toggle aria-pressed="false">Show my local time</button>
+      </div>
+      <div class="hub-timeline" aria-label="YMR 2026 sessions from 26 to 29 December">
+        <svg class="hub-timeline__path" viewBox="0 0 1200 150" preserveAspectRatio="none" aria-hidden="true"><path d="M18 128 C145 128 150 54 300 54 S470 54 600 54 S785 54 900 54 S1030 18 1180 18" /><circle cx="18" cy="128" r="7"/><circle cx="300" cy="54" r="7"/><circle cx="600" cy="54" r="7"/><circle cx="900" cy="54" r="7"/><circle cx="1180" cy="18" r="7"/></svg>
+        <div class="hub-days">
+        {days.map((day, dayIndex) => (
+          <article class:list={['hub-day', `hub-day--${dayIndex + 1}`, dayIndex === 3 && 'hub-day--final']} data-day-card data-date={day.date}>
+            <header class="hub-day__header"><div><span>{day.day} · {day.label}</span><time datetime={day.date}><strong>{day.date.slice(-2)}</strong><span>DEC</span></time></div><span class="hub-day__index">0{dayIndex + 1}</span></header>
+            <div class="hub-day__sessions">
+              {day.sessions.map((session) => (
+                <div class:list={['hub-session', session.final && 'hub-session--final']} data-session data-name={session.title} data-start={session.start ? `${day.date}T${session.start}:00+01:00` : ''} data-end={session.endDate ? `${session.endDate}T${session.end}:00+01:00` : session.end ? `${day.date}T${session.end}:00+01:00` : ''}>
+                  <span class="hub-session__period">{session.period}</span>
+                  <div class="hub-session__main">{session.title && <strong>{session.title}</strong>}{session.start && <span class="hub-session__time" data-wat-time>{session.start}–{session.end} WAT</span>}</div>
+                  {session.final && <span class="hub-session__badge">Final session</span>}
+                  {session.start && <button type="button" class="hub-add-calendar" data-calendar data-session-name={session.title} data-session-start={`${day.date}T${session.start}:00+01:00`} data-session-end={session.endDate ? `${session.endDate}T${session.end}:00+01:00` : `${day.date}T${session.end}:00+01:00`} aria-label={`Choose a calendar for ${session.title}`}>Add to calendar</button>}
+                </div>
+              ))}
+            </div>
+          </article>
+        ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="hub-watch" aria-labelledby="watch-title">
+      <div class="hub-watch__copy"><p class="eyebrow">Join from anywhere</p><h2 id="watch-title">Watch or listen live</h2><p>Choose a stream. The video player will be ready here when the broadcast begins.</p>
+        <div class="hub-stream-switch" role="group" aria-label="Choose a streaming platform"><button type="button" data-stream-choice="youtube" aria-pressed="true">YouTube</button><button type="button" data-stream-choice="mixlr" aria-pressed="false">Mixlr audio</button></div>
+        <p class="hub-stream-note" data-stream-note>YouTube · P. Daniel Olawande</p>
+      </div>
+      <div class="hub-watch__player" data-player-wrap>
+        <iframe data-stream-player title="YMR live on YouTube" src="https://www.youtube.com/embed/live_stream?channel=UCtc3wKlT9HxkqE-xDHvxVXA" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        <a class="hub-youtube-preview" data-youtube-preview href="https://www.youtube.com/@PDanielOlawande/live" target="_blank" rel="noopener noreferrer" aria-label="Watch YMR on the P. Daniel Olawande YouTube channel">
+          <img src="/images/retreat/worship-wide.jpg" alt="" />
+          <span class="hub-youtube-preview__shade"></span>
+          <span class="hub-youtube-preview__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6v12l10-6-10-6Z"/></svg></span>
+          <span class="hub-youtube-preview__caption"><strong>YMR 2026 · City Takers</strong><small>P. Daniel Olawande · YouTube</small></span>
+          <span class="hub-youtube-preview__brand"><i aria-hidden="true">▶</i> YouTube</span>
+        </a>
+        <a class="hub-mixlr-preview" data-mixlr-preview href="https://flaming-network.mixlr.com/" target="_blank" rel="noopener noreferrer" hidden>
+          <span class="hub-mixlr-preview__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 10v4m4-7v10m4-13v16m4-13v10m4-7v4"/></svg></span>
+          <strong>Flaming Network</strong><span>YMR audio stream on Mixlr</span><b>Open Mixlr</b>
+        </a>
+      </div>
+      <a class="hub-stream-external" data-stream-external href="https://www.youtube.com/@PDanielOlawande" target="_blank" rel="noopener noreferrer">Open YouTube channel</a>
+    </section>
+
+    <section class="hub-centres" aria-labelledby="centres-title"><div class="hub-section__heading"><div><p class="eyebrow">Watch together</p><h2 id="centres-title">Confirmed viewing centres</h2><p>More centre details will be added as hosts confirm them.</p></div></div><ul class="hub-centres__list"><li><span class="hub-centres__pin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span><strong>Minnesota</strong><small>USA</small></span></li><li><span class="hub-centres__pin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span><strong>Leeds</strong><small>United Kingdom</small></span></li><li><span class="hub-centres__pin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span><strong>Akron, Ohio</strong><small>USA</small></span></li><li><span class="hub-centres__pin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span><strong>California</strong><small>USA</small></span></li></ul></section>
+
+    <section class="hub-section hub-practical" aria-labelledby="practical-title">
+      <div class="hub-section__heading"><div><p class="eyebrow">Before you arrive</p><h2 id="practical-title">Useful information</h2><p>Keep the details you need within reach.</p></div></div>
+      <div class="hub-utility-grid">
+        <a class="hub-utility" href="/bus-reservation"><span class="hub-utility__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 17V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v12M5 13h14M7 17v3m10-3v3M7 7h.01M17 7h.01M8 17h.01M16 17h.01M5 10h14"/></svg></span><span><strong>Reserve a bus seat</strong><small>Check routes and available seats</small></span></a>
+        <a class="hub-utility" href="https://accommodation.ymrglobal.org/"><span class="hub-utility__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 20V5m0 10h18v5M3 11h18v4M7 11V8a2 2 0 0 1 2-2h3a3 3 0 0 1 3 3v2"/></svg></span><span><strong>Accommodation</strong><small>Book your stay for YMR</small></span></a>
+        <a class="hub-utility" href="/children"><span class="hub-utility__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M17 8a3 3 0 0 1 0 6m2 2a5 5 0 0 1 2 4"/></svg></span><span><strong>Children’s registration</strong><small>Register a child attending YMR</small></span></a>
+        <a class="hub-utility" href="/merch"><span class="hub-utility__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 7 9 4h6l2 3 4 2-2 5-3-1v8H8v-8l-3 1-2-5 4-2Z"/></svg></span><span><strong>YMR merch</strong><small>Browse City Takers merchandise</small></span></a>
+        <a class="hub-utility" href="mailto:info@ymrglobal.org"><span class="hub-utility__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span><span><strong>Need help?</strong><small>Contact info@ymrglobal.org</small></span></a>
+      </div>
+    </section>
+
+    <section class="hub-directions" aria-labelledby="directions-title"><div><p class="eyebrow">See you at YMR</p><h2 id="directions-title">Old Auditorium, Redemption City</h2><p>Redemption City, Km 46 Lagos–Ibadan Expressway, Mowe, Ogun State, Nigeria.</p></div><a class="hub-button hub-button--orange" href="https://www.google.com/maps/search/?api=1&query=Old+Auditorium+Redemption+City+Nigeria" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>Directions</a></section>
+    <dialog class="hub-calendar-dialog" data-calendar-dialog aria-labelledby="calendar-dialog-title"><form method="dialog"><button class="hub-calendar-dialog__close" aria-label="Close calendar choices">×</button></form><p class="eyebrow">Save this session</p><h2 id="calendar-dialog-title">Choose a calendar</h2><p data-calendar-session-name></p><div class="hub-calendar-dialog__choices"><a data-calendar-google target="_blank" rel="noopener noreferrer">Google Calendar</a><a data-calendar-outlook target="_blank" rel="noopener noreferrer">Outlook Calendar</a><button type="button" data-calendar-file>Apple Calendar or another app</button></div><p class="hub-calendar-dialog__hint">The calendar opens with this session’s details ready to save.</p></dialog>
+    <div class="hub-bottom"><span>YMR 2026 · City Takers</span><span>26–30 December · Redemption City</span><a href="#main">Back to top</a></div>
+  </main>
+</SiteLayout>
+
+<script define:vars={{ sessionTimes }}>
+  const localToggle = document.querySelector('[data-time-toggle]');
+  const fmt = new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  const fmtWAT = new Intl.DateTimeFormat('en-NG', { timeZone: 'Africa/Lagos', weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', hour12: true });
+
+  const firstStart = new Date('2026-12-26T19:00:00+01:00').getTime();
+  const eventEnd = new Date('2026-12-30T06:00:00+01:00').getTime();
+  const countdownTitle = document.querySelector('[data-countdown-title]');
+  const countdownFields = {
+    days: document.querySelector('[data-countdown-days]'),
+    hours: document.querySelector('[data-countdown-hours]'),
+    minutes: document.querySelector('[data-countdown-minutes]'),
+    seconds: document.querySelector('[data-countdown-seconds]'),
+  };
+  const updateCountdown = () => {
+    const remaining = firstStart - Date.now();
+    if (remaining <= 0) {
+      Object.values(countdownFields).forEach((field) => { if (field) field.textContent = '00'; });
+      if (countdownTitle) countdownTitle.textContent = Date.now() < eventEnd ? 'YMR 2026 is underway' : 'YMR 2026 has ended';
+      return;
+    }
+    if (countdownTitle) countdownTitle.textContent = 'Hallelujah Night begins in';
+    const values = {
+      days: Math.floor(remaining / 86_400_000),
+      hours: Math.floor((remaining % 86_400_000) / 3_600_000),
+      minutes: Math.floor((remaining % 3_600_000) / 60_000),
+      seconds: Math.floor((remaining % 60_000) / 1_000),
+    };
+    Object.entries(values).forEach(([key, value]) => {
+      if (countdownFields[key]) countdownFields[key].textContent = key === 'days' ? String(value) : String(value).padStart(2, '0');
+    });
+  };
+  updateCountdown();
+  window.setInterval(updateCountdown, 1000);
+
+  localToggle?.addEventListener('click', () => {
+    const enabled = localToggle.getAttribute('aria-pressed') !== 'true';
+    localToggle.setAttribute('aria-pressed', String(enabled));
+    localToggle.textContent = enabled ? 'Show WAT' : 'Show my local time';
+    document.querySelectorAll('[data-session]').forEach((session) => {
+      const start = session.dataset.start;
+      const end = session.dataset.end;
+      const display = session.querySelector('[data-wat-time]');
+      if (!start || !end || !display) return;
+      if (!session.dataset.watLabel) session.dataset.watLabel = display.textContent;
+      display.textContent = enabled ? `${fmt.format(new Date(start))} – ${fmt.format(new Date(end))} · your time` : session.dataset.watLabel;
+    });
+  });
+
+  const calendarDialog = document.querySelector('[data-calendar-dialog]');
+  let calendarSession = null;
+  const calendarTitle = document.querySelector('[data-calendar-session-name]');
+  const googleCalendar = document.querySelector('[data-calendar-google]');
+  const outlookCalendar = document.querySelector('[data-calendar-outlook]');
+  const calendarFile = document.querySelector('[data-calendar-file]');
+  const toUTCStamp = (value) => new Date(value).toISOString().replaceAll('-', '').replaceAll(':', '').replace(/\.\d{3}Z$/, 'Z');
+  const toGoogleStamp = (value) => toUTCStamp(value);
+  const escapeICS = (value) => value.replaceAll('\\', '\\\\').replaceAll(';', '\\;').replaceAll(',', '\\,').replaceAll('\n', '\\n');
+  const buildCalendarFile = (item) => {
+    const title = `${item.dataset.sessionName} - YMR 2026`;
+    const start = toUTCStamp(item.dataset.sessionStart);
+    const end = toUTCStamp(item.dataset.sessionEnd);
+    const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//YMR Global//YMR 2026//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT',`UID:${start}-${title.replaceAll(/[^a-z0-9]/gi, '')}@ymrglobal.org`,`DTSTAMP:${toUTCStamp(new Date())}`,`DTSTART:${start}`,`DTEND:${end}`,`SUMMARY:${escapeICS(title)}`,`LOCATION:${escapeICS('Old Auditorium, Redemption City, Nigeria')}`,'END:VEVENT','END:VCALENDAR'];
+    return new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+  };
+  document.querySelectorAll('[data-calendar]').forEach((button) => {
+    button.addEventListener('click', () => {
+      calendarSession = button;
+      const title = `${button.dataset.sessionName} · ${fmtWAT.format(new Date(button.dataset.sessionStart))} WAT`;
+      if (calendarTitle) calendarTitle.textContent = title;
+      const start = button.dataset.sessionStart;
+      const end = button.dataset.sessionEnd;
+      const encodedTitle = encodeURIComponent(`${button.dataset.sessionName} - YMR 2026`);
+      const location = encodeURIComponent('Old Auditorium, Redemption City, Nigeria');
+      googleCalendar.href = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodedTitle}&dates=${toGoogleStamp(start)}/${toGoogleStamp(end)}&location=${location}`;
+      outlookCalendar.href = `https://outlook.live.com/calendar/0/deeplink/compose?subject=${encodedTitle}&startdt=${encodeURIComponent(new Date(start).toISOString())}&enddt=${encodeURIComponent(new Date(end).toISOString())}&location=${location}`;
+      calendarDialog?.showModal();
+    });
+  });
+  calendarFile?.addEventListener('click', () => {
+    if (!calendarSession) return;
+    const url = URL.createObjectURL(buildCalendarFile(calendarSession));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `ymr-2026-${calendarSession.dataset.sessionName.toLowerCase().replaceAll(/[^a-z0-9]+/g, '-')}.ics`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+    calendarDialog?.close();
+  });
+
+  const audio = document.querySelector('[data-intro-audio]');
+  const soundToggle = document.querySelector('[data-sound-toggle]');
+  soundToggle?.addEventListener('click', async () => {
+    if (!(audio instanceof HTMLAudioElement)) return;
+    const isPlaying = !audio.paused;
+    if (isPlaying) {
+      audio.pause();
+      soundToggle.setAttribute('aria-pressed', 'false');
+      soundToggle.querySelector('span').textContent = 'Play YMR intro';
+    } else {
+      try {
+        await audio.play();
+        soundToggle.setAttribute('aria-pressed', 'true');
+        soundToggle.querySelector('span').textContent = 'Pause intro sound';
+      } catch {
+        soundToggle.querySelector('span').textContent = 'Tap to play intro';
+      }
+    }
+  });
+  audio?.addEventListener('ended', () => {
+    soundToggle?.setAttribute('aria-pressed', 'false');
+    const label = soundToggle?.querySelector('span');
+    if (label) label.textContent = 'Play YMR intro';
+  });
+
+  const streamPlayer = document.querySelector('[data-stream-player]');
+  const youtubePreview = document.querySelector('[data-youtube-preview]');
+  const mixlrPreview = document.querySelector('[data-mixlr-preview]');
+  const streamNote = document.querySelector('[data-stream-note]');
+  const streamExternal = document.querySelector('[data-stream-external]');
+  document.querySelectorAll('[data-stream-choice]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const isMixlr = button.dataset.streamChoice === 'mixlr';
+      document.querySelectorAll('[data-stream-choice]').forEach((choice) => choice.setAttribute('aria-pressed', String(choice === button)));
+      if (streamPlayer instanceof HTMLIFrameElement) {
+        streamPlayer.hidden = isMixlr;
+        streamPlayer.src = 'https://www.youtube.com/embed/live_stream?channel=UCtc3wKlT9HxkqE-xDHvxVXA';
+        streamPlayer.title = 'YMR live on YouTube';
+      }
+      if (youtubePreview) youtubePreview.hidden = isMixlr;
+      if (mixlrPreview) mixlrPreview.hidden = !isMixlr;
+      if (streamNote) streamNote.textContent = isMixlr ? 'Mixlr · Flaming Network · audio stream' : 'YouTube · P. Daniel Olawande';
+      if (streamExternal) {
+        streamExternal.href = isMixlr ? 'https://flaming-network.mixlr.com/' : 'https://www.youtube.com/@PDanielOlawande';
+        streamExternal.textContent = isMixlr ? 'Open Flaming Network on Mixlr' : 'Open YouTube channel';
+      }
+    });
+  });
+
+  const status = document.querySelector('[data-event-status]');
+  const nextSession = document.querySelector('[data-next-session]');
+  const nextTime = document.querySelector('[data-next-time]');
+  const sessions = sessionTimes.map((session) => ({ ...session, starts: new Date(`${session.date}T${session.start}:00+01:00`), ends: new Date(session.end.includes('T') ? session.end : `${session.date}T${session.end}:00+01:00`) }));
+  const updateEventStatus = () => {
+    const now = new Date();
+    const current = sessions.find((session) => now >= session.starts && now < session.ends);
+    const upcoming = sessions.find((session) => session.starts > now);
+    const focus = current || upcoming;
+    document.querySelectorAll('[data-session-id]').forEach((card) => {
+      const match = focus && new Date(card.dataset.sessionId).getTime() === focus.starts.getTime();
+      card.classList.toggle('hub-session--focus', Boolean(match));
+      card.classList.toggle('hub-session--muted', Boolean(focus) && !match);
+      if (match) card.setAttribute('aria-current', 'time'); else card.removeAttribute('aria-current');
+    });
+    if (current) {
+      status.textContent = 'In session';
+      nextSession.textContent = current.name;
+      nextTime.textContent = `Ends ${fmtWAT.format(current.ends)} WAT`;
+    } else if (upcoming) {
+      status.textContent = 'Coming up';
+      nextSession.textContent = upcoming.name;
+      nextTime.textContent = `${fmtWAT.format(upcoming.starts)} WAT`;
+    } else {
+      status.textContent = 'Event complete';
+      nextSession.textContent = 'Thank you for joining YMR 2026';
+      nextTime.textContent = 'The City Takers programme has ended.';
+    }
+  };
+  updateEventStatus();
+  window.setInterval(updateEventStatus, 30_000);
+</script>
+
+<style>
+  .event-hub{--hub-ink:#191a20;--hub-muted:#666873;--hub-orange:#ff851b;--hub-line:#dedbd6;--hub-paper:#fffdfa;color:var(--hub-ink);background:var(--hub-paper);overflow:hidden}
+  .hub-hero{min-height:690px;position:relative;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(330px,.8fr);align-items:center;gap:5vw;padding:84px max(7vw,32px) 92px;background:#181714;color:#fff;isolation:isolate}
+  .hub-hero__image{position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,rgba(17,15,13,.92) 0%,rgba(17,15,13,.76) 48%,rgba(17,15,13,.45) 100%),url('/images/brand/ymr-2026-city-takers-flyer.jpg') center 36%/cover no-repeat;opacity:.88}
+  .hub-hero:after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 75% 30%,rgba(255,132,27,.18),transparent 40%),linear-gradient(0deg,rgba(15,14,13,.58),transparent 40%)}
+  .hub-hero__content{max-width:760px}.eyebrow{display:flex;align-items:center;gap:12px;margin:0 0 20px;color:#ed9b4d;font-size:.76rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase}.eyebrow span{width:32px;height:3px;background:var(--hub-orange)}
+  .hub-hero h1{font-size:clamp(5rem,12vw,11rem);line-height:.82;letter-spacing:-.085em;margin:0;color:#ff9c30;text-transform:uppercase;font-weight:750}.hub-hero__theme{max-width:610px;font-size:clamp(1.2rem,2vw,1.7rem);line-height:1.4;margin:28px 0;color:#f8f4ed}.hub-hero__meta{display:flex;flex-wrap:wrap;gap:10px 24px;color:#e6dfd5;font-size:.95rem;font-weight:600}.hub-hero__meta span+span:before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--hub-orange);margin:0 20px 2px 0}.hub-hero__actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}.hub-button{min-height:52px;padding:0 21px;border-radius:9px;display:inline-flex;align-items:center;gap:14px;text-decoration:none;font-weight:750}.hub-button--orange{background:var(--hub-orange);color:#191a20}.hub-button--light{border:1px solid rgba(255,255,255,.42);color:#fff;background:rgba(255,255,255,.08)}
+  .hub-live{justify-self:end;width:min(100%,440px);padding:30px;border:1px solid rgba(255,255,255,.32);background:rgba(24,23,21,.82);backdrop-filter:blur(12px);border-radius:18px;box-shadow:0 24px 80px #0004}.hub-live__status{display:flex;align-items:center;gap:10px;color:#f9f3ea;font-weight:700;font-size:.9rem}.hub-live__dot{width:9px;height:9px;border-radius:50%;background:#ff9b24;box-shadow:0 0 0 5px #ff9b242b}.hub-live__label{margin:34px 0 8px;color:#b9b2a8;font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800}.hub-live>strong{display:block;font-size:1.8rem;line-height:1.15}.hub-live>p:not(.hub-live__label){color:#d1cbc3;margin:9px 0 24px}.hub-live__link{display:flex;justify-content:space-between;padding-top:18px;border-top:1px solid #ffffff35;color:#ffad59;text-decoration:none;font-weight:700}.hub-hero__foot{position:absolute;bottom:27px;left:max(7vw,32px);right:max(7vw,32px);display:flex;justify-content:space-between;color:#d7d1c8;font-size:.7rem;text-transform:uppercase;letter-spacing:.16em;font-weight:800}
+  .hub-now{max-width:1180px;margin:-1px auto 0;display:grid;grid-template-columns:repeat(3,1fr);padding:28px 40px;background:#211f1c;color:white;border-radius:0 0 16px 16px;gap:20px}.hub-now__item{display:flex;align-items:center;gap:15px}.hub-now__item+.hub-now__item{border-left:1px solid #ffffff2b;padding-left:30px}.hub-now__number{font-size:2.2rem;line-height:1;color:#ff9c30;font-weight:800;letter-spacing:-.06em}.hub-now__item strong,.hub-now__item small{display:block}.hub-now__item strong{font-size:.88rem}.hub-now__item small{margin-top:4px;color:#b9b4ac;font-size:.77rem}
+  .hub-section{max-width:1180px;margin:0 auto;padding:105px 32px}.hub-section__heading{display:flex;justify-content:space-between;align-items:end;gap:25px;margin-bottom:30px}.hub-section__heading .eyebrow{margin-bottom:12px}.hub-section__heading h2,.hub-watch h2,.hub-updates h2{font-size:clamp(2.3rem,5vw,4rem);letter-spacing:-.065em;line-height:1;margin:0}.hub-section__heading p:not(.eyebrow){color:var(--hub-muted);margin:12px 0 0}.hub-time-toggle{border:1px solid var(--hub-line);border-radius:999px;padding:12px 17px;background:transparent;color:var(--hub-ink);font:inherit;font-size:.85rem;font-weight:700;white-space:nowrap;cursor:pointer}.hub-time-toggle[aria-pressed=true]{background:#211f1c;color:#fff;border-color:#211f1c}
+  .hub-days{display:grid;gap:14px}.hub-day{display:grid;grid-template-columns:180px 1fr;background:#fff;border:1px solid var(--hub-line);border-radius:15px;overflow:hidden}.hub-day--alt{background:#fbf7f0}.hub-day__header{padding:25px;background:linear-gradient(145deg,#ffb338,#ff781f);display:flex;flex-direction:column;justify-content:space-between;min-height:220px}.hub-day--alt .hub-day__header{background:linear-gradient(145deg,#ffe06b,#f36c22)}.hub-day__header span{font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;font-weight:800}.hub-day__header h3{margin:8px 0 0;font-size:1.65rem;line-height:1}.hub-day__header time{font-size:1.25rem;font-weight:800}.hub-day__sessions{padding:9px 24px}.hub-session{min-height:66px;display:grid;grid-template-columns:100px 1fr auto;align-items:center;gap:18px;border-bottom:1px solid var(--hub-line)}.hub-session:last-child{border-bottom:0}.hub-session__period{font-size:.72rem;color:#77756f;text-transform:uppercase;letter-spacing:.1em;font-weight:800}.hub-session__main{display:grid;gap:6px}.hub-session__main strong{font-size:.98rem}.hub-session__time{font-size:.83rem;color:var(--hub-muted)}.hub-session__time small{font-size:inherit;color:#9d4b16;font-weight:700}.hub-session--final .hub-session__main strong{color:#a44d0c}.hub-session__badge{border-radius:99px;background:#fff0dd;color:#9f4b0d;padding:7px 10px;font-size:.68rem;font-weight:800;white-space:nowrap}.hub-add-calendar{background:none;border:0;color:#8f4b18;font:inherit;font-size:.74rem;font-weight:750;text-decoration:underline;text-underline-offset:3px;cursor:pointer;white-space:nowrap}.hub-schedule-note{margin:18px 0 0;padding:17px 20px;border-left:3px solid var(--hub-orange);background:#f8f2e9;color:#514b43;font-size:.91rem;line-height:1.55}
+  .hub-watch{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:60px;padding:75px max(calc((100vw - 1116px)/2),32px);background:#f3eee6}.hub-watch__copy .eyebrow{margin-bottom:14px}.hub-watch__copy>p:not(.eyebrow){max-width:520px;color:var(--hub-muted);font-size:1.05rem;line-height:1.65;margin:17px 0 24px}.hub-watch__screen{aspect-ratio:16/9;background:radial-gradient(ellipse at 50% 35%,#3b352d,#171615 70%);border-radius:16px;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;box-shadow:0 22px 60px #28231d24}.hub-watch__play{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;background:var(--hub-orange);color:#1c1a17}.hub-watch__play svg{width:25px;height:25px}.hub-watch__screen>span{font-weight:800;margin-top:16px}.hub-watch__screen small{color:#c7c0b5;margin-top:5px}
+  .hub-practical{padding-bottom:90px}.hub-utility-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.hub-utility{min-height:100px;display:grid;grid-template-columns:52px 1fr 18px;align-items:center;gap:16px;padding:18px 20px;border:1px solid var(--hub-line);border-radius:13px;background:#fff;color:inherit;text-decoration:none;transition:transform .18s,border-color .18s}.hub-utility:hover{transform:translateY(-2px);border-color:#ec9a4d}.hub-utility__icon{width:48px;height:48px;border-radius:12px;background:#fff3e3;color:#b15a13;display:grid;place-items:center}.hub-utility__icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.hub-utility strong,.hub-utility small{display:block}.hub-utility strong{font-size:.95rem}.hub-utility small{margin-top:5px;color:var(--hub-muted);font-size:.81rem}.hub-utility__arrow{color:#ad5613;font-size:1.1rem}.hub-updates{max-width:1180px;margin:0 auto 90px;padding:36px 40px;display:grid;grid-template-columns:1fr minmax(250px,.55fr);gap:30px;align-items:center;background:#201f1d;color:#fff;border-radius:16px}.hub-updates .eyebrow{margin-bottom:14px}.hub-updates h2{font-size:2.2rem}.hub-updates p:not(.eyebrow){max-width:650px;color:#c8c2ba;line-height:1.6;margin-bottom:0}.hub-updates__status{padding:20px;background:#ffffff0c;border:1px solid #ffffff24;border-radius:12px}.hub-updates__status span{display:inline-block;width:8px;height:8px;background:#ff9b24;border-radius:50%;margin-right:9px}.hub-updates__status strong,.hub-updates__status small{display:block}.hub-updates__status small{padding-left:17px;margin-top:7px;color:#bfb8ae}.hub-bottom{padding:22px max(calc((100vw - 1180px)/2),32px);border-top:1px solid var(--hub-line);display:flex;justify-content:space-between;gap:16px;color:var(--hub-muted);font-size:.77rem}.hub-bottom a{color:inherit}
+  @media(max-width:800px){.hub-hero{grid-template-columns:1fr;gap:36px;padding:70px 25px 82px;min-height:0}.hub-hero h1{font-size:clamp(4.4rem,18vw,8rem)}.hub-live{justify-self:stretch;width:auto;max-width:none;padding:22px}.hub-live__label{margin-top:22px}.hub-hero__foot{left:25px;right:25px}.hub-now{margin:0;border-radius:0;padding:24px 25px;grid-template-columns:1fr;gap:17px}.hub-now__item+.hub-now__item{border-left:0;border-top:1px solid #ffffff2b;padding:16px 0 0}.hub-now__number{font-size:1.7rem}.hub-section{padding:72px 22px}.hub-section__heading{align-items:start;flex-direction:column}.hub-time-toggle{align-self:start}.hub-day{grid-template-columns:1fr}.hub-day__header{min-height:0;flex-direction:row;align-items:center;padding:17px 19px}.hub-day__header h3{font-size:1.2rem}.hub-day__header time{font-size:1rem}.hub-day__sessions{padding:0 17px}.hub-session{grid-template-columns:68px 1fr auto;gap:8px;min-height:79px}.hub-session__period{font-size:.64rem}.hub-session__main strong{font-size:.88rem}.hub-session__time{font-size:.75rem;line-height:1.35}.hub-session__badge{grid-column:2;grid-row:2;justify-self:start}.hub-add-calendar{grid-column:3;grid-row:1/3;font-size:.7rem}.hub-watch{grid-template-columns:1fr;gap:30px;padding:58px 23px}.hub-utility-grid{grid-template-columns:1fr}.hub-updates{margin:0 22px 60px;padding:27px 23px;grid-template-columns:1fr;gap:20px}.hub-bottom{padding:19px 22px;flex-wrap:wrap}.hub-bottom span:nth-child(2){order:3;width:100%}}
+  @media(max-width:390px){.hub-hero__meta{font-size:.85rem}.hub-hero__meta span+span:before{margin-right:9px}.hub-session{grid-template-columns:54px 1fr}.hub-add-calendar{grid-column:2;grid-row:auto;justify-self:start;margin:0 0 10px}.hub-session__badge{grid-column:2;grid-row:auto}.hub-session{padding:10px 0}.hub-session__period{align-self:start;padding-top:2px}}
+  @media(prefers-reduced-motion:reduce){.hub-utility{transition:none}}
+
+  .hub-visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .hub-hero{min-height:720px;grid-template-columns:minmax(0,1.15fr) minmax(310px,.7fr);gap:clamp(28px,5vw,72px);padding:82px max(7vw,32px) 90px}
+  .hub-hero__content{width:100%;max-width:790px}
+  .hub-lockup{display:flex;align-items:center;gap:clamp(18px,3vw,44px);width:100%;max-width:780px}
+  .hub-lockup__anniversary{position:relative;display:grid;place-items:center;width:clamp(150px,22vw,260px);aspect-ratio:1;flex:0 0 auto}
+  .hub-lockup__anniversary img{position:relative;z-index:1;display:block;width:83%;height:auto;object-fit:contain;filter:drop-shadow(0 8px 20px #0004)}
+  .hub-lockup__orbit{position:absolute;inset:5%;border:1px solid #ffac4a9c;border-radius:50%;transform:rotate(-20deg) scaleY(.9)}
+  .hub-lockup__orbit--inner{inset:15%;border-color:#fff7;transform:rotate(23deg) scaleY(.92)}
+  .hub-lockup__theme{display:grid;justify-items:center;gap:8px;min-width:0;flex:1 1 360px}
+  .hub-lockup__theme img{display:block;width:100%;max-width:400px;height:auto;object-fit:contain}
+  .hub-lockup__theme span{color:#eee2d4;font-size:.7rem;font-weight:800;letter-spacing:.15em;text-align:center;text-transform:uppercase}
+  .hub-hero h1{font-size:1px;line-height:1}
+  .hub-hero__theme{max-width:580px;margin:22px 0 18px;font-size:clamp(1.05rem,1.5vw,1.3rem)}
+  .hub-hero__meta{gap:10px 18px}
+  .hub-countdown{max-width:580px;margin-top:26px;padding:18px 20px 16px;border:1px solid #ffffff3b;border-radius:13px;background:#171512b8;backdrop-filter:blur(8px)}
+  .hub-countdown__heading{display:flex;justify-content:space-between;align-items:center;gap:14px;color:#f3a451;font-size:.68rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase}
+  .hub-countdown__heading span+span{color:#ded4c7;text-align:end;white-space:nowrap}
+  .hub-countdown__clock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:13px}
+  .hub-countdown__clock>span{display:grid;gap:3px;border-bottom:2px solid #ff7f1f;padding-bottom:7px}
+  .hub-countdown__clock strong{font-size:clamp(1.9rem,4vw,3.5rem);line-height:.95;color:#ff8f2b;font-weight:800;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+  .hub-countdown__clock small{font-size:.62rem;color:#c3b7a8;letter-spacing:.13em;text-transform:uppercase}
+  .hub-live{align-self:center;justify-self:stretch;width:auto;max-width:440px;padding:28px}
+  .hub-live__link{display:inline-flex;width:100%;justify-content:flex-start}
+  .hub-hero__foot{bottom:25px}
+  .hub-timeline{position:relative;padding-top:95px}
+  .hub-timeline__path{position:absolute;inset:0 0 auto;width:100%;height:150px;overflow:visible;pointer-events:none}
+  .hub-timeline__path path{fill:none;stroke:#ff8a24;stroke-width:4;vector-effect:non-scaling-stroke}
+  .hub-timeline__path circle{fill:#ff8a24;stroke:var(--hub-paper);stroke-width:4;vector-effect:non-scaling-stroke}
+  .hub-days{position:relative;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start}
+  .hub-day{position:relative;display:flex;flex-direction:column;min-width:0;min-height:395px;border-radius:16px;background:#fff;border-color:#e8e1d8;box-shadow:0 14px 40px #56361b0d;overflow:visible}
+  .hub-day--1{margin-top:76px;background:#7d1020;color:#fff;border-color:#7d1020}
+  .hub-day--2{margin-top:2px;background:#fbf7f1}
+  .hub-day--3{margin-top:2px;background:#fff}
+  .hub-day--4{margin-top:-42px;background:linear-gradient(160deg,#ffe37c,#ff9c21);border-color:#f38b22;box-shadow:0 20px 55px #f285272b}
+  .hub-day__header{position:relative;min-height:115px;padding:22px 20px;background:transparent;color:inherit;display:flex;flex-direction:row;align-items:flex-start;justify-content:space-between}
+  .hub-day__header>div{display:grid;gap:9px}
+  .hub-day__header time{display:flex;align-items:baseline;gap:8px}
+  .hub-day__header time>strong{font-size:clamp(2.7rem,5vw,4.5rem);line-height:.85;font-weight:850;letter-spacing:-.07em}
+  .hub-day__header time>span{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800}
+  .hub-day__header span:first-child{font-size:.67rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;opacity:.78}
+  .hub-day__header time{font-size:clamp(1.8rem,3vw,2.7rem);line-height:.95;font-weight:850;letter-spacing:-.06em}
+  .hub-day__index{font-size:1.6rem!important;opacity:.35!important}
+  .hub-day__sessions{padding:0 20px 20px;display:grid;align-content:end;flex:1}
+  .hub-session{min-height:0;display:grid;grid-template-columns:1fr;align-content:start;gap:5px;padding:13px 0;border-bottom:1px solid #85746635}
+  .hub-session:last-child{border-bottom:0}
+  .hub-session__period{font-size:.62rem;color:currentColor;opacity:.68}
+  .hub-session__main{gap:4px}
+  .hub-session__main strong{font-size:.9rem;line-height:1.2;text-wrap:pretty}
+  .hub-session__time{font-size:.74rem;line-height:1.35;color:inherit;opacity:.82}
+  .hub-session__time small{display:inline;color:inherit;opacity:.9}
+  .hub-session--final .hub-session__main strong{color:inherit}
+  .hub-session__badge{justify-self:start;padding:5px 8px;font-size:.62rem}
+  .hub-add-calendar{justify-self:start;margin-top:3px;color:inherit;opacity:.8;font-size:.7rem}
+  .hub-day--1 .hub-session__time,.hub-day--1 .hub-session__period{color:#fff}
+  .hub-day--4 .hub-session__period,.hub-day--4 .hub-add-calendar{color:#532208}
+  .hub-day--4 .hub-session__badge{background:#fff9;color:#612907}
+  .hub-day--1 .hub-session__badge{background:#ffffff26;color:#fff}
+  .hub-schedule-note{font-size:.96rem}
+  .hub-watch__screen{min-height:260px}
+  .hub-watch__live-mark{width:19px;height:19px;border-radius:50%;background:#ff8a24;box-shadow:0 0 0 9px #ff8a242b}
+  .hub-watch__screen>span{margin-top:25px}
+  .hub-utility-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hub-utility{grid-template-columns:52px minmax(0,1fr)}
+  .hub-directions{max-width:1180px;margin:0 auto 80px;padding:34px 40px;display:flex;justify-content:space-between;align-items:center;gap:28px;background:#f5eee4;border:1px solid #e9dfd1;border-radius:16px}
+  .hub-directions h2{margin:0;font-size:clamp(1.65rem,3vw,2.4rem);letter-spacing:-.045em;line-height:1.1}
+  .hub-directions p:not(.eyebrow){margin:9px 0 0;color:var(--hub-muted)}
+  .hub-directions .eyebrow{margin-bottom:11px}
+  .hub-button--orange{justify-content:center}
+  .hub-time-toggle{min-height:44px}
+  .hub-add-calendar{min-height:36px}
+  @media(prefers-reduced-motion:no-preference){
+    .hub-lockup__anniversary img{animation:hub-mark-in .95s cubic-bezier(.2,.8,.2,1) both,hub-mark-drift 7s 1s ease-in-out infinite}
+    .hub-lockup__orbit--outer{animation:hub-orbit-turn 28s linear infinite}
+    .hub-lockup__orbit--inner{animation:hub-orbit-turn 36s linear infinite reverse}
+    .hub-lockup__theme{animation:hub-theme-in .7s .38s cubic-bezier(.2,.8,.2,1) both}
+    @keyframes hub-mark-in{from{opacity:0;transform:scale(.82) rotate(-4deg);filter:blur(8px)}to{opacity:1;transform:scale(1) rotate(0);filter:blur(0)}}
+    @keyframes hub-mark-drift{0%,100%{translate:0 0}50%{translate:0 -5px}}
+    @keyframes hub-theme-in{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes hub-orbit-turn{to{rotate:360deg}}
+  }
+  @media(max-width:900px){
+    .hub-hero{min-height:0;grid-template-columns:1fr;gap:28px;padding:54px 28px 78px}
+    .hub-hero__content{max-width:760px}
+    .hub-lockup{max-width:700px}
+    .hub-lockup__anniversary{width:clamp(130px,25vw,190px)}
+    .hub-lockup__theme{flex-basis:0}
+    .hub-live{justify-self:start;width:min(100%,560px);max-width:none}
+    .hub-hero__foot{left:28px;right:28px}
+    .hub-timeline{padding-top:66px}
+    .hub-timeline__path{height:112px}
+    .hub-days{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .hub-day{min-height:370px}
+    .hub-day--1{margin-top:46px}
+    .hub-day--2,.hub-day--3{margin-top:0}
+    .hub-day--4{margin-top:-34px}
+    .hub-day__header{min-height:100px}
+  }
+  @media(max-width:620px){
+    .hub-hero{padding:38px 20px 70px;gap:25px}
+    .hub-hero .eyebrow{font-size:.62rem;letter-spacing:.13em;margin-bottom:15px}
+    .hub-lockup{gap:10px}
+    .hub-lockup__anniversary{width:clamp(112px,32vw,158px)}
+    .hub-lockup__theme{gap:4px}
+    .hub-lockup__theme span{font-size:.52rem;letter-spacing:.1em}
+    .hub-hero__theme{font-size:1rem;line-height:1.45;margin:15px 0 13px}
+    .hub-hero__meta{display:grid;gap:7px;font-size:.85rem}
+    .hub-hero__meta span+span:before{display:none}
+    .hub-countdown{padding:14px 13px 12px;margin-top:18px}
+    .hub-countdown__heading{align-items:flex-start;flex-direction:column;gap:4px;font-size:.63rem}
+    .hub-countdown__heading span+span{text-align:start}
+    .hub-countdown__clock{gap:9px;margin-top:11px}
+    .hub-countdown__clock strong{font-size:clamp(1.6rem,8vw,2.35rem)}
+    .hub-countdown__clock small{font-size:.55rem;letter-spacing:.08em}
+    .hub-live{padding:18px}
+    .hub-live__label{margin-top:19px}
+    .hub-live>strong{font-size:1.45rem}
+    .hub-hero__foot{left:20px;right:20px;bottom:22px;font-size:.57rem;letter-spacing:.1em}
+    .hub-now{padding:20px}
+    .hub-section{padding:56px 18px}
+    .hub-section__heading h2,.hub-watch h2{font-size:2.4rem}
+    .hub-section__heading{margin-bottom:22px}
+    .hub-time-toggle{white-space:normal}
+    .hub-timeline{padding:0 0 0 25px}
+    .hub-timeline__path{inset:0 auto 0 5px;width:22px;height:100%;overflow:visible}
+    .hub-timeline__path path{d:path("M 10 0 C 10 80 10 100 10 140");stroke-width:3}
+    .hub-timeline__path circle{display:none}
+    .hub-days{grid-template-columns:minmax(0,1fr);gap:14px}
+    .hub-day,.hub-day--1,.hub-day--2,.hub-day--3,.hub-day--4{min-height:0;margin:0}
+    .hub-day__header{min-height:86px;padding:17px 18px}
+    .hub-day__header time>strong{font-size:2.5rem}
+    .hub-day__sessions{padding:0 18px 13px}
+    .hub-session{grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:5px 12px;padding:12px 0}
+    .hub-session__period,.hub-session__main{grid-column:1}
+    .hub-session__period{font-size:.6rem}
+    .hub-session__main strong{font-size:.93rem}
+    .hub-session__time{font-size:.78rem}
+    .hub-session__badge{grid-column:2;grid-row:1/3;align-self:center}
+    .hub-add-calendar{grid-column:2;grid-row:3;justify-self:end;margin:0;font-size:.69rem}
+    .hub-schedule-note{padding:14px 15px;font-size:.88rem}
+    .hub-watch{padding:48px 18px;gap:24px}
+    .hub-watch__copy>p:not(.eyebrow){font-size:.98rem}
+    .hub-watch__screen{min-height:205px}
+    .hub-utility-grid{grid-template-columns:minmax(0,1fr)}
+    .hub-utility{min-height:84px;padding:14px;grid-template-columns:46px minmax(0,1fr);gap:13px}
+    .hub-utility__icon{width:44px;height:44px}
+    .hub-updates{margin:0 18px 45px;padding:23px 19px}
+    .hub-directions{margin:0 18px 50px;padding:23px 19px;align-items:flex-start;flex-direction:column}
+    .hub-directions .hub-button{width:100%}
+    .hub-bottom{padding:18px;display:grid;grid-template-columns:1fr auto}
+    .hub-bottom span:nth-child(2){grid-column:1/-1;order:3}
+  }
+  @media(max-width:360px){
+    :global(.site-header){gap:3px;padding-inline:6px}
+    :global(.site-header .brand){width:76px}
+    :global(.mobile-nav summary){gap:2px;padding-inline:3px;font-size:10px}
+    :global(.mobile-nav summary svg){width:15px}
+    :global(.header-actions){gap:3px}
+    :global(.theme-toggle){width:36px;height:36px;flex-basis:36px}
+    :global(.site-header .button--small){gap:0;padding-inline:0;font-size:0;min-width:38px;width:38px;min-height:38px;justify-content:center}
+    :global(.site-header .button--small svg){width:16px;flex:0 0 16px}
+    .hub-hero{padding-inline:16px}
+    .hub-lockup__anniversary{width:102px}
+    .hub-lockup__theme span{font-size:.45rem}
+    .hub-countdown__clock{gap:6px}
+    .hub-countdown__clock strong{font-size:1.5rem}
+    .hub-hero__foot{left:16px;right:16px;font-size:.5rem}
+    .hub-session{grid-template-columns:minmax(0,1fr)}
+    .hub-session__badge,.hub-add-calendar{grid-column:1;grid-row:auto;justify-self:start}
+  }
+  @media(prefers-reduced-motion:reduce){.hub-lockup__anniversary img,.hub-lockup__orbit,.hub-lockup__theme{animation:none!important}}
+
+  .hub-hero__image{opacity:1;background:radial-gradient(ellipse at 79% 18%,rgba(255,132,27,.18),transparent 38%),linear-gradient(125deg,#171512 0%,#211c17 54%,#151514 100%)}
+  .hub-hero:after{background:radial-gradient(ellipse at 75% 30%,rgba(255,132,27,.14),transparent 42%),linear-gradient(0deg,rgba(15,14,13,.52),transparent 42%)}
+  .hub-sound-toggle{display:inline-flex;align-items:center;gap:9px;margin-top:18px;padding:10px 14px;border:1px solid #ffffff55;border-radius:999px;background:#181714a8;color:#fff;font:inherit;font-size:.84rem;font-weight:700;cursor:pointer;transition:background .2s,border-color .2s}
+  .hub-sound-toggle:hover,.hub-sound-toggle[aria-pressed="true"]{background:#ffffff1c;border-color:#ff9c30}
+  .hub-sound-toggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .hub-session--muted{color:#77716b!important;opacity:.48;filter:grayscale(.55);transition:opacity .35s ease,filter .35s ease,color .35s ease}
+  .hub-session--muted .hub-session__time,.hub-session--muted .hub-session__period{color:inherit!important}
+  .hub-session--focus{position:relative;padding-inline:12px;margin-inline:-12px;border-radius:9px;background:#ff8a2410;box-shadow:inset 3px 0 #ff8a24}
+  .hub-day--1 .hub-session--focus{background:#ffffff13;box-shadow:inset 3px 0 #ffb454}
+  .hub-day--4 .hub-session--focus{background:#ffffff36;box-shadow:inset 3px 0 #6b3010}
+  .hub-day--1 .hub-session--muted{color:#fff!important;opacity:.4}
+  .hub-day--4 .hub-session--muted{color:#633e27!important}
+  .hub-watch{grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);column-gap:clamp(28px,5vw,68px);row-gap:14px}
+  .hub-stream-switch{display:inline-flex;gap:4px;padding:4px;border:1px solid #dfd4c6;border-radius:999px;background:#fff8ef}
+  .hub-stream-switch button{min-height:42px;padding:0 17px;border:0;border-radius:999px;background:transparent;color:#51483d;font:inherit;font-weight:750;cursor:pointer}
+  .hub-stream-switch button[aria-pressed="true"]{background:#211f1d;color:#fff;box-shadow:0 2px 8px #0002}
+  .hub-stream-note{margin:10px 0 0;color:#65584b;font-size:.85rem;font-weight:700}
+  .hub-watch__player{position:relative;min-width:0;overflow:hidden;aspect-ratio:16/9;border-radius:16px;background:#171615;box-shadow:0 18px 48px #28231d24}
+  .hub-watch__player iframe{display:block;width:100%;height:100%;min-height:260px;border:0}.hub-watch__player iframe[hidden]{display:none!important}
+  .hub-youtube-preview,.hub-mixlr-preview{position:absolute;z-index:2;inset:0;display:flex;overflow:hidden;align-items:center;justify-content:center;color:#fff;text-decoration:none}.hub-youtube-preview[hidden],.hub-mixlr-preview[hidden]{display:none}.hub-youtube-preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%;transition:transform .45s}.hub-youtube-preview:hover img{transform:scale(1.035)}.hub-youtube-preview__shade{position:absolute;inset:0;background:linear-gradient(0deg,#111d 0%,#1115 42%,#1111 100%)}.hub-youtube-preview__play{position:relative;z-index:1;display:grid;place-items:center;width:66px;height:47px;border-radius:14px;background:#f00;box-shadow:0 4px 18px #0005;transition:transform .2s,background .2s}.hub-youtube-preview:hover .hub-youtube-preview__play{transform:scale(1.08);background:#d90000}.hub-youtube-preview__play svg{width:25px;height:25px;fill:#fff}.hub-youtube-preview__caption{position:absolute;left:20px;bottom:17px;display:grid;gap:4px}.hub-youtube-preview__caption strong{font-size:1rem}.hub-youtube-preview__caption small{font-size:.77rem;color:#eee}.hub-youtube-preview__brand{position:absolute;top:16px;left:18px;display:flex;align-items:center;gap:7px;font-weight:800;text-shadow:0 1px 6px #000}.hub-youtube-preview__brand i{font-size:.67rem;color:#f33;font-style:normal}.hub-mixlr-preview{flex-direction:column;gap:9px;background:radial-gradient(circle at 50% 35%,#604128,#211d1a 68%);text-align:center}.hub-mixlr-preview__icon{display:grid;place-items:center;width:62px;height:62px;margin-bottom:5px;border:1px solid #ffffff50;border-radius:50%;background:#ffffff12;color:#ff9c35}.hub-mixlr-preview__icon svg{width:29px;height:29px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}.hub-mixlr-preview>strong{font-size:1.2rem}.hub-mixlr-preview>span:not(.hub-mixlr-preview__icon){color:#ded8d0}.hub-mixlr-preview>b{margin-top:7px;padding:10px 16px;border-radius:99px;background:#ff8a24;color:#201a13}
+  .hub-stream-external{grid-column:2;justify-self:start;color:#753b11;font-weight:750;text-underline-offset:4px}
+  .hub-centres{max-width:1180px;margin:0 auto;padding:0 32px 90px}
+  .hub-centres .hub-section__heading{margin-bottom:22px}
+  .hub-centres__list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}
+  .hub-centres__list li{display:flex;align-items:center;gap:14px;min-height:88px;padding:16px;border:1px solid var(--hub-line);border-radius:13px;background:#fff}
+  .hub-centres__list strong,.hub-centres__list small{display:block}
+  .hub-centres__list strong{font-size:.95rem}
+  .hub-centres__list small{margin-top:4px;color:var(--hub-muted);font-size:.82rem}
+  .hub-centres__pin{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:12px;background:#fff3e3;color:#a34c0b}
+  .hub-centres__pin svg,.hub-directions .hub-button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .hub-directions .hub-button{gap:9px;white-space:nowrap}
+  .hub-calendar-dialog{width:min(440px,calc(100% - 32px));padding:28px;border:1px solid #e6d8c8;border-radius:18px;background:#fffdfa;color:var(--hub-ink);box-shadow:0 28px 90px #17120b3b}
+  .hub-calendar-dialog::backdrop{background:#17151299;backdrop-filter:blur(3px)}
+  .hub-calendar-dialog form{position:absolute;top:12px;right:12px}
+  .hub-calendar-dialog__close{width:38px;height:38px;border:1px solid var(--hub-line);border-radius:50%;background:#fff;color:var(--hub-ink);font-size:1.4rem;cursor:pointer}
+  .hub-calendar-dialog .eyebrow{margin:0 0 10px;color:#9e4c0d}
+  .hub-calendar-dialog h2{margin:0;font-size:1.8rem;letter-spacing:-.04em}
+  .hub-calendar-dialog>p:not(.eyebrow){color:var(--hub-muted);line-height:1.5}
+  .hub-calendar-dialog__choices{display:grid;gap:9px;margin-top:20px}
+  .hub-calendar-dialog__choices a,.hub-calendar-dialog__choices button{display:flex;align-items:center;justify-content:center;min-height:48px;padding:10px 14px;border:1px solid #e4d9cd;border-radius:10px;background:#fff;color:var(--hub-ink);font:inherit;font-weight:750;text-decoration:none;cursor:pointer}
+  .hub-calendar-dialog__choices a:first-child{background:#191a20;color:#fff;border-color:#191a20}
+  .hub-calendar-dialog__choices a:hover,.hub-calendar-dialog__choices button:hover{border-color:#de8434}
+  .hub-calendar-dialog__hint{margin-bottom:0;font-size:.78rem}
+  :where(.hub-sound-toggle,.hub-time-toggle,.hub-session button,.hub-stream-switch button,.hub-calendar-dialog button,.hub-calendar-dialog a,.hub-button,.hub-utility,.hub-stream-external):focus-visible{outline:3px solid #1967d2;outline-offset:3px}
+  @media(max-width:900px){.hub-centres__list{grid-template-columns:repeat(2,minmax(0,1fr))}.hub-watch{grid-template-columns:minmax(0,1fr)}.hub-stream-external{grid-column:1}}
+  @media(max-width:620px){.hub-watch{padding:48px 18px;gap:20px}.hub-watch__player iframe{min-height:210px}.hub-youtube-preview__caption{left:13px;bottom:12px}.hub-youtube-preview__caption strong{font-size:.86rem}.hub-youtube-preview__caption small{font-size:.68rem}.hub-youtube-preview__brand{top:12px;left:13px}.hub-centres{padding:0 18px 56px}.hub-centres__list{grid-template-columns:minmax(0,1fr);gap:9px}.hub-centres__list li{min-height:74px}.hub-stream-switch{width:100%}.hub-stream-switch button{flex:1;padding-inline:10px}.hub-calendar-dialog{padding:24px 20px}.hub-directions .hub-button{width:100%}}
+  @media(max-width:360px){.hub-lockup__anniversary{width:92px}.hub-hero__meta{font-size:.78rem}.hub-day__header{padding-inline:14px}.hub-day__sessions{padding-inline:14px}.hub-session--focus{margin-inline:-8px;padding-inline:8px}.hub-hero__foot{font-size:.46rem}}
+  @media(max-width:760px){
+    .hub-timeline{padding:0 0 0 25px}
+    .hub-timeline__path{inset:0 auto 0 5px;width:22px;height:100%;overflow:visible}
+    .hub-timeline__path path{d:path("M 10 0 C 10 80 10 100 10 140");stroke-width:3}
+    .hub-timeline__path circle{display:none}
+    .hub-days{grid-template-columns:minmax(0,1fr);gap:14px}
+    .hub-day,.hub-day--1,.hub-day--2,.hub-day--3,.hub-day--4{min-height:0;margin:0}
+    .hub-day__header{min-height:86px;padding:17px 18px}
+    .hub-day__header time>strong{font-size:2.5rem}
+    .hub-day__sessions{padding:0 18px 13px}
+    .hub-session{grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:5px 12px;padding:12px 0}
+    .hub-session__period,.hub-session__main{grid-column:1}
+    .hub-session__period{font-size:.6rem}
+    .hub-session__main strong{font-size:.93rem}
+    .hub-session__time{font-size:.78rem}
+    .hub-session__badge{grid-column:2;grid-row:1/3;align-self:center}
+    .hub-add-calendar{grid-column:2;grid-row:3;justify-self:end;margin:0;font-size:.69rem}
+  }
+  @media(prefers-reduced-motion:reduce){.hub-session--muted{transition:none}}
+</style>
