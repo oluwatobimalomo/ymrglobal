@@ -12,7 +12,7 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
 
 <SiteLayout
   title="YMR Bus Seat Reservation"
-  description="Reserve your seat on a YMR bus to Redemption City, December 2026. Choose your route, bus, and seat."
+  description="Reserve your seat on a YMR bus to Redemption City, departing 27 December 2026. Choose your route, bus, and seat."
   current="bus-reservation"
 >
   <main id="main" class="bus-page" data-bus-page data-routes-endpoint={routesEndpoint} data-fleet-endpoint={fleetEndpoint} data-reservations-endpoint={reservationsEndpoint} data-availability-endpoint={availabilityEndpoint} data-api-key={supabaseKey}>
@@ -23,7 +23,7 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
           <p class="bus-hero__eyebrow"><span>GET TO YMR 2026</span></p>
           <h1 id="bus-title">Reserve your<br /><span>bus seat.</span></h1>
           <p class="bus-hero__intro">Choose a departure route and an available seat.</p>
-          <div class="bus-hero__dates"><span class="bus-date-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg></span><span><strong>26 or 27 December 2026</strong><small>Return trip · 30 December, after YMR</small></span></div>
+          <div class="bus-hero__dates"><span class="bus-date-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg></span><span><strong>27 December 2026</strong><small>Return trip · 30 December, after YMR</small></span></div>
         </div>
         <div class="bus-hero__route-art" aria-hidden="true">
           <div class="route-orbit route-orbit--one"></div><div class="route-orbit route-orbit--two"></div>
@@ -34,7 +34,7 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
           <span class="route-art-caption">YMR 2026</span>
         </div>
       </div>
-      <div class="bus-hero__bottom"><span>18 ROUTES</span><span>·</span><span>51 BUSES</span><span>·</span><span>50 SEATS PER BUS</span></div>
+      <div class="bus-hero__bottom"><span>17 ROUTES</span><span>·</span><span>37 BUSES</span><span>·</span><span>55 SEATS PER BUS</span></div>
     </section>
 
     <section class="bus-reserve" id="reserve" aria-labelledby="reserve-title">
@@ -50,8 +50,7 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
       <section class="bus-stage" data-stage="0" aria-labelledby="route-stage-title">
         <div class="bus-stage__heading"><span class="bus-stage__index">01 / ROUTE</span><h3 id="route-stage-title">Which route will you take?</h3><p>Select your departure city or route.</p></div>
         <label class="route-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg><input type="search" placeholder="Find your city or route" autocomplete="off" data-route-search aria-label="Search city or bus route" /></label>
-        <div class="route-date-group"><span class="route-date-group__date">26 <small>DEC</small></span><div class="route-grid" data-routes-26></div></div>
-        <div class="route-date-group"><span class="route-date-group__date">27 <small>DEC</small></span><div class="route-grid" data-routes-27></div></div>
+        <div class="route-grid" data-route-grid></div>
       </section>
 
       <section class="bus-stage" data-stage="1" aria-labelledby="bus-stage-title" hidden>
@@ -64,7 +63,7 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
         <div class="bus-stage__toolbar"><button class="bus-back-link" type="button" data-back-to-bus aria-label="Back to bus selection"><span>Back</span></button><span class="bus-selected-summary" data-seat-summary></span></div>
         <div class="bus-stage__heading"><span class="bus-stage__index">03 / SEAT</span><h3 id="seat-stage-title">Select a seat.</h3><p>Choose any seat marked available.</p></div>
         <div class="seat-legend"><span><i class="seat-dot seat-dot--open"></i>Available</span><span><i class="seat-dot seat-dot--selected"></i>Your pick</span><span><i class="seat-dot seat-dot--taken"></i>Taken</span></div>
-        <div class="bus-layout" aria-label="50 seat bus layout">
+        <div class="bus-layout" aria-label="55 seat bus layout">
           <div class="bus-layout__front"><span>DRIVER</span><svg class="bus-wheel-icon" viewBox="0 0 32 32" aria-label="Driver position"><circle cx="16" cy="16" r="11"></circle><circle cx="16" cy="16" r="3"></circle><path d="M16 5v8m-9 5 7-2m11 2-7-2"></path></svg><span>FRONT OF BUS</span></div>
           <div class="seat-grid" data-seat-grid role="group" aria-label="Choose a seat"></div>
           <div class="bus-layout__rear"><span>REAR OF BUS</span><span>EMERGENCY EXIT</span></div>
@@ -99,6 +98,7 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
     <p id="bus-success-copy">Your bus and seat details are below.</p>
     <div class="success-ticket"><div class="success-ticket__brand"><span class="success-ticket__logos"><img src="/images/brand/ymr-site-logo.png" alt="YMR" /><img src="/images/brand/ymr-at-10-logo.webp" alt="YMR at 10" /></span><span class="success-ticket__id"><small>TICKET ID</small><strong data-success-ticket></strong></span></div><span><small>ROUTE</small><strong data-success-route></strong></span><span><small>BUS</small><strong data-success-bus></strong></span><span><small>SEAT</small><strong data-success-seat></strong></span></div>
     <p class="bus-success-date"><span>Outbound <span data-success-date></span></span><span>·</span><span>Return 30 December after YMR</span></p>
+    <a class="bus-join-group" href="https://links.ymrglobal.org/bus-groups" target="_blank" rel="noopener noreferrer">Join Group</a>
     <button type="button" data-close-success>Close</button>
   </dialog>
   <div class="bus-duplicate-toast" data-duplicate-toast role="alert" aria-live="assertive" hidden>
@@ -114,8 +114,7 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
     const apiKey = page?.dataset.apiKey || '';
     const stages = [...(page?.querySelectorAll('[data-stage]') || [])];
     const stepIndicators = [...(page?.querySelectorAll('[data-step-indicator]') || [])];
-    const route26Grid = page?.querySelector('[data-routes-26]');
-    const route27Grid = page?.querySelector('[data-routes-27]');
+    const routeGrid = page?.querySelector('[data-route-grid]');
     const routeSearch = page?.querySelector('[data-route-search]');
     const busList = page?.querySelector('[data-bus-list]');
     const seatGrid = page?.querySelector('[data-seat-grid]');
@@ -124,8 +123,27 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
     const contactForm = page?.querySelector('[data-contact-form]');
     const successDialog = document.querySelector('[data-success-dialog]');
     const fleet = [];
+    const updatedRoutes = {
+      1: { route_name: 'Ilaro', bus_count: 2 },
+      2: { route_name: 'Sango Ota', bus_count: 3 },
+      3: { route_name: 'Ogbomoso/Oyo', bus_count: 1 },
+      4: { route_name: 'Osogbo', bus_count: 3 },
+      5: { route_name: 'Ile-Ife', bus_count: 3 },
+      6: { route_name: 'Ilesha', bus_count: 2 },
+      7: { route_name: 'Akure', bus_count: 2 },
+      8: { route_name: 'Ore', bus_count: 1 },
+      9: { route_name: 'Ilaje', bus_count: 1 },
+      10: { route_name: 'Ondo Town/Ile-Oluji', bus_count: 1 },
+      11: { route_name: 'Akoko/Owo', bus_count: 1 },
+      12: { route_name: 'Ado-Ekiti', bus_count: 2 },
+      13: { route_name: 'Ilorin', bus_count: 2 },
+      15: { route_name: 'Abeokuta', bus_count: 5 },
+      16: { route_name: 'Ijebu Ode', bus_count: 1 },
+      17: { route_name: 'Ago-Iwoye', bus_count: 1 },
+      18: { route_name: 'Ibadan', bus_count: 6 },
+    };
+    const seatsPerBus = 55;
     const reservation = { route: null, bus: null, seat: null, occupied: new Set() };
-    const dateLabel = (date) => new Intl.DateTimeFormat('en-NG', { day: 'numeric', month: 'long' }).format(new Date(`${date}T12:00:00`));
     const departureLabel = (date) => { const day = Number(String(date).slice(-2)); const suffix = day % 10 === 1 && day !== 11 ? 'st' : day % 10 === 2 && day !== 12 ? 'nd' : day % 10 === 3 && day !== 13 ? 'rd' : 'th'; return `${day}${suffix} December`; };
     const ticketId = (route, bus, seat) => `${route.route_code}-${String(bus.bus_number).padStart(2, '0')}-${String(seat).padStart(2, '0')}`;
     const seatLabel = (number) => `Seat ${String(number).padStart(2, '0')}`;
@@ -163,26 +181,25 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
     };
 
     const paintRoutes = (filter = '') => {
-      if (!route26Grid || !route27Grid) return;
-      route26Grid.replaceChildren(); route27Grid.replaceChildren();
+      if (!routeGrid) return;
+      routeGrid.replaceChildren();
       const query = String(filter || '').trim().toLocaleLowerCase();
       const matches = fleet.filter((route) => {
         const name = String(route?.route_name ?? route?.name ?? '').trim();
-        return name && (!query || name.toLocaleLowerCase().includes(query));
+        return route.route_code !== 'BEN' && updatedRoutes[Number(route.route_order ?? route.id)] && name && (!query || updatedRoutes[Number(route.route_order ?? route.id)].route_name.toLocaleLowerCase().includes(query));
       }).map((route) => ({
         ...route,
-        route_name: String(route.route_name ?? route.name).trim(),
         route_order: Number(route.route_order ?? route.id),
-        bus_count: Number(route.bus_count ?? route.buses ?? 0),
+        route_name: updatedRoutes[Number(route.route_order ?? route.id)].route_name,
+        bus_count: updatedRoutes[Number(route.route_order ?? route.id)].bus_count,
+        departure_date: '2026-12-27',
       }));
-      matches.forEach((route) => {
-        (route.departure_date === '2026-12-26' ? route26Grid : route27Grid).append(createRouteButton(route));
-      });
+      matches.forEach((route) => routeGrid.append(createRouteButton(route)));
       if (!matches.length) {
         const empty = document.createElement('p');
         empty.className = 'bus-inline-status';
         empty.textContent = query ? 'No routes match that search. Try another city name.' : 'No routes are available right now.';
-        route26Grid.append(empty);
+        routeGrid.append(empty);
       }
     };
 
@@ -208,12 +225,12 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
       try {
         const response = await fetch(`${fleetEndpoint}?select=id,bus_number&route_order=eq.${route.route_order}&order=bus_number.asc`, { headers: { apikey: apiKey } });
         if (!response.ok) throw new Error('We could not load these buses right now. Please try again.');
-        const buses = await response.json();
+        const buses = (await response.json()).filter((bus) => Number(bus.bus_number) <= Number(route.bus_count));
         if (!buses.length) throw new Error('There are no buses available for this route yet.');
         buses.forEach((bus) => {
           const card = document.createElement('button');
           card.type = 'button'; card.className = 'bus-choice';
-          card.innerHTML = `<span class="bus-choice__icon">${busIcon}</span><span class="bus-choice__text"><strong>${route.route_name} Bus ${bus.bus_number}</strong><span>50 seats</span></span>`;
+          card.innerHTML = `<span class="bus-choice__icon">${busIcon}</span><span class="bus-choice__text"><strong>${route.route_name} Bus ${bus.bus_number}</strong><span>${seatsPerBus} seats</span></span>`;
           card.addEventListener('click', () => chooseBus(route, bus));
           busList.append(card);
         });
@@ -245,12 +262,12 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
     const renderSeatMap = () => {
       if (!seatGrid) return;
       seatGrid.replaceChildren();
-      for (let row = 0; row < 12; row += 1) {
+      for (let row = 0; row < 11; row += 1) {
         const rowElement = document.createElement('div');
-        rowElement.className = row === 11 ? 'seat-row seat-row--rear' : 'seat-row';
-        const rowSeats = row < 11 ? [row * 4 + 1, row * 4 + 2, row * 4 + 3, row * 4 + 4] : [45, 46, 47, 48, 49, 50];
+        rowElement.className = 'seat-row';
+        const rowSeats = Array.from({ length: 5 }, (_, index) => row * 5 + index + 1);
         rowSeats.forEach((number, seatIndex) => {
-        if (seatIndex === (row === 11 ? 3 : 2)) { const gap = document.createElement('span'); gap.className = 'seat-aisle'; gap.setAttribute('aria-hidden', 'true'); rowElement.append(gap); }
+        if (seatIndex === 2) { const gap = document.createElement('span'); gap.className = 'seat-aisle'; gap.setAttribute('aria-hidden', 'true'); rowElement.append(gap); }
         const button = document.createElement('button');
         button.type = 'button'; button.className = 'seat'; button.textContent = String(number).padStart(2, '0');
         button.setAttribute('aria-label', `${seatLabel(number)}${reservation.occupied.has(number) ? ', taken' : ', available'}`);
@@ -348,7 +365,7 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
         const successRoute = document.querySelector('[data-success-route]'); if (successRoute) successRoute.textContent = reservation.route.route_name;
         const successBus = document.querySelector('[data-success-bus]'); if (successBus) successBus.textContent = `${reservation.route.route_name} Bus ${reservation.bus.bus_number}`;
         const successSeat = document.querySelector('[data-success-seat]'); if (successSeat) successSeat.textContent = String(reservation.seat).padStart(2, '0');
-        const successDate = document.querySelector('[data-success-date]'); if (successDate) successDate.textContent = dateLabel(reservation.route.departure_date);
+        const successDate = document.querySelector('[data-success-date]'); if (successDate) successDate.textContent = departureLabel(reservation.route.departure_date);
         const successTicket = document.querySelector('[data-success-ticket]'); if (successTicket) successTicket.textContent = ticketId(reservation.route, reservation.bus, reservation.seat);
         if (successDialog instanceof HTMLDialogElement) successDialog.showModal();
         contactForm.reset();
@@ -361,8 +378,7 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
 
     loadFleet().catch((error) => {
       const message = error instanceof Error ? error.message : 'Bus routes could not be loaded.';
-      if (route26Grid) route26Grid.innerHTML = '';
-      if (route27Grid) route27Grid.innerHTML = '';
+      if (routeGrid) routeGrid.innerHTML = '';
       const notice = page?.querySelector('.bus-stage[data-stage="0"]');
       if (notice) { const p = document.createElement('p'); p.className = 'bus-inline-status'; p.textContent = message; notice.append(p); }
     });
@@ -476,8 +492,7 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
     .bus-middle-door { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin: 7px 0; padding: 5px 0; color: #77716a; }
     .bus-middle-door > span { height: 1px; background: #d8d3cc; }
     .bus-middle-door strong { padding: 5px 10px; border: 1px solid #d8d3cc; border-radius: 999px; background: #f6f4f0; font-size: 7px; font-weight: 850; letter-spacing: .12em; white-space: nowrap; }
-    .seat-row { display: grid; min-height: 41px; grid-template-columns: 1fr 1fr .55fr 1fr 1fr; align-items: center; justify-items: center; gap: 6px; }
-    .seat-row--rear { grid-template-columns: 1fr 1fr 1fr .55fr 1fr 1fr 1fr; }
+    .seat-row { display: grid; min-height: 41px; grid-template-columns: 1fr 1fr .55fr 1fr 1fr 1fr; align-items: center; justify-items: center; gap: 6px; }
     .seat { position: relative; width: min(100%,55px); height: 40px; border: 1px solid #d9d5cf; border-radius: 9px 9px 6px 6px; background: #fff; color: #4b4742; font: 750 10px var(--display); cursor: pointer; box-shadow: inset 0 -4px 0 #eeece9, 0 1px 2px rgba(26,24,22,.04); transition: transform .12s ease, background .12s ease, border-color .12s ease, box-shadow .12s ease; }
     .seat::before { position: absolute; top: 3px; right: 5px; left: 5px; height: 3px; border-radius: 99px; background: #e8e4df; content: ''; }
     .seat:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--bus-orange); }
@@ -532,6 +547,8 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
     .bus-success-dialog h2 { margin: 10px 0; font: 780 clamp(1.8rem,7vw,2.5rem)/1.02 var(--display); letter-spacing: -.065em; }
     .bus-success-dialog h2 span { color: var(--bus-orange-dark); }
     .bus-success-dialog > p { margin: 0 auto; max-width: 35ch; color: #706c67; font-size: 11px; line-height: 1.6; }
+    .bus-join-group { display: flex; width: 100%; min-height: 44px; align-items: center; justify-content: center; margin-top: 18px; border-radius: 10px; background: #22252d; color: #fff; font: 800 12px var(--display); text-decoration: none; }
+    .bus-join-group:hover { background: #343844; }
     .success-ticket { display: grid; grid-template-columns: 1.3fr repeat(3,1fr); gap: 6px; margin: 20px 0 12px; padding: 15px 8px; border: 1px dashed #d9c7b2; border-radius: 12px; background: #fff7ec; text-align: left; }
     .success-ticket__brand { display: grid; grid-column: 1/-1; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 9px; background: #19191e; }
     .success-ticket__brand img { display: block; width: auto; height: 40px; max-width: 110px; object-fit: contain; }
