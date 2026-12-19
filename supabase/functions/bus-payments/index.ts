@@ -9,14 +9,27 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 const secret = Deno.env.get('PAYSTACK_SECRET_KEY');
 
-const verifyAndReserve = async (reference: string): Promise<{ error?: string; status?: number; reservation?: any }> => {
+const verifyAndReserve = async (reference: string): Promise<{ error?: string; status?: number; reservation?: any; displayReference?: string }> => {
   // Accept legacy references for pending checkouts; new checkouts use YMR-BUS.
   if (!/^YMR-(?:BUS-)?[0-9a-f-]{36}$/i.test(reference)) return { error: 'Invalid payment reference.', status: 400 };
+  // The Paystack reference remains the UUID used to verify the transaction.
+  // For bulk bookings, show the shorter human-readable booking code to users.
+  let displayReference = reference;
+  const { data: batch, error: batchLookupError } = await supabase
+    .from('ymr_bus_reservation_batches')
+    .select('group_ticket_id')
+    .eq('reference', reference)
+    .maybeSingle();
+  if (batchLookupError) {
+    console.error('Bulk booking reference lookup failed', { reference, code: batchLookupError.code, message: batchLookupError.message });
+  } else if (batch?.group_ticket_id) {
+    displayReference = batch.group_ticket_id;
+  }
   const verification = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, { headers: { Authorization: `Bearer ${secret}` } });
   const result = await verification.json();
   if (!verification.ok || !result.status || result.data?.status !== 'success') {
     if (['failed', 'abandoned', 'reversed'].includes(result.data?.status)) await supabase.rpc('release_ymr_bus_hold', { p_reference: reference });
-    return { error: 'Payment has not been confirmed. If you were charged, contact YMR support with your payment reference.', status: 402 };
+    return { error: 'Payment has not been confirmed. If you were charged, contact YMR support with your booking reference.', status: 402, displayReference };
   }
   const paidAmountKobo = Number(result.data.amount);
   const requestedAmountKobo = Number(result.data.requested_amount);
@@ -36,7 +49,7 @@ const verifyAndReserve = async (reference: string): Promise<{ error?: string; st
       feesKobo,
       currency: String(result.data.currency || ''),
     });
-    return { error: 'The Paystack charge does not reconcile to the seat fare. Keep your payment reference and contact YMR support.', status: 409 };
+    return { error: 'The Paystack charge does not reconcile to the seat fare. Keep your booking reference and contact YMR support.', status: 409, displayReference };
   }
   const { data: reservation, error } = await supabase.rpc('confirm_ymr_bus_payment', {
     p_reference: reference, p_amount_kobo: fareAmountKobo, p_currency: String(result.data.currency || ''),
@@ -55,7 +68,7 @@ const verifyAndReserve = async (reference: string): Promise<{ error?: string; st
       feesKobo,
       currency: String(result.data.currency || ''),
     });
-    return { error: 'Payment was received, but the seat confirmation needs another check. Keep your payment reference and use Check payment again.', status: 503 };
+    return { error: 'Payment was received, but the seat confirmation needs another check. Keep your booking reference and use Check payment again.', status: 503, displayReference };
   }
   if (!reservation?.ok) {
     console.error('Reservation confirmation rejected', {
@@ -72,7 +85,7 @@ const verifyAndReserve = async (reference: string): Promise<{ error?: string; st
           : reservation?.reason === 'seat_taken' ? 'This seat was taken before payment confirmation. Your payment reference has been saved for YMR support.'
             : reservation?.reason === 'email_taken' || reservation?.reason === 'phone_taken' ? 'A reservation already exists for these contact details. Your payment reference has been saved for YMR support.'
               : 'This seat or contact detail conflicts with another confirmed reservation. Your payment reference has been saved for YMR support.';
-    return { error: message, status: 409 };
+    return { error: message, status: 409, displayReference };
   }
   return { reservation };
 };
@@ -248,7 +261,9 @@ Deno.serve(async (request) => {
     if (body.action === 'verify') {
       const reference = String(body.reference || '');
       const outcome = await verifyAndReserve(reference);
-      return outcome.error ? json({ error: outcome.error }, outcome.status) : json({ reservation: outcome.reservation });
+      return outcome.error
+        ? json({ error: outcome.error, display_reference: outcome.displayReference }, outcome.status)
+        : json({ reservation: outcome.reservation });
     }
     return json({ error: 'Unknown payment action.' }, 400);
   } catch (error) {

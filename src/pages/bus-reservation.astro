@@ -50,7 +50,7 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
 
       <section class="bus-stage" data-stage="0" aria-labelledby="route-stage-title">
         <div class="bus-payment-return" data-payment-return-status hidden role="status" aria-live="polite">
-          <div><strong data-payment-return-title>Checking your payment…</strong><p data-payment-return-message></p><small>Payment reference: <span data-payment-return-reference></span></small></div>
+          <div><strong data-payment-return-title>Checking your payment…</strong><p data-payment-return-message></p><small><span data-payment-return-reference-label>Payment reference:</span> <span data-payment-return-reference></span></small></div>
           <button type="button" data-retry-payment>Check payment again</button>
         </div>
         <div class="bus-stage__heading"><span class="bus-stage__index">01 / ROUTE</span><h3 id="route-stage-title">Which route will you take?</h3><p>Select your departure city or route.</p></div>
@@ -526,6 +526,7 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
     const paymentReturnTitle = page?.querySelector('[data-payment-return-title]');
     const paymentReturnMessage = page?.querySelector('[data-payment-return-message]');
     const paymentReturnReference = page?.querySelector('[data-payment-return-reference]');
+    const paymentReturnReferenceLabel = page?.querySelector('[data-payment-return-reference-label]');
     const retryPaymentButton = page?.querySelector('[data-retry-payment]');
     let activePaymentReference = paymentReference || paymentSession.get(pendingReferenceKey);
     const verifyReturnedPayment = async () => {
@@ -533,18 +534,20 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
       if (paymentReturnPanel instanceof HTMLElement) paymentReturnPanel.hidden = false;
       if (paymentReturnTitle) paymentReturnTitle.textContent = 'Checking your payment…';
       if (paymentReturnMessage) paymentReturnMessage.textContent = 'Please wait while we confirm the payment and reserve your seat.';
-      if (paymentReturnReference) paymentReturnReference.textContent = activePaymentReference;
       if (retryPaymentButton instanceof HTMLButtonElement) retryPaymentButton.disabled = true;
+      let responseResult = {};
       try {
         const response = await fetch(paymentFunctionUrl, { method: 'POST', headers: { apikey: apiKey, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'verify', reference: activePaymentReference }) });
-        const result = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(result.error || 'We could not confirm the payment yet. Try again shortly.');
+        responseResult = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(responseResult.error || 'We could not confirm the payment yet. Try again shortly.');
         paymentSession.remove(pendingReferenceKey);
         history.replaceState({}, '', window.location.pathname);
         syncPendingCheckoutUI();
         if (paymentReturnPanel instanceof HTMLElement) paymentReturnPanel.hidden = true;
-        showPaymentSuccess(result.reservation);
+        showPaymentSuccess(responseResult.reservation);
       } catch (error) {
+        if (paymentReturnReference) paymentReturnReference.textContent = responseResult.display_reference || activePaymentReference;
+        if (paymentReturnReferenceLabel) paymentReturnReferenceLabel.textContent = responseResult.display_reference ? 'Booking reference:' : 'Payment reference:';
         if (paymentReturnTitle) paymentReturnTitle.textContent = 'Your payment needs confirmation';
         if (paymentReturnMessage) paymentReturnMessage.textContent = error instanceof Error ? error.message : 'We could not confirm the payment yet. Keep this page open and try again.';
         if (retryPaymentButton instanceof HTMLButtonElement) retryPaymentButton.disabled = false;
