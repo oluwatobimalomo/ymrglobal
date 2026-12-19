@@ -6,7 +6,7 @@ create table if not exists public.ymr_bus_reservation_batches (
   bus_id text not null references public.ymr_bus_fleet(id),
   coordinator_phone text not null,
   coordinator_email text not null,
-  seat_numbers smallint[] not null check (cardinality(seat_numbers) between 1 and 60),
+  seat_numbers smallint[] not null check (cardinality(seat_numbers) between 1 and 55),
   amount_kobo integer not null check (amount_kobo > 0),
   status text not null default 'pending' check (status in ('pending','success','released')),
   created_at timestamptz not null default now(),
@@ -57,7 +57,7 @@ create unique index if not exists ymr_bus_batches_pending_phone_unique
 create table if not exists public.ymr_bus_bulk_seat_holds (
   reference text not null references public.ymr_bus_reservation_batches(reference) on delete cascade,
   bus_id text not null references public.ymr_bus_fleet(id),
-  seat_number smallint not null check (seat_number between 1 and 60),
+  seat_number smallint not null check (seat_number between 1 and 55),
   created_at timestamptz not null default now(),
   primary key (reference, seat_number),
   unique (bus_id, seat_number)
@@ -86,7 +86,7 @@ begin
   if exists(select 1 from public.ymr_bus_reservation_batches where status='pending' and (lower(btrim(coordinator_email))=lower(btrim(p_email)) or regexp_replace(coordinator_phone,'[^0-9]','','g')=normalized_phone)) then return jsonb_build_object('ok',false,'reason','pending'); end if;
   select * into bus from public.ymr_bus_fleet where id=p_bus_id for update;
   select * into route from public.ymr_bus_routes where route_order=bus.route_order;
-  if bus.id is null or p_seat_number not between 1 and 60 then return jsonb_build_object('ok',false,'reason','unavailable'); end if;
+  if bus.id is null or p_seat_number not between 1 and 55 then return jsonb_build_object('ok',false,'reason','unavailable'); end if;
   if exists(select 1 from public.bus_seat_reservations where bus_id=p_bus_id and seat_number=p_seat_number)
      or exists(select 1 from public.ymr_bus_bulk_seat_holds where bus_id=p_bus_id and seat_number=p_seat_number) then return jsonb_build_object('ok',false,'reason','unavailable'); end if;
   fare := case route.route_order when 16 then 300000 when 15 then 400000 when 1 then 400000 when 17 then 400000 when 18 then 400000 else 500000 end;
@@ -111,8 +111,8 @@ declare
   conflict_constraint text;
   group_ticket_id text;
 begin
-  if p_seat_numbers is null or cardinality(p_seat_numbers) < 1 or cardinality(p_seat_numbers) > 60
-     or exists(select 1 from unnest(p_seat_numbers) as requested(seat) where seat not between 1 and 60)
+  if p_seat_numbers is null or cardinality(p_seat_numbers) < 1 or cardinality(p_seat_numbers) > 55
+     or exists(select 1 from unnest(p_seat_numbers) as requested(seat) where seat not between 1 and 55)
      or (select count(distinct seat) from unnest(p_seat_numbers) as requested(seat)) <> cardinality(p_seat_numbers) then
     return jsonb_build_object('ok',false,'reason','invalid_seats');
   end if;

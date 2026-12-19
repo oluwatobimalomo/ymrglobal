@@ -163,7 +163,7 @@ Deno.serve(async (request) => {
     if (body.action === 'initialize') {
       const { bus_id, seat_number, full_name, phone_number, email } = body;
       const normalizedPhone = String(phone_number || '').replace(/\D/g, '');
-      if (![bus_id, seat_number, full_name, phone_number, email].every(Boolean) || String(bus_id).length > 100 || !Number.isInteger(Number(seat_number)) || Number(seat_number) < 1 || Number(seat_number) > 60 || String(full_name).trim().length > 120 || String(phone_number).trim().length > 40 || normalizedPhone.length < 7 || normalizedPhone.length > 15 || String(email).trim().length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email).trim())) return json({ error: 'Enter a valid name, phone number, email, and seat.' }, 400);
+      if (![bus_id, seat_number, full_name, phone_number, email].every(Boolean) || String(bus_id).length > 100 || !Number.isInteger(Number(seat_number)) || Number(seat_number) < 1 || Number(seat_number) > 55 || String(full_name).trim().length > 120 || String(phone_number).trim().length > 40 || normalizedPhone.length < 7 || normalizedPhone.length > 15 || String(email).trim().length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email).trim())) return json({ error: 'Enter a valid name, phone number, email, and seat.' }, 400);
       const callbackOrigin = Deno.env.get('PAYSTACK_CALLBACK_ORIGIN') || request.headers.get('origin');
       let callbackBase: URL;
       try { callbackBase = new URL(callbackOrigin || ''); } catch { return json({ error: 'Payment callback URL is not configured.' }, 503); }
@@ -211,8 +211,8 @@ Deno.serve(async (request) => {
       const { bus_id, seat_numbers, phone_number, email, access_code } = body;
       const normalizedPhone = String(phone_number || '').replace(/\D/g, '');
       if (String(access_code || '') !== accessCode) return json({ error: 'The coordinator access code is incorrect.' }, 403);
-      if (!bus_id || String(bus_id).length > 100 || !Array.isArray(seat_numbers) || seat_numbers.length < 1 || seat_numbers.length > 60
-          || seat_numbers.some((seat) => !Number.isInteger(seat) || seat < 1 || seat > 60)
+      if (!bus_id || String(bus_id).length > 100 || !Array.isArray(seat_numbers) || seat_numbers.length < 1 || seat_numbers.length > 55
+          || seat_numbers.some((seat) => !Number.isInteger(seat) || seat < 1 || seat > 55)
           || new Set(seat_numbers).size !== seat_numbers.length
           || String(phone_number || '').trim().length > 40 || normalizedPhone.length < 7 || normalizedPhone.length > 15
           || String(email || '').trim().length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email).trim())) {

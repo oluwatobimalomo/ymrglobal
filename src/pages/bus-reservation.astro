@@ -35,7 +35,7 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
           <span class="route-art-caption">YMR 2026</span>
         </div>
       </div>
-      <div class="bus-hero__bottom"><span>17 ROUTES</span><span>·</span><span>37 BUSES</span><span>·</span><span>60 SEATS PER BUS</span></div>
+      <div class="bus-hero__bottom"><span>17 ROUTES</span><span>·</span><span>37 BUSES</span><span>·</span><span>55 SEATS PER BUS</span></div>
     </section>
 
     <section class="bus-reserve" id="reserve" aria-labelledby="reserve-title">
@@ -69,7 +69,7 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
         <div class="bus-stage__heading"><span class="bus-stage__index">03 / SEAT</span><h3 id="seat-stage-title">Select a seat.</h3><p>Choose any seat marked available.</p></div>
         <div class="seat-mode-switch" role="group" aria-label="Reservation type"><button type="button" class="is-active" data-seat-mode="single" aria-pressed="true">One seat</button><button type="button" data-seat-mode="bulk" aria-pressed="false">Coordinator bulk booking</button></div>
         <div class="seat-legend"><span><i class="seat-dot seat-dot--open"></i>Available</span><span><i class="seat-dot seat-dot--selected"></i>Your pick</span><span><i class="seat-dot seat-dot--taken"></i>Taken</span></div>
-        <div class="bus-layout" aria-label="60 seat bus layout">
+        <div class="bus-layout" aria-label="55 seat bus layout">
           <div class="bus-layout__front"><span>DRIVER</span><svg class="bus-wheel-icon" viewBox="0 0 32 32" aria-label="Driver position"><circle cx="16" cy="16" r="11"></circle><circle cx="16" cy="16" r="3"></circle><path d="M16 5v8m-9 5 7-2m11 2-7-2"></path></svg><span>FRONT OF BUS</span></div>
           <div class="seat-grid" data-seat-grid role="group" aria-label="Choose a seat"></div>
           <div class="bus-layout__rear"><span>REAR OF BUS</span><span>EMERGENCY EXIT</span></div>
@@ -166,7 +166,7 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
     const routeFares = { 1: 4000, 2: 5000, 3: 5000, 4: 5000, 5: 5000, 6: 5000, 7: 5000, 8: 5000, 9: 5000, 10: 5000, 11: 5000, 12: 5000, 13: 5000, 15: 4000, 16: 3000, 17: 4000, 18: 4000 };
     const paymentFunctionUrl = page?.dataset.paymentEndpoint || '';
     const formatNaira = (amount) => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(amount);
-    const seatsPerBus = 60;
+    const seatsPerBus = 55;
     const reservation = { route: null, bus: null, seat: null, seats: new Set(), occupied: new Set(), bulk: false };
     const departureLabel = (date) => { const day = Number(String(date).slice(-2)); const suffix = day % 10 === 1 && day !== 11 ? 'st' : day % 10 === 2 && day !== 12 ? 'nd' : day % 10 === 3 && day !== 13 ? 'rd' : 'th'; return `${day}${suffix} December`; };
     const ticketId = (route, bus, seat) => `${route.route_code}-${String(bus.bus_number).padStart(2, '0')}-${String(seat).padStart(2, '0')}`;
@@ -330,10 +330,10 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
     const renderSeatMap = () => {
       if (!seatGrid) return;
       seatGrid.replaceChildren();
-      for (let row = 0; row < 12; row += 1) {
+      for (let row = 0; row < Math.ceil(seatsPerBus / 5); row += 1) {
         const rowElement = document.createElement('div');
         rowElement.className = 'seat-row';
-        const rowSeats = Array.from({ length: 5 }, (_, index) => row * 5 + index + 1);
+        const rowSeats = Array.from({ length: Math.min(5, seatsPerBus - row * 5) }, (_, index) => row * 5 + index + 1);
         rowSeats.forEach((number, seatIndex) => {
         if (seatIndex === 2) { const gap = document.createElement('span'); gap.className = 'seat-aisle'; gap.setAttribute('aria-hidden', 'true'); rowElement.append(gap); }
         const button = document.createElement('button');
