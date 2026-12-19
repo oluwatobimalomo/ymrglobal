@@ -92,7 +92,7 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
           <p class="bus-checkout-total" data-checkout-total></p>
           <button class="bus-confirm" type="submit" data-confirm-button>Pay and Reserve Seat</button>
           <p class="bus-form-status" data-form-status role="status" aria-live="polite"></p>
-          <button class="bus-cancel-pending" type="button" data-cancel-pending hidden>Check pending checkout</button>
+          <button class="bus-cancel-pending" type="button" data-cancel-pending hidden>Resume pending payment</button>
         </form>
       </section>
     </section>
@@ -131,6 +131,7 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
       set(key, value) { try { window.sessionStorage.setItem(key, value); } catch { /* URL callback still carries the payment reference. */ } },
       remove(key) { try { window.sessionStorage.removeItem(key); } catch { /* Continue without persisted checkout state. */ } },
     };
+    const pendingAuthorizationKey = 'ymr_pending_bus_authorization';
     const stages = [...(page?.querySelectorAll('[data-stage]') || [])];
     const stepIndicators = [...(page?.querySelectorAll('[data-step-indicator]') || [])];
     const routeGrid = page?.querySelector('[data-route-grid]');
@@ -406,16 +407,32 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
       const phone = String(new FormData(contactForm).get('phone_number') || '').trim();
       const email = String(new FormData(contactForm).get('email') || '').trim();
       cancelPendingButton.setAttribute('disabled', '');
-      if (status) status.textContent = 'Checking the pending checkout with Paystack…';
+      if (status) status.textContent = 'Reconnecting to your pending Paystack checkout…';
       try {
         const response = await fetch(paymentFunctionUrl, { method: 'POST', headers: { apikey: apiKey, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'cancel_pending', email, phone_number: phone }) });
         const result = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(result.error || 'We could not cancel the pending checkout.');
-        paymentSession.remove(pendingReferenceKey);
-        cancelPendingButton.hidden = true;
-        if (result.reservation) { showPaymentSuccess(result.reservation); history.replaceState({}, '', window.location.pathname); }
-        else if (reservation.route && reservation.bus) await chooseBus(reservation.route, reservation.bus);
-        else showStage(2);
+        if (result.reservation) {
+          paymentSession.remove(pendingReferenceKey);
+          paymentSession.remove(pendingAuthorizationKey);
+          cancelPendingButton.hidden = true;
+          showPaymentSuccess(result.reservation);
+          history.replaceState({}, '', window.location.pathname);
+        } else if (result.authorization_url) {
+          if (result.reference) paymentSession.set(pendingReferenceKey, result.reference);
+          paymentSession.set(pendingAuthorizationKey, result.authorization_url);
+          if (status) status.textContent = 'Taking you back to Paystack to finish payment…';
+          window.location.assign(result.authorization_url);
+        } else if (result.released) {
+          paymentSession.remove(pendingReferenceKey);
+          paymentSession.remove(pendingAuthorizationKey);
+          cancelPendingButton.hidden = true;
+          if (status) status.textContent = 'The previous checkout has ended. Your seats are available again; choose them and start a new payment.';
+          if (reservation.route && reservation.bus) await chooseBus(reservation.route, reservation.bus);
+          else showStage(2);
+        } else if (status) {
+          status.textContent = result.message || 'Paystack still has this checkout open, but its resume link is unavailable here. Open the original Paystack checkout tab or contact YMR support with your booking details. Your seats remain held while we confirm payment status.';
+        }
       } catch (error) {
         if (status) status.textContent = error instanceof Error ? error.message : 'We could not cancel the pending checkout.';
       } finally { cancelPendingButton.removeAttribute('disabled'); }
@@ -500,6 +517,7 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
           if (!response.ok) throw new Error(result.error || 'We could not release that checkout. Please try again.');
           if (result.reservation) {
             paymentSession.remove(pendingReferenceKey);
+            paymentSession.remove(pendingAuthorizationKey);
             showPaymentSuccess(result.reservation);
             history.replaceState({}, '', window.location.pathname);
             syncPendingCheckoutUI();
@@ -508,6 +526,7 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
             return;
           }
           paymentSession.remove(pendingReferenceKey);
+          paymentSession.remove(pendingAuthorizationKey);
           syncPendingCheckoutUI();
           if (status) status.textContent = '';
         } catch (error) {
@@ -541,6 +560,7 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
         responseResult = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(responseResult.error || 'We could not confirm the payment yet. Try again shortly.');
         paymentSession.remove(pendingReferenceKey);
+        paymentSession.remove(pendingAuthorizationKey);
         history.replaceState({}, '', window.location.pathname);
         syncPendingCheckoutUI();
         if (paymentReturnPanel instanceof HTMLElement) paymentReturnPanel.hidden = true;
@@ -604,6 +624,7 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
         }
         if (!result.authorization_url) throw new Error('Paystack did not return a checkout link. Please try again.');
         paymentSession.set(pendingReferenceKey, result.reference);
+        paymentSession.set(pendingAuthorizationKey, result.authorization_url);
         window.location.assign(result.authorization_url);
       } catch (error) {
         const message = error instanceof Error ? error.message : 'We could not save that reservation. Please try again.';

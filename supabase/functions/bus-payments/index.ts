@@ -134,11 +134,11 @@ Deno.serve(async (request) => {
       const email = String(body.email || '').trim().toLowerCase();
       const phone = String(body.phone_number || '').trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !phone) return json({ error: 'Enter the same email and phone used at checkout.' }, 400);
-      const { data: candidateHolds, error: lookupError } = await supabase.from('ymr_bus_seat_holds').select('reference,phone_number').eq('email', email);
+      const { data: candidateHolds, error: lookupError } = await supabase.from('ymr_bus_seat_holds').select('reference,phone_number,authorization_url').eq('email', email);
       if (lookupError) throw lookupError;
       const normalizedPhone = phone.replace(/\D/g, '');
       const holds = (candidateHolds || []).filter((hold) => String(hold.phone_number || '').replace(/\D/g, '') === normalizedPhone);
-      const { data: candidateBatches, error: batchLookupError } = await supabase.from('ymr_bus_reservation_batches').select('reference,coordinator_phone').eq('coordinator_email', email).eq('status', 'pending');
+      const { data: candidateBatches, error: batchLookupError } = await supabase.from('ymr_bus_reservation_batches').select('reference,coordinator_phone,authorization_url').eq('coordinator_email', email).eq('status', 'pending');
       if (batchLookupError) throw batchLookupError;
       const batches = (candidateBatches || []).filter((batch) => String(batch.coordinator_phone || '').replace(/\D/g, '') === normalizedPhone);
       const pending = [...holds, ...batches];
@@ -155,9 +155,12 @@ Deno.serve(async (request) => {
         if (['failed', 'abandoned', 'reversed'].includes(result.data?.status)) {
           const { error } = await supabase.rpc('release_ymr_bus_hold', { p_reference: hold.reference });
           if (error) throw error;
-        } else checkoutStillActive = true;
+        } else {
+          checkoutStillActive = true;
+          if (hold.authorization_url) return json({ pending: true, reference: hold.reference, authorization_url: hold.authorization_url });
+        }
       }
-      if (checkoutStillActive) return json({ error: 'This Paystack checkout is still in progress. Complete it or wait until Paystack marks it abandoned before choosing another seat.' }, 409);
+      if (checkoutStillActive) return json({ pending: true, message: 'Paystack still has a checkout open, but this older checkout has no saved resume link. Reopen its original Paystack tab or contact YMR support with your coordinator phone and email. Seats remain held while payment is checked.' });
       return json({ released: true });
     }
     if (body.action === 'initialize') {
@@ -197,6 +200,8 @@ Deno.serve(async (request) => {
         await supabase.rpc('release_ymr_bus_hold', { p_reference: reference });
         return json({ error: 'Could not start checkout. Please try again.' }, 502);
       }
+      const { error: saveCheckoutError } = await supabase.from('ymr_bus_seat_holds').update({ authorization_url: result.data.authorization_url }).eq('reference', reference);
+      if (saveCheckoutError) console.error('Could not save individual checkout resume URL', { reference, code: saveCheckoutError.code, message: saveCheckoutError.message });
       return json({ authorization_url: result.data.authorization_url, reference });
     }
 
@@ -255,6 +260,8 @@ Deno.serve(async (request) => {
         await supabase.rpc('release_ymr_bus_hold', { p_reference: reference });
         return json({ error: 'Could not start payment. Please try again.' }, 502);
       }
+      const { error: saveCheckoutError } = await supabase.from('ymr_bus_reservation_batches').update({ authorization_url: result.data.authorization_url }).eq('reference', reference);
+      if (saveCheckoutError) console.error('Could not save bulk checkout resume URL', { reference, code: saveCheckoutError.code, message: saveCheckoutError.message });
       return json({ authorization_url: result.data.authorization_url, reference });
     }
 

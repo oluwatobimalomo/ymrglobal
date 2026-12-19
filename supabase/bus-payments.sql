@@ -18,10 +18,12 @@ create table if not exists public.ymr_bus_seat_holds (
   phone_number text not null,
   email text not null,
   amount_kobo integer not null,
+  authorization_url text,
   expires_at timestamptz not null default now() + interval '15 minutes',
   created_at timestamptz not null default now(),
   unique(bus_id, seat_number)
 );
+alter table public.ymr_bus_seat_holds add column if not exists authorization_url text;
 create unique index if not exists ymr_bus_seat_holds_unique_email on public.ymr_bus_seat_holds(lower(btrim(email)));
 create unique index if not exists ymr_bus_seat_holds_unique_phone on public.ymr_bus_seat_holds(regexp_replace(phone_number,'[^0-9]','','g'));
 alter table public.ymr_bus_seat_holds enable row level security;

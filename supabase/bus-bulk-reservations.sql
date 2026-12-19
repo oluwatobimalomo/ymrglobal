@@ -8,12 +8,14 @@ create table if not exists public.ymr_bus_reservation_batches (
   coordinator_email text not null,
   seat_numbers smallint[] not null check (cardinality(seat_numbers) between 1 and 55),
   amount_kobo integer not null check (amount_kobo > 0),
+  authorization_url text,
   status text not null default 'pending' check (status in ('pending','success','released')),
   created_at timestamptz not null default now(),
   confirmed_at timestamptz
 );
 alter table public.ymr_bus_reservation_batches enable row level security;
 revoke all on public.ymr_bus_reservation_batches from public, anon, authenticated;
+alter table public.ymr_bus_reservation_batches add column if not exists authorization_url text;
 alter table public.ymr_bus_reservation_batches add column if not exists group_ticket_id text;
 
 create or replace function public.generate_ymr_bus_group_ticket_id(p_bus_id text)
