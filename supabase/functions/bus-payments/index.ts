@@ -9,7 +9,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 const secret = Deno.env.get('PAYSTACK_SECRET_KEY');
 
-const verifyAndReserve = async (reference: string): Promise<{ error?: string; status?: number; reservation?: unknown }> => {
+const verifyAndReserve = async (reference: string): Promise<{ error?: string; status?: number; reservation?: any }> => {
   // Accept legacy references for pending checkouts; new checkouts use YMR-BUS.
   if (!/^YMR-(?:BUS-)?[0-9a-f-]{36}$/i.test(reference)) return { error: 'Invalid payment reference.', status: 400 };
   const verification = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, { headers: { Authorization: `Bearer ${secret}` } });
@@ -125,8 +125,12 @@ Deno.serve(async (request) => {
       if (lookupError) throw lookupError;
       const normalizedPhone = phone.replace(/\D/g, '');
       const holds = (candidateHolds || []).filter((hold) => String(hold.phone_number || '').replace(/\D/g, '') === normalizedPhone);
+      const { data: candidateBatches, error: batchLookupError } = await supabase.from('ymr_bus_reservation_batches').select('reference,coordinator_phone').eq('coordinator_email', email).eq('status', 'pending');
+      if (batchLookupError) throw batchLookupError;
+      const batches = (candidateBatches || []).filter((batch) => String(batch.coordinator_phone || '').replace(/\D/g, '') === normalizedPhone);
+      const pending = [...holds, ...batches];
       let checkoutStillActive = false;
-      for (const hold of holds || []) {
+      for (const hold of pending) {
         const verification = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(hold.reference)}`, { headers: { Authorization: `Bearer ${secret}` } });
         const result = await verification.json();
         if (verification.ok && result.status && result.data?.status === 'success') {
@@ -179,6 +183,64 @@ Deno.serve(async (request) => {
       if (!initialized.ok || !result.status || !result.data?.authorization_url) {
         await supabase.rpc('release_ymr_bus_hold', { p_reference: reference });
         return json({ error: 'Could not start checkout. Please try again.' }, 502);
+      }
+      return json({ authorization_url: result.data.authorization_url, reference });
+    }
+
+    if (body.action === 'initialize_bulk') {
+      const enabled = Deno.env.get('YMR_BULK_RESERVATIONS_ENABLED') === 'true';
+      const accessCode = Deno.env.get('YMR_BULK_RESERVATION_ACCESS_CODE') || '';
+      const closeAt = Deno.env.get('YMR_BULK_RESERVATIONS_CLOSE_AT') || '';
+      const closeTime = closeAt ? Date.parse(closeAt) : Number.NaN;
+      if (!enabled || !accessCode || !closeAt || !Number.isFinite(closeTime) || Date.now() >= closeTime) {
+        return json({ error: 'Coordinator bulk booking is currently closed. Please contact the YMR transport team.' }, 403);
+      }
+      const { bus_id, seat_numbers, phone_number, email, access_code } = body;
+      const normalizedPhone = String(phone_number || '').replace(/\D/g, '');
+      if (String(access_code || '') !== accessCode) return json({ error: 'The coordinator access code is incorrect.' }, 403);
+      if (!bus_id || String(bus_id).length > 100 || !Array.isArray(seat_numbers) || seat_numbers.length < 1 || seat_numbers.length > 60
+          || seat_numbers.some((seat) => !Number.isInteger(seat) || seat < 1 || seat > 60)
+          || new Set(seat_numbers).size !== seat_numbers.length
+          || String(phone_number || '').trim().length > 40 || normalizedPhone.length < 7 || normalizedPhone.length > 15
+          || String(email || '').trim().length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email).trim())) {
+        return json({ error: 'Enter a valid coordinator phone and email, and select one or more seats.' }, 400);
+      }
+      const callbackOrigin = Deno.env.get('PAYSTACK_CALLBACK_ORIGIN') || request.headers.get('origin');
+      let callbackBase: URL;
+      try { callbackBase = new URL(callbackOrigin || ''); } catch { return json({ error: 'Payment callback URL is not configured.' }, 503); }
+      if (callbackBase.protocol !== 'https:' && callbackBase.hostname !== 'localhost' && callbackBase.hostname !== '127.0.0.1') return json({ error: 'Payment callback URL must use HTTPS.' }, 503);
+      const reference = `YMR-BUS-${crypto.randomUUID()}`;
+      const { data: hold, error: holdError } = await supabase.rpc('hold_ymr_bus_seats_bulk', {
+        p_bus_id: bus_id,
+        p_seat_numbers: seat_numbers,
+        p_phone_number: String(phone_number).trim(),
+        p_email: String(email).trim().toLowerCase(),
+        p_reference: reference,
+      });
+      if (holdError) throw holdError;
+      if (!hold?.ok) {
+        const message = hold?.reason === 'duplicate' ? 'This coordinator contact already has an individual seat reservation.'
+          : hold?.reason === 'pending' ? 'A checkout is already in progress for this coordinator contact.'
+            : hold?.reason === 'invalid_seats' ? 'Choose distinct available seats on this bus.'
+              : 'One or more selected seats are no longer available. Refresh the seats and try again.';
+        return json({ error: message }, 409);
+      }
+      const initialized = await fetch('https://api.paystack.co/transaction/initialize', {
+        method: 'POST', headers: { Authorization: `Bearer ${secret}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: hold.email, amount: hold.amount_kobo, currency: 'NGN', reference, bearer: 'account',
+          callback_url: new URL('/bus-reservation?payment=return', callbackBase).toString(),
+          metadata: { custom_fields: [
+            { display_name: 'Payment category', variable_name: 'payment_category', value: 'YMR Bus Bulk Reservation' },
+            { display_name: 'Seats reserved', variable_name: 'seat_numbers', value: seat_numbers.slice().sort((a, b) => a - b).join(', ') },
+            { display_name: 'Route', variable_name: 'route_name', value: hold.route_name },
+            { display_name: 'Bus', variable_name: 'bus_name', value: `${hold.route_name} Bus ${hold.bus_number}` },
+            { display_name: 'Booking reference', variable_name: 'booking_reference', value: hold.booking_reference },
+          ] } }),
+      });
+      const result = await initialized.json();
+      if (!initialized.ok || !result.status || !result.data?.authorization_url) {
+        await supabase.rpc('release_ymr_bus_hold', { p_reference: reference });
+        return json({ error: 'Could not start payment. Please try again.' }, 502);
       }
       return json({ authorization_url: result.data.authorization_url, reference });
     }

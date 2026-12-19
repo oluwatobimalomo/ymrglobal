@@ -67,13 +67,14 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
       <section class="bus-stage" data-stage="2" aria-labelledby="seat-stage-title" hidden>
         <div class="bus-stage__toolbar"><button class="bus-back-link" type="button" data-back-to-bus aria-label="Back to bus selection"><span>Back</span></button><span class="bus-selected-summary" data-seat-summary></span></div>
         <div class="bus-stage__heading"><span class="bus-stage__index">03 / SEAT</span><h3 id="seat-stage-title">Select a seat.</h3><p>Choose any seat marked available.</p></div>
+        <div class="seat-mode-switch" role="group" aria-label="Reservation type"><button type="button" class="is-active" data-seat-mode="single" aria-pressed="true">One seat</button><button type="button" data-seat-mode="bulk" aria-pressed="false">Coordinator bulk booking</button></div>
         <div class="seat-legend"><span><i class="seat-dot seat-dot--open"></i>Available</span><span><i class="seat-dot seat-dot--selected"></i>Your pick</span><span><i class="seat-dot seat-dot--taken"></i>Taken</span></div>
         <div class="bus-layout" aria-label="60 seat bus layout">
           <div class="bus-layout__front"><span>DRIVER</span><svg class="bus-wheel-icon" viewBox="0 0 32 32" aria-label="Driver position"><circle cx="16" cy="16" r="11"></circle><circle cx="16" cy="16" r="3"></circle><path d="M16 5v8m-9 5 7-2m11 2-7-2"></path></svg><span>FRONT OF BUS</span></div>
           <div class="seat-grid" data-seat-grid role="group" aria-label="Choose a seat"></div>
           <div class="bus-layout__rear"><span>REAR OF BUS</span><span>EMERGENCY EXIT</span></div>
         </div>
-        <div class="seat-selection-bar" data-seat-selection hidden><div><span class="bus-section-label">SELECTED SEAT</span><strong data-selected-seat-number>—</strong></div><button class="bus-continue" type="button" data-continue-details>Continue</button></div>
+        <div class="seat-selection-bar" data-seat-selection hidden><div><span class="bus-section-label" data-seat-selection-label>SELECTED SEAT</span><strong data-selected-seat-number>—</strong><small data-seat-selection-total></small></div><button class="bus-continue" type="button" data-continue-details>Continue</button></div>
         <p class="bus-seat-note" data-seat-note role="status" aria-live="polite"></p>
       </section>
 
@@ -81,11 +82,14 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
         <button class="bus-back-link" type="button" data-back-to-seat aria-label="Back to seat selection"><span>Back</span></button>
         <p class="bus-hold-note" data-hold-note hidden>We’re checking Paystack before releasing this seat. If the payment is still active, finish it or wait for Paystack to mark it abandoned.</p>
         <div class="bus-stage__heading"><span class="bus-stage__index">04 / DETAILS</span><h3 id="details-stage-title">Your details.</h3><p>Enter your contact information to confirm the reservation.</p></div>
-        <div class="details-ticket"><div class="ticket-brand-block"><span class="details-ticket__logos"><img src="/images/brand/ymr-site-logo.png" alt="YMR" /><img src="/images/brand/ymr-at-10-logo.webp" alt="YMR at 10" /></span><span class="ticket-brand-block__id"><small>TICKET ID</small><strong data-details-ticket>—</strong></span></div><span class="details-ticket__separator"></span><span><small>ROUTE</small><strong data-details-route>—</strong></span><span><small>BUS</small><strong data-details-bus>—</strong></span><span><small>SEAT</small><strong data-details-seat>—</strong></span></div>
+        <div class="details-ticket"><div class="ticket-brand-block"><span class="details-ticket__logos"><img src="/images/brand/ymr-site-logo.png" alt="YMR" /><img src="/images/brand/ymr-at-10-logo.webp" alt="YMR at 10" /></span><span class="ticket-brand-block__id"><small data-details-id-label>TICKET ID</small><strong data-details-ticket>—</strong></span></div><span class="details-ticket__separator"></span><span><small>ROUTE</small><strong data-details-route>—</strong></span><span><small>BUS</small><strong data-details-bus>—</strong></span><span><small data-details-seat-label>SEAT</small><strong data-details-seat>—</strong></span></div>
+        <p class="details-bulk-seats" data-details-bulk-seats hidden></p>
         <form class="bus-contact-form" data-contact-form novalidate>
-          <label for="traveller-name">Full name<input id="traveller-name" name="full_name" autocomplete="name" maxlength="120" placeholder="Name on your reservation" required /></label>
+          <label for="traveller-name" data-individual-name-field>Full name<input id="traveller-name" name="full_name" autocomplete="name" maxlength="120" placeholder="Name on your reservation" required /></label>
+          <label class="bulk-access-field" for="bulk-access-code" data-bulk-access-field hidden>Coordinator access code<input id="bulk-access-code" name="access_code" type="password" autocomplete="off" maxlength="100" placeholder="Enter the code from YMR transport" disabled /></label>
           <label for="traveller-phone">Phone number<input id="traveller-phone" name="phone_number" type="tel" autocomplete="tel" maxlength="40" placeholder="e.g. +234 801 234 5678" required /></label>
           <label for="traveller-email">Email address<input id="traveller-email" name="email" type="email" autocomplete="email" maxlength="200" placeholder="you@example.com" required /></label>
+          <p class="bus-checkout-total" data-checkout-total></p>
           <button class="bus-confirm" type="submit" data-confirm-button>Pay and Reserve Seat</button>
           <p class="bus-form-status" data-form-status role="status" aria-live="polite"></p>
           <button class="bus-cancel-pending" type="button" data-cancel-pending hidden>Check pending checkout</button>
@@ -102,8 +106,10 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
     <span class="bus-success-kicker">YOUR SEAT IS RESERVED</span>
     <h2 id="bus-success-title">You’re about to be a City Taker, <span data-success-name></span>.</h2>
     <p id="bus-success-copy">Your bus and seat details are below.</p>
-    <div class="success-ticket"><div class="success-ticket__brand"><span class="success-ticket__logos"><img src="/images/brand/ymr-site-logo.png" alt="YMR" /><img src="/images/brand/ymr-at-10-logo.webp" alt="YMR at 10" /></span><span class="success-ticket__id"><small>TICKET ID</small><strong data-success-ticket></strong></span></div><span><small>ROUTE</small><strong data-success-route></strong></span><span><small>BUS</small><strong data-success-bus></strong></span><span><small>SEAT</small><strong data-success-seat></strong></span></div>
+    <div class="success-ticket"><div class="success-ticket__brand"><span class="success-ticket__logos"><img src="/images/brand/ymr-site-logo.png" alt="YMR" /><img src="/images/brand/ymr-at-10-logo.webp" alt="YMR at 10" /></span><span class="success-ticket__id"><small data-success-id-label>TICKET ID</small><strong data-success-ticket></strong></span></div><span><small>ROUTE</small><strong data-success-route></strong></span><span><small>BUS</small><strong data-success-bus></strong></span><span><small data-success-seat-label>SEAT</small><strong data-success-seat></strong></span></div>
+    <section class="success-manifest" data-success-manifest hidden aria-label="Bulk reservation seat manifest"><div><strong>Coordinator Manifest</strong><span data-success-count></span></div><ul data-success-seat-list></ul><p>Use this list to check passengers in at boarding. Each seat has its own ticket ID.</p></section>
     <p class="bus-success-date"><span>Outbound <span data-success-date></span></span><span>·</span><span>Return 30 December after YMR</span></p>
+    <button class="bus-download-ticket" type="button" data-download-ticket>Download ticket</button>
     <a class="bus-join-group" href="https://links.ymrglobal.org/bus-groups" target="_blank" rel="noopener noreferrer">Join Group</a>
     <button type="button" data-close-success>Close</button>
   </dialog>
@@ -161,11 +167,55 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
     const paymentFunctionUrl = page?.dataset.paymentEndpoint || '';
     const formatNaira = (amount) => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(amount);
     const seatsPerBus = 60;
-    const reservation = { route: null, bus: null, seat: null, occupied: new Set() };
+    const reservation = { route: null, bus: null, seat: null, seats: new Set(), occupied: new Set(), bulk: false };
     const departureLabel = (date) => { const day = Number(String(date).slice(-2)); const suffix = day % 10 === 1 && day !== 11 ? 'st' : day % 10 === 2 && day !== 12 ? 'nd' : day % 10 === 3 && day !== 13 ? 'rd' : 'th'; return `${day}${suffix} December`; };
     const ticketId = (route, bus, seat) => `${route.route_code}-${String(bus.bus_number).padStart(2, '0')}-${String(seat).padStart(2, '0')}`;
     const seatLabel = (number) => `Seat ${String(number).padStart(2, '0')}`;
     const busIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10"></path><path d="M4 16h16v3H4z"></path><path d="M7 19v2m10-2v2M7 8h10v5H7zM5 16h.01M19 16h.01"></path></svg>';
+
+    const syncSeatSelection = () => {
+      const numbers = [...reservation.seats].sort((a, b) => a - b);
+      reservation.seat = numbers[0] || null;
+      const label = page?.querySelector('[data-selected-seat-number]');
+      const count = page?.querySelector('[data-seat-selection-total]');
+      const kicker = page?.querySelector('[data-seat-selection-label]');
+      if (label) label.textContent = numbers.length ? numbers.map((number) => String(number).padStart(2, '0')).join(', ') : '—';
+      if (count) count.textContent = reservation.bulk && numbers.length ? `${numbers.length} seats · ${formatNaira(numbers.length * routeFares[reservation.route?.route_order])} total` : '';
+      if (kicker) kicker.textContent = reservation.bulk ? 'SELECTED SEATS' : 'SELECTED SEAT';
+      if (seatSelection instanceof HTMLElement) seatSelection.hidden = !numbers.length;
+      seatGrid?.querySelectorAll('.seat').forEach((element) => {
+        const number = Number(element.textContent);
+        element.classList.toggle('is-selected', reservation.seats.has(number));
+        element.setAttribute('aria-pressed', String(reservation.seats.has(number)));
+      });
+      const continueButton = page?.querySelector('[data-continue-details]');
+      if (continueButton instanceof HTMLButtonElement) continueButton.disabled = !numbers.length;
+    };
+    const setSeatMode = (bulk) => {
+      reservation.bulk = bulk;
+      reservation.seats.clear();
+      reservation.seat = null;
+      page?.querySelectorAll('[data-seat-mode]').forEach((button) => {
+        const selected = button.getAttribute('data-seat-mode') === (bulk ? 'bulk' : 'single');
+        button.classList.toggle('is-active', selected);
+        button.setAttribute('aria-pressed', String(selected));
+      });
+      const nameField = page?.querySelector('[data-individual-name-field]');
+      const nameInput = page?.querySelector('#traveller-name');
+      const codeField = page?.querySelector('[data-bulk-access-field]');
+      const codeInput = page?.querySelector('#bulk-access-code');
+      if (nameField instanceof HTMLElement) nameField.hidden = bulk;
+      if (nameInput instanceof HTMLInputElement) { nameInput.disabled = bulk; nameInput.required = !bulk; }
+      if (codeField instanceof HTMLElement) codeField.hidden = !bulk;
+      if (codeInput instanceof HTMLInputElement) { codeInput.disabled = !bulk; codeInput.required = bulk; }
+      const heading = page?.querySelector('#details-stage-title');
+      if (heading) heading.textContent = bulk ? 'Coordinator details.' : 'Your details.';
+      const submit = page?.querySelector('[data-confirm-button]');
+      if (submit) submit.textContent = bulk ? 'Pay for Selected Seats' : 'Pay and Reserve Seat';
+      syncSeatSelection();
+      renderSeatMap();
+      if (seatNote) seatNote.textContent = bulk ? 'Select all seats this coordinator is paying for.' : 'Select one available seat to continue.';
+    };
 
     const showStage = (index) => {
       stages.forEach((stage, stageIndex) => { stage.hidden = index !== stageIndex; });
@@ -260,7 +310,7 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
     };
 
     const chooseBus = async (route, bus) => {
-      reservation.route = route; reservation.bus = bus; reservation.seat = null;
+      reservation.route = route; reservation.bus = bus; reservation.seat = null; reservation.seats.clear();
       if (seatNote) seatNote.textContent = 'Checking seat availability…';
       if (seatSelection instanceof HTMLElement) seatSelection.hidden = true;
       showStage(2);
@@ -273,7 +323,7 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
         const seats = await response.json();
         reservation.occupied = new Set(seats.map((item) => Number(item.seat_number)));
         renderSeatMap();
-        if (seatNote) seatNote.textContent = 'Select one available seat to continue.';
+        if (seatNote) seatNote.textContent = reservation.bulk ? 'Select all seats this coordinator is paying for.' : 'Select one available seat to continue.';
       } catch (error) { if (seatNote) seatNote.textContent = error instanceof Error ? error.message : 'Unable to load seats.'; }
     };
 
@@ -290,16 +340,19 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
         button.type = 'button'; button.className = 'seat'; button.textContent = String(number).padStart(2, '0');
         button.setAttribute('aria-label', `${seatLabel(number)}${reservation.occupied.has(number) ? ', taken' : ', available'}`);
         button.disabled = reservation.occupied.has(number);
-        button.setAttribute('aria-pressed', String(reservation.seat === number));
+        button.setAttribute('aria-pressed', String(reservation.seats.has(number)));
         if (button.disabled) button.classList.add('is-taken');
-        if (reservation.seat === number) button.classList.add('is-selected');
+        if (reservation.seats.has(number)) button.classList.add('is-selected');
         button.addEventListener('click', () => {
-          reservation.seat = number;
-          seatGrid.querySelectorAll('.seat').forEach((seat) => { seat.classList.toggle('is-selected', seat === button); seat.setAttribute('aria-pressed', String(seat === button)); });
-          const seatNumber = page?.querySelector('[data-selected-seat-number]');
-          if (seatNumber) seatNumber.textContent = String(number).padStart(2, '0');
-          if (seatSelection instanceof HTMLElement) seatSelection.hidden = false;
-          if (seatNote) seatNote.textContent = `${seatLabel(number)} is selected.`;
+          if (reservation.bulk) {
+            if (reservation.seats.has(number)) reservation.seats.delete(number); else reservation.seats.add(number);
+            if (seatNote) seatNote.textContent = reservation.seats.size ? `${reservation.seats.size} seats selected.` : 'Select all seats this coordinator is paying for.';
+          } else {
+            reservation.seats.clear();
+            reservation.seats.add(number);
+            if (seatNote) seatNote.textContent = `${seatLabel(number)} is selected.`;
+          }
+          syncSeatSelection();
         });
         rowElement.append(button);
         });
@@ -316,8 +369,17 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
     const fillDetailsTicket = () => {
       const route = reservation.route?.route_name || '';
       const bus = reservation.bus ? `${reservation.route.route_name} Bus ${reservation.bus.bus_number}` : '';
-      const seat = reservation.seat ? String(reservation.seat).padStart(2, '0') : '';
-      const id = reservation.route && reservation.bus && reservation.seat ? ticketId(reservation.route, reservation.bus, reservation.seat) : '—';
+      const seats = [...reservation.seats].sort((a, b) => a - b);
+      const seat = reservation.bulk ? String(seats.length) : seats.map((number) => String(number).padStart(2, '0')).join(', ');
+      const id = reservation.bulk ? String(seats.length) : reservation.route && reservation.bus && reservation.seat ? ticketId(reservation.route, reservation.bus, reservation.seat) : '—';
+      const idLabel = page?.querySelector('[data-details-id-label]');
+      const seatLabel = page?.querySelector('[data-details-seat-label]');
+      const total = page?.querySelector('[data-checkout-total]');
+      const bulkSeats = page?.querySelector('[data-details-bulk-seats]');
+      if (idLabel) idLabel.textContent = reservation.bulk ? 'BOOKING' : 'TICKET ID';
+      if (seatLabel) seatLabel.textContent = reservation.bulk ? 'SEATS' : 'SEAT';
+      if (bulkSeats instanceof HTMLElement) { bulkSeats.hidden = !reservation.bulk; bulkSeats.textContent = reservation.bulk ? `Selected seats: ${seats.map((number) => String(number).padStart(2, '0')).join(', ')}` : ''; }
+      if (total && reservation.route) total.textContent = `${seats.length} ${seats.length === 1 ? 'seat' : 'seats'} · ${formatNaira(seats.length * routeFares[reservation.route.route_order])} total`;
       for (const [selector, value] of [['[data-details-route]', route], ['[data-details-bus]', bus], ['[data-details-seat]', seat], ['[data-details-ticket]', id]]) {
         const target = page?.querySelector(selector); if (target) target.textContent = value;
       }
@@ -326,6 +388,7 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
     page?.querySelector('[data-back-to-route]')?.addEventListener('click', () => showStage(0));
     page?.querySelector('[data-back-to-bus]')?.addEventListener('click', () => showStage(1));
     page?.querySelector('[data-continue-details]')?.addEventListener('click', () => { fillDetailsTicket(); showStage(3); });
+    page?.querySelectorAll('[data-seat-mode]').forEach((button) => button.addEventListener('click', () => setSeatMode(button.getAttribute('data-seat-mode') === 'bulk')));
     routeSearch?.addEventListener('input', () => paintRoutes(routeSearch.value));
 
     const duplicateToast = document.querySelector('[data-duplicate-toast]');
@@ -358,9 +421,11 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
       } finally { cancelPendingButton.removeAttribute('disabled'); }
     });
     document.querySelector('[data-close-success]')?.addEventListener('click', () => { if (successDialog instanceof HTMLDialogElement) successDialog.close(); });
+    document.querySelector('[data-download-ticket]')?.addEventListener('click', () => window.print());
     successDialog?.addEventListener('close', () => {
-      reservation.route = null; reservation.bus = null; reservation.seat = null;
+      reservation.route = null; reservation.bus = null; reservation.seat = null; reservation.seats.clear(); reservation.bulk = false;
       contactForm?.reset();
+      setSeatMode(false);
       if (seatSelection instanceof HTMLElement) seatSelection.hidden = true;
       if (seatNote) seatNote.textContent = '';
       showStage(0);
@@ -368,8 +433,37 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
     successDialog?.addEventListener('click', (event) => { if (event.target === successDialog && successDialog instanceof HTMLDialogElement) successDialog.close(); });
 
     const showPaymentSuccess = (reservationData) => {
+      const bulk = reservationData.kind === 'bulk' && Array.isArray(reservationData.seats);
       const firstName = String(reservationData.full_name || '').trim().split(/\s+/)[0];
-      for (const [selector, value] of [['[data-success-name]', firstName], ['[data-success-route]', reservationData.route_name], ['[data-success-bus]', `${reservationData.route_name} Bus ${reservationData.bus_number}`], ['[data-success-seat]', String(reservationData.seat_number).padStart(2,'0')], ['[data-success-date]', departureLabel(reservationData.departure_date)], ['[data-success-ticket]', reservationData.ticket_id]]) {
+      const seats = bulk ? reservationData.seats : [{ seat_number: reservationData.seat_number, ticket_id: reservationData.ticket_id }];
+      const idLabel = document.querySelector('[data-success-id-label]');
+      const seatLabel = document.querySelector('[data-success-seat-label]');
+      const manifest = document.querySelector('[data-success-manifest]');
+      const seatList = document.querySelector('[data-success-seat-list]');
+      const count = document.querySelector('[data-success-count]');
+      const title = document.querySelector('#bus-success-title');
+      const successTicket = document.querySelector('.success-ticket');
+      if (title) {
+        if (bulk) title.textContent = `Bulk seats are reserved for ${reservationData.route_name}.`;
+        else title.innerHTML = 'You’re about to be a City Taker, <span data-success-name></span>.';
+      }
+      if (successTicket) successTicket.classList.toggle('is-bulk', bulk);
+      if (idLabel) idLabel.textContent = bulk ? 'BOOKING REFERENCE' : 'TICKET ID';
+      if (seatLabel) seatLabel.textContent = bulk ? 'SEATS' : 'SEAT';
+      if (manifest instanceof HTMLElement) manifest.hidden = !bulk;
+      if (seatList) {
+        seatList.replaceChildren();
+        if (bulk) seats.forEach((entry) => {
+          const item = document.createElement('li');
+          item.innerHTML = `<span>Seat ${String(entry.seat_number).padStart(2, '0')}</span><strong></strong>`;
+          item.querySelector('strong').textContent = entry.ticket_id;
+          seatList.append(item);
+        });
+      }
+      if (count) count.textContent = bulk ? `Number of seats: ${seats.length} · Fee paid: ${formatNaira(Number(reservationData.amount_kobo || 0) / 100)}` : '';
+      const seatText = bulk ? seats.map((entry) => String(entry.seat_number).padStart(2, '0')).join(', ') : String(reservationData.seat_number).padStart(2,'0');
+      const ticketText = bulk ? reservationData.booking_reference : reservationData.ticket_id;
+      for (const [selector, value] of [['[data-success-name]', bulk ? 'Coordinator' : firstName], ['[data-success-route]', reservationData.route_name], ['[data-success-bus]', `${reservationData.route_name} Bus ${reservationData.bus_number}`], ['[data-success-seat]', seatText], ['[data-success-date]', departureLabel(reservationData.departure_date)], ['[data-success-ticket]', ticketText]]) {
         const target = document.querySelector(selector); if (target) target.textContent = value;
       }
       if (successDialog instanceof HTMLDialogElement) successDialog.showModal();
@@ -481,15 +575,18 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
         return;
       }
       const submit = contactForm.querySelector('[data-confirm-button]');
-      if (!(reservation.route && reservation.bus && reservation.seat)) { if (status) status.textContent = 'Choose a route, bus, and seat to continue.'; return; }
+      if (!(reservation.route && reservation.bus && reservation.seats.size)) { if (status) status.textContent = 'Choose a route, bus, and at least one seat to continue.'; return; }
       if (submit instanceof HTMLButtonElement) submit.disabled = true;
       if (status) status.textContent = 'Opening secure Paystack checkout…';
       if (submit instanceof HTMLButtonElement) submit.textContent = 'Connecting to Paystack…';
       const data = new FormData(contactForm);
       const phone = String(data.get('phone_number') || '').trim();
       const email = String(data.get('email') || '').trim();
-      const name = String(data.get('full_name') || '').trim();
-      const payload = { action: 'initialize', bus_id: reservation.bus.id, full_name: name, phone_number: phone, email, seat_number: reservation.seat };
+      const name = reservation.bulk ? 'Bulk Reservation' : String(data.get('full_name') || '').trim();
+      const seats = [...reservation.seats].sort((a, b) => a - b);
+      const payload = reservation.bulk
+        ? { action: 'initialize_bulk', bus_id: reservation.bus.id, seat_numbers: seats, phone_number: phone, email, access_code: String(data.get('access_code') || '') }
+        : { action: 'initialize', bus_id: reservation.bus.id, full_name: name, phone_number: phone, email, seat_number: seats[0] };
       try {
         if (!paymentFunctionUrl) throw new Error('Secure checkout is not configured yet. Please contact the YMR team.');
         const response = await fetch(paymentFunctionUrl, {
@@ -508,10 +605,11 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
       } catch (error) {
         const message = error instanceof Error ? error.message : 'We could not save that reservation. Please try again.';
         if (message === 'Sorry, you already have a seat reserved.') { if (status) status.textContent = ''; showDuplicateToast(); }
+        else if (reservation.bulk && /unknown payment action/i.test(message)) { if (status) status.textContent = 'Coordinator checkout is not active on the payment service yet. The YMR team needs to deploy the updated bus-payments function.'; }
         else if (status) status.textContent = message;
         if (/checkout is already in progress/i.test(message) && cancelPendingButton instanceof HTMLButtonElement) cancelPendingButton.hidden = false;
       } finally {
-        if (submit instanceof HTMLButtonElement) { submit.disabled = false; submit.textContent = 'Pay and Reserve Seat'; }
+        if (submit instanceof HTMLButtonElement) { submit.disabled = false; submit.textContent = reservation.bulk ? 'Pay for Selected Seats' : 'Pay and Reserve Seat'; }
       }
     });
 
@@ -629,6 +727,9 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
     .bus-selected-summary { color: #6e6963; font-size: 10px; font-weight: 800; letter-spacing: .08em; }
     .seat-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin: 18px 0; color: #69645e; font-size: 9px; font-weight: 700; }
     .seat-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+    .seat-mode-switch { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 16px 0 12px; }
+    .seat-mode-switch button { min-height: 38px; padding: 0 14px; border: 1px solid #e4dfd9; border-radius: 999px; background: #fff; color: #55504b; font: 750 10px var(--display); cursor: pointer; }
+    .seat-mode-switch button.is-active { border-color: var(--bus-ink); background: var(--bus-ink); color: #fff; }
     .seat-dot { width: 13px; height: 13px; border: 1px solid #dedbd6; border-radius: 4px; background: #fff; }
     .seat-dot--selected { border-color: var(--bus-orange); background: var(--bus-orange); }
     .seat-dot--taken { border-color: #d9d8d6; background: #e7e5e2; }
@@ -655,17 +756,18 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
     .seat-selection-bar[hidden] { display: none; }
     .seat-selection-bar > div { display: grid; gap: 3px; }
     .seat-selection-bar strong { font: 800 21px var(--display); }
+    .seat-selection-bar small { color: #706b66; font-size: 10px; }
     .bus-continue, .bus-confirm { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 10px; padding: 0 16px; border: 0; border-radius: 9px; background: var(--bus-orange); color: #201911; font: 800 11px var(--display); cursor: pointer; }
     .bus-continue:hover, .bus-confirm:hover { background: #ff9a39; }
     .bus-seat-note { min-height: 18px; margin: 9px auto 0; color: #79736d; font-size: 10px; text-align: center; }
-    .details-ticket { display: grid; grid-template-columns: minmax(0,1fr) repeat(3,minmax(0,1fr)); align-items: stretch; gap: 12px; margin: 19px 0 22px; padding: 15px 17px; border: 1px solid #f1d9ba; border-radius: 14px; background: #fff7ec; }
-    .ticket-brand-block { display: grid; grid-column: 1/-1; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 18px; padding: 12px 16px; border-radius: 11px; background: #19191e; }
+    .details-ticket { display: grid; min-width: 0; grid-template-columns: minmax(0,.15fr) repeat(3,minmax(0,1fr)); align-items: stretch; gap: 12px; margin: 19px 0 22px; padding: 15px 17px; border: 1px solid #f1d9ba; border-radius: 14px; background: #fff7ec; }
+    .ticket-brand-block { display: grid; min-width: 0; grid-column: 1/-1; grid-template-columns: minmax(0,1fr) minmax(100px,.85fr); align-items: center; gap: 12px; overflow: hidden; padding: 12px 16px; border-radius: 11px; background: #19191e; }
     .details-ticket__logos, .success-ticket__logos { display: flex; min-width: 0; flex-direction: row !important; align-items: center; justify-content: flex-start; gap: 20px; }
-    .details-ticket__logos img, .success-ticket__logos img { display: block; width: auto; max-width: 120px; height: 46px; flex: 0 0 auto; object-fit: contain; }
+    .details-ticket__logos img, .success-ticket__logos img { display: block; width: auto; max-width: min(120px,100%); height: 46px; flex: 0 1 auto; object-fit: contain; }
     .details-ticket__logos img + img, .success-ticket__logos img + img { max-width: 70px; height: 48px; }
-    .ticket-brand-block__id, .success-ticket__id { display: grid; justify-items: end; gap: 5px; border: 0; color: #fff; }
+    .ticket-brand-block__id, .success-ticket__id { display: grid; min-width: 0; justify-items: end; gap: 5px; border: 0; color: #fff; }
     .ticket-brand-block__id small, .success-ticket__id small { color: #d8d5d2; font-size: 9px; }
-    .ticket-brand-block__id strong { color: #fff; font: 850 24px/1 var(--display); letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+    .ticket-brand-block__id strong { max-width: 100%; color: #fff; font: 850 clamp(13px,3.4vw,20px)/1.12 var(--display); letter-spacing: .025em; font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; }
     .details-ticket__separator { height: 38px; background: #e6d4bf; }
     .details-ticket > span:not(.details-ticket__separator) { display: grid; align-content: center; gap: 6px; padding: 10px 12px; border-radius: 9px; background: #fff; }
     .details-ticket small, .success-ticket small { color: #8c7f72; font-size: 7px; font-weight: 850; letter-spacing: .12em; }
@@ -674,6 +776,10 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
     .bus-contact-form { display: grid; max-width: 670px; grid-template-columns: 1fr 1fr; gap: 13px; }
     .bus-contact-form > label { display: grid; gap: 6px; color: #4d4945; font-size: 10px; font-weight: 750; }
     .bus-contact-form > label:first-child { grid-column: 1/-1; }
+    .bus-contact-form > label[hidden], .bulk-name-note[hidden] { display: none; }
+    .details-bulk-seats { margin: -12px 0 20px; color: #665d54; font-size: 11px; font-style: italic; line-height: 1.6; overflow-wrap: anywhere; }
+    .details-bulk-seats[hidden] { display: none; }
+    .bus-checkout-total { grid-column: 1/-1; margin: 0; padding: 11px 13px; border-radius: 9px; background: #fff7ec; color: #6d4a2a; font-size: 12px; font-weight: 800; }
     .bus-contact-form input { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid #dedbd7; border-radius: 9px; background: #fff; color: var(--bus-ink); font: 500 12px var(--display); }
     .bus-contact-form input:focus-visible { border-color: var(--bus-orange); outline: 3px solid rgba(246,129,29,.17); }
     .bus-confirm { grid-column: 1/-1; width: 100%; min-height: 52px; font-size: 12px; }
@@ -699,21 +805,51 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
     .bus-join-group { display: flex; width: 100%; min-height: 44px; align-items: center; justify-content: center; margin-top: 18px; border-radius: 10px; background: #22252d; color: #fff; font: 800 12px var(--display); text-decoration: none; }
     .bus-join-group:hover { background: #343844; }
     .success-ticket { display: grid; grid-template-columns: 1.3fr repeat(3,1fr); gap: 6px; margin: 20px 0 12px; padding: 15px 8px; border: 1px dashed #d9c7b2; border-radius: 12px; background: #fff7ec; text-align: left; }
-    .success-ticket__brand { display: grid; grid-column: 1/-1; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 9px; background: #19191e; }
+    .success-ticket__brand { display: grid; min-width: 0; grid-column: 1/-1; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 14px; overflow: hidden; padding: 12px 16px; border-radius: 9px; background: #19191e; }
     .success-ticket__brand img { display: block; width: auto; height: 40px; max-width: 110px; object-fit: contain; }
     .success-ticket__brand img + img { height: 45px; max-width: 65px; }
     .success-ticket > span { display: grid; justify-items: center; gap: 5px; padding-inline: 3px; }
     .success-ticket > span + span { border-left: 1px solid #eadbca; }
     .success-ticket strong { color: #302922; font-size: 10px; text-align: center; }
-    .success-ticket__id strong { color: #fff; font: 850 24px/1.1 var(--display); letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+    .success-ticket__id strong { color: #fff; font: 850 24px/1.1 var(--display); letter-spacing: .04em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .success-ticket.is-bulk .success-ticket__brand { grid-template-columns: minmax(0,1fr); justify-items: center; gap: 11px; }
+    .success-ticket.is-bulk .success-ticket__logos { justify-content: center; }
+    .success-ticket.is-bulk .success-ticket__id { width: 100%; justify-items: center; text-align: center; }
+    .success-ticket.is-bulk .success-ticket__id strong { max-width: 100%; font-size: clamp(12px,4vw,17px); line-height: 1.25; overflow-wrap: anywhere; }
+    .success-ticket.is-bulk > span:last-child strong { overflow-wrap: anywhere; line-height: 1.25; }
+    .success-manifest { margin: 12px 0; padding: 13px; border: 1px solid #eadbca; border-radius: 11px; background: #fffaf3; text-align: left; }
+    .success-manifest[hidden] { display: none; }
+    .success-manifest > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .success-manifest > div strong { color: var(--bus-ink); font-size: 12px; }
+    .success-manifest > div span, .success-manifest p { color: #71685f; font-size: 10px; }
+    .success-manifest ul, .success-manifest p { display: none; }
+    .success-manifest ul { max-height: 180px; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px 12px; overflow: auto; margin: 10px 0; padding: 0; list-style: none; }
+    .success-manifest li { display: flex; justify-content: flex-start; gap: 20px; padding: 7px 9px; border-radius: 7px; background: #fff; color: #625950; font-size: 10px; }
+    .success-manifest li strong { color: var(--bus-ink); font-variant-numeric: tabular-nums; }
+    .success-manifest p { margin: 8px 0 0; line-height: 1.45; }
     .bus-success-dialog > .bus-success-date { display: flex; justify-content: center; gap: 7px; max-width: none; font-size: 9px; white-space: nowrap; }
-    .bus-success-dialog > button { display: block; width: 40%; min-width: 112px; min-height: 42px; margin: 18px auto 0; border: 0; border-radius: 10px; background: var(--bus-orange); color: #211a12; font: 800 11px var(--display); cursor: pointer; }
+    .bus-download-ticket { display: block; width: 100%; min-height: 44px; margin: 17px 0 0; border: 1px solid #e4d7c8; border-radius: 10px; background: #fffaf3; color: #29251f; font: 800 12px var(--display); cursor: pointer; }
+    .bus-download-ticket:hover { border-color: var(--bus-orange); background: #fff3e3; }
+    .bus-success-dialog > .bus-join-group { margin-top: 9px; }
+    .bus-success-dialog > [data-close-success] { display: block; width: 40%; min-width: 112px; min-height: 42px; margin: 18px auto 0; border: 0; border-radius: 10px; background: var(--bus-orange); color: #211a12; font: 800 11px var(--display); cursor: pointer; }
     .bus-duplicate-toast { position: fixed; z-index: 10020; top: 50%; left: 50%; display: flex; width: min(370px,calc(100vw - 32px)); align-items: center; gap: 13px; padding: 14px 15px; transform: translate(-50%,-50%); border: 1px solid #f1d9ba; border-radius: 15px; background: #fffdfa; color: var(--bus-ink); box-shadow: 0 15px 45px rgba(24,20,18,.2); animation: duplicate-toast-in .2s ease-out both; }
     @keyframes duplicate-toast-in { from { opacity: 0; transform: translate(-50%,-50%) scale(.96); } to { opacity: 1; transform: translate(-50%,-50%) scale(1); } }
     .bus-duplicate-toast[hidden] { display: none; }
     .bus-duplicate-toast > span { display: grid; width: 40px; height: 40px; flex: 0 0 40px; place-items: center; border-radius: 12px; background: #fff0dd; font-size: 23px; }
     .bus-duplicate-toast p { flex: 1; margin: 0; font-size: 12px; font-weight: 700; line-height: 1.4; }
     .bus-duplicate-toast button { display: grid; width: 30px; height: 30px; flex: 0 0 30px; place-items: center; border: 0; border-radius: 8px; background: #f1efed; color: #4a4642; font-size: 20px; cursor: pointer; }
+    @media print {
+      @page { margin: 12mm; }
+      body * { visibility: hidden !important; }
+      .bus-success-dialog[open], .bus-success-dialog[open] * { visibility: visible !important; }
+      .bus-success-dialog[open] { position: absolute; inset: 0; width: 100%; max-width: none; max-height: none; margin: 0; padding: 0; overflow: visible; border: 0; border-radius: 0; background: #fff; box-shadow: none; color: #19191e; }
+      .bus-success-dialog::backdrop { background: transparent; }
+      .bus-success-dialog__emoji, .success-brand-row, .bus-success-kicker, .bus-download-ticket, .bus-join-group, [data-close-success] { display: none !important; }
+      .success-ticket, .success-manifest { break-inside: avoid; }
+      .success-ticket__brand { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .success-manifest ul { display: grid !important; max-height: none; overflow: visible; }
+      .success-manifest p { display: block; }
+    }
     @media (max-width: 900px) { .route-grid { grid-template-columns: repeat(3,minmax(0,1fr)); } }
     @media (max-width: 650px) {
       .bus-payment-return { align-items: stretch; flex-direction: column; gap: 12px; padding: 15px; }
@@ -749,6 +885,8 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
       .bus-list { grid-template-columns: 1fr; }
       .bus-choice { min-height: 76px; gap: 15px; padding: 11px; }
       .seat-legend { justify-content: flex-start; gap: 10px; font-size: 8px; }
+      .seat-mode-switch { justify-content: flex-start; }
+      .seat-mode-switch button { min-height: 36px; padding-inline: 11px; font-size: 9px; }
       .bus-layout { padding: 11px 10px; border-radius: 48px 48px 17px 17px; }
       .bus-layout__front { margin-bottom: 13px; padding-inline: 6px; font-size: 7px; }
       .seat-grid { gap: 8px 3px; }
@@ -756,12 +894,12 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
       .seat { width: 100%; height: 40px; font-size: 9px; }
       .seat-row--rear .seat { max-width: 42px; }
       .details-ticket { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; padding: 11px 9px; }
-      .ticket-brand-block { grid-template-columns: minmax(0,1fr) auto; gap: 8px; padding: 10px 11px; }
+      .ticket-brand-block { grid-template-columns: minmax(0,1fr) minmax(90px,.85fr); gap: 8px; padding: 10px 11px; }
       .details-ticket__logos, .success-ticket__logos { flex-direction: row !important; justify-content: center; gap: 10px; }
       .details-ticket__separator { display: none; }
       .details-ticket__logos img, .success-ticket__logos img { max-width: 92px; height: 35px; }
       .details-ticket__logos img + img, .success-ticket__logos img + img { max-width: 51px; height: 36px; }
-      .ticket-brand-block__id strong { font-size: 16px; }
+      .ticket-brand-block__id strong { font-size: 13px; }
       .details-ticket > span:not(.details-ticket__separator) { padding: 9px 7px; }
       .details-ticket strong { font-size: 11px; }
       .bus-contact-form { grid-template-columns: 1fr; gap: 11px; }
@@ -770,8 +908,10 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
       .bus-fine-print p { min-height: 0; padding: 13px 15px; font-size: 12px; }
       .success-ticket { grid-template-columns: repeat(3,1fr); row-gap: 11px; }
       .success-ticket__brand { grid-template-columns: minmax(0,1fr) auto; gap: 8px; padding: 10px 11px; }
+      .success-ticket.is-bulk .success-ticket__brand { grid-template-columns: minmax(0,1fr); }
       .success-ticket__id { justify-items: end; }
       .success-ticket__id strong { font-size: 17px; }
+      .success-manifest ul { grid-template-columns: 1fr; }
       .bus-success-dialog > .bus-success-date { gap: 4px; font-size: 8px; }
       .bus-success-dialog { padding: 25px 20px; border-radius: 19px; }
       .success-brand-row img { height: 32px; max-width: 84px; }
