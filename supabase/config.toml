@@ -1,0 +1,4 @@
+[functions.bus-payments]
+# This endpoint is public by design. Seat holds and reservation writes are protected
+# by server-side validation and the service-role database client.
+verify_jwt = false

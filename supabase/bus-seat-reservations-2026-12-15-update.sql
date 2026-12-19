@@ -1,4 +1,4 @@
--- YMR 2026 transport update: 17 routes, 37 buses, 55 seats per bus.
+-- YMR 2026 transport update: 17 routes, 37 buses, 60 seats per bus.
 -- Run in Supabase SQL Editor after reviewing the preflight result below.
 -- This script stops without changing data if any existing reservation belongs
 -- to a bus that is being removed from the published fleet.
@@ -82,7 +82,7 @@ where reservation.bus_id = fleet.id;
 alter table public.bus_seat_reservations
   drop constraint if exists bus_seat_reservations_seat_number_check;
 alter table public.bus_seat_reservations
-  add constraint bus_seat_reservations_seat_number_check check (seat_number between 1 and 55);
+  add constraint bus_seat_reservations_seat_number_check check (seat_number between 1 and 60);
 
 -- Check the new live fleet totals after execution.
 select

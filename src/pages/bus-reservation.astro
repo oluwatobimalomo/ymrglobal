@@ -7,22 +7,23 @@ const routesEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_routes` : '
 const fleetEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_fleet` : '';
 const reservationsEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/bus_seat_reservations` : '';
 const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_availability` : '';
+const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL || (supabaseUrl ? `${supabaseUrl}/functions/v1` : '')).trim().replace(/\/$/, '');
 
 ---
 
 <SiteLayout
   title="YMR Bus Seat Reservation"
-  description="YMR 2026 bus reservations are coming soon."
+  description="Choose a YMR 2026 bus route, seat, and pay securely with Paystack."
   current="bus-reservation"
 >
-  <main id="main" class="bus-page" data-bus-page data-routes-endpoint={routesEndpoint} data-fleet-endpoint={fleetEndpoint} data-reservations-endpoint={reservationsEndpoint} data-availability-endpoint={availabilityEndpoint} data-api-key={supabaseKey}>
+  <main id="main" class="bus-page" data-bus-page data-routes-endpoint={routesEndpoint} data-fleet-endpoint={fleetEndpoint} data-reservations-endpoint={reservationsEndpoint} data-availability-endpoint={availabilityEndpoint} data-payment-endpoint={paymentFunctionEndpoint ? `${paymentFunctionEndpoint}/bus-payments` : ''} data-api-key={supabaseKey}>
     <section class="bus-hero" aria-labelledby="bus-title">
       <div class="bus-hero__topline"><span>YMR GLOBAL · BUS RESERVATIONS</span><span class="bus-hero__free"><i></i> BUS RESERVATION</span></div>
       <div class="bus-hero__main">
         <div class="bus-hero__copy">
           <p class="bus-hero__eyebrow"><span>GET TO YMR 2026</span></p>
-          <h1 id="bus-title">Bus reservations<br /><span>coming soon.</span></h1>
-          <p class="bus-hero__intro">We’re getting the YMR 2026 bus reservation page ready. Please check back soon.</p>
+          <h1 id="bus-title">Reserve your<br /><span>bus seat.</span></h1>
+          <p class="bus-hero__intro">Choose a route and seat, then pay securely to confirm your reservation.</p>
           <div class="bus-hero__dates"><span class="bus-date-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg></span><span><strong>27 December 2026</strong><small>Return trip · 30 December, after YMR</small></span></div>
         </div>
         <div class="bus-hero__route-art" aria-hidden="true">
@@ -34,10 +35,10 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
           <span class="route-art-caption">YMR 2026</span>
         </div>
       </div>
-      <div class="bus-hero__bottom"><span>17 ROUTES</span><span>·</span><span>37 BUSES</span><span>·</span><span>55 SEATS PER BUS</span></div>
+      <div class="bus-hero__bottom"><span>17 ROUTES</span><span>·</span><span>37 BUSES</span><span>·</span><span>60 SEATS PER BUS</span></div>
     </section>
 
-    <section class="bus-reserve" id="reserve" aria-labelledby="reserve-title" hidden>
+    <section class="bus-reserve" id="reserve" aria-labelledby="reserve-title">
       <div class="bus-reserve__heading"><div><span class="bus-section-label">YMR 2026 TRANSPORT</span><h2 id="reserve-title">Reserve a seat.</h2></div><span class="bus-step-counter" data-step-counter>STEP 01 <i>/ 04</i></span></div>
 
       <div class="bus-stepper" aria-label="Reservation steps">
@@ -48,6 +49,10 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
       </div>
 
       <section class="bus-stage" data-stage="0" aria-labelledby="route-stage-title">
+        <div class="bus-payment-return" data-payment-return-status hidden role="status" aria-live="polite">
+          <div><strong data-payment-return-title>Checking your payment…</strong><p data-payment-return-message></p><small>Payment reference: <span data-payment-return-reference></span></small></div>
+          <button type="button" data-retry-payment>Check payment again</button>
+        </div>
         <div class="bus-stage__heading"><span class="bus-stage__index">01 / ROUTE</span><h3 id="route-stage-title">Which route will you take?</h3><p>Select your departure city or route.</p></div>
         <label class="route-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg><input type="search" placeholder="Find your city or route" autocomplete="off" data-route-search aria-label="Search city or bus route" /></label>
         <div class="route-grid" data-route-grid></div>
@@ -63,7 +68,7 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
         <div class="bus-stage__toolbar"><button class="bus-back-link" type="button" data-back-to-bus aria-label="Back to bus selection"><span>Back</span></button><span class="bus-selected-summary" data-seat-summary></span></div>
         <div class="bus-stage__heading"><span class="bus-stage__index">03 / SEAT</span><h3 id="seat-stage-title">Select a seat.</h3><p>Choose any seat marked available.</p></div>
         <div class="seat-legend"><span><i class="seat-dot seat-dot--open"></i>Available</span><span><i class="seat-dot seat-dot--selected"></i>Your pick</span><span><i class="seat-dot seat-dot--taken"></i>Taken</span></div>
-        <div class="bus-layout" aria-label="55 seat bus layout">
+        <div class="bus-layout" aria-label="60 seat bus layout">
           <div class="bus-layout__front"><span>DRIVER</span><svg class="bus-wheel-icon" viewBox="0 0 32 32" aria-label="Driver position"><circle cx="16" cy="16" r="11"></circle><circle cx="16" cy="16" r="3"></circle><path d="M16 5v8m-9 5 7-2m11 2-7-2"></path></svg><span>FRONT OF BUS</span></div>
           <div class="seat-grid" data-seat-grid role="group" aria-label="Choose a seat"></div>
           <div class="bus-layout__rear"><span>REAR OF BUS</span><span>EMERGENCY EXIT</span></div>
@@ -74,15 +79,16 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
 
       <section class="bus-stage" data-stage="3" aria-labelledby="details-stage-title" hidden>
         <button class="bus-back-link" type="button" data-back-to-seat aria-label="Back to seat selection"><span>Back</span></button>
+        <p class="bus-hold-note" data-hold-note hidden>We’re checking Paystack before releasing this seat. If the payment is still active, finish it or wait for Paystack to mark it abandoned.</p>
         <div class="bus-stage__heading"><span class="bus-stage__index">04 / DETAILS</span><h3 id="details-stage-title">Your details.</h3><p>Enter your contact information to confirm the reservation.</p></div>
         <div class="details-ticket"><div class="ticket-brand-block"><span class="details-ticket__logos"><img src="/images/brand/ymr-site-logo.png" alt="YMR" /><img src="/images/brand/ymr-at-10-logo.webp" alt="YMR at 10" /></span><span class="ticket-brand-block__id"><small>TICKET ID</small><strong data-details-ticket>—</strong></span></div><span class="details-ticket__separator"></span><span><small>ROUTE</small><strong data-details-route>—</strong></span><span><small>BUS</small><strong data-details-bus>—</strong></span><span><small>SEAT</small><strong data-details-seat>—</strong></span></div>
-        <form class="bus-contact-form" data-contact-form>
+        <form class="bus-contact-form" data-contact-form novalidate>
           <label for="traveller-name">Full name<input id="traveller-name" name="full_name" autocomplete="name" maxlength="120" placeholder="Name on your reservation" required /></label>
           <label for="traveller-phone">Phone number<input id="traveller-phone" name="phone_number" type="tel" autocomplete="tel" maxlength="40" placeholder="e.g. +234 801 234 5678" required /></label>
           <label for="traveller-email">Email address<input id="traveller-email" name="email" type="email" autocomplete="email" maxlength="200" placeholder="you@example.com" required /></label>
-          <label class="bus-honeypot" aria-hidden="true">Leave blank<input name="website" tabindex="-1" autocomplete="off" /></label>
-          <button class="bus-confirm" type="submit" data-confirm-button>Reserve Seat</button>
+          <button class="bus-confirm" type="submit" data-confirm-button>Pay and Reserve Seat</button>
           <p class="bus-form-status" data-form-status role="status" aria-live="polite"></p>
+          <button class="bus-cancel-pending" type="button" data-cancel-pending hidden>Check pending checkout</button>
         </form>
       </section>
     </section>
@@ -112,6 +118,13 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
     const reservationEndpoint = page?.dataset.reservationsEndpoint || '';
     const availabilityEndpoint = page?.dataset.availabilityEndpoint || '';
     const apiKey = page?.dataset.apiKey || '';
+    // Storage can be unavailable in some Chrome profiles or privacy settings.
+    // Never let that prevent the checkout form handlers from being attached.
+    const paymentSession = {
+      get(key) { try { return window.sessionStorage.getItem(key) || ''; } catch { return ''; } },
+      set(key, value) { try { window.sessionStorage.setItem(key, value); } catch { /* URL callback still carries the payment reference. */ } },
+      remove(key) { try { window.sessionStorage.removeItem(key); } catch { /* Continue without persisted checkout state. */ } },
+    };
     const stages = [...(page?.querySelectorAll('[data-stage]') || [])];
     const stepIndicators = [...(page?.querySelectorAll('[data-step-indicator]') || [])];
     const routeGrid = page?.querySelector('[data-route-grid]');
@@ -122,6 +135,7 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
     const seatSelection = page?.querySelector('[data-seat-selection]');
     const contactForm = page?.querySelector('[data-contact-form]');
     const successDialog = document.querySelector('[data-success-dialog]');
+    const cancelPendingButton = page?.querySelector('[data-cancel-pending]');
     const fleet = [];
     const updatedRoutes = {
       1: { route_name: 'Ilaro', bus_count: 2 },
@@ -142,7 +156,11 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
       17: { route_name: 'Ago-Iwoye', bus_count: 1 },
       18: { route_name: 'Ibadan', bus_count: 6 },
     };
-    const seatsPerBus = 55;
+    updatedRoutes[9].route_name = 'Ilaje/Okitipupa';
+    const routeFares = { 1: 4000, 2: 5000, 3: 5000, 4: 5000, 5: 5000, 6: 5000, 7: 5000, 8: 5000, 9: 5000, 10: 5000, 11: 5000, 12: 5000, 13: 5000, 15: 4000, 16: 3000, 17: 4000, 18: 4000 };
+    const paymentFunctionUrl = page?.dataset.paymentEndpoint || '';
+    const formatNaira = (amount) => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(amount);
+    const seatsPerBus = 60;
     const reservation = { route: null, bus: null, seat: null, occupied: new Set() };
     const departureLabel = (date) => { const day = Number(String(date).slice(-2)); const suffix = day % 10 === 1 && day !== 11 ? 'st' : day % 10 === 2 && day !== 12 ? 'nd' : day % 10 === 3 && day !== 13 ? 'rd' : 'th'; return `${day}${suffix} December`; };
     const ticketId = (route, bus, seat) => `${route.route_code}-${String(bus.bus_number).padStart(2, '0')}-${String(seat).padStart(2, '0')}`;
@@ -165,7 +183,7 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
       button.type = 'button';
       button.className = 'route-card';
       button.dataset.routeName = route.route_name.toLocaleLowerCase();
-      button.innerHTML = `<span class="route-card__index">ROUTE ${String(route.route_order).padStart(2, '0')}</span><span class="route-card__name"></span><span class="route-card__bottom"><span class="route-card__bus-count">${route.bus_count} ${Number(route.bus_count) === 1 ? 'BUS' : 'BUSES'}</span></span>`;
+      button.innerHTML = `<span class="route-card__index">ROUTE ${String(route.route_order).padStart(2, '0')}</span><span class="route-card__name"></span><span class="route-card__bottom"><span class="route-card__bus-count">${route.bus_count} ${Number(route.bus_count) === 1 ? 'BUS' : 'BUSES'}</span><span class="route-card__fare">${formatNaira(routeFares[route.route_order])} per seat</span></span>`;
       const routeName = button.querySelector('.route-card__name');
       if (route.route_code === 'BEN') {
         const flag = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -230,7 +248,7 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
         buses.forEach((bus) => {
           const card = document.createElement('button');
           card.type = 'button'; card.className = 'bus-choice';
-          card.innerHTML = `<span class="bus-choice__icon">${busIcon}</span><span class="bus-choice__text"><strong>${route.route_name} Bus ${bus.bus_number}</strong><span>${seatsPerBus} seats</span></span>`;
+          card.innerHTML = `<span class="bus-choice__icon">${busIcon}</span><span class="bus-choice__text"><strong>${route.route_name} Bus ${bus.bus_number}</strong><span>${formatNaira(routeFares[route.route_order])} per seat · ${seatsPerBus} seats</span></span>`;
           card.addEventListener('click', () => chooseBus(route, bus));
           busList.append(card);
         });
@@ -262,7 +280,7 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
     const renderSeatMap = () => {
       if (!seatGrid) return;
       seatGrid.replaceChildren();
-      for (let row = 0; row < 11; row += 1) {
+      for (let row = 0; row < 12; row += 1) {
         const rowElement = document.createElement('div');
         rowElement.className = 'seat-row';
         const rowSeats = Array.from({ length: 5 }, (_, index) => row * 5 + index + 1);
@@ -307,8 +325,7 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
 
     page?.querySelector('[data-back-to-route]')?.addEventListener('click', () => showStage(0));
     page?.querySelector('[data-back-to-bus]')?.addEventListener('click', () => showStage(1));
-    page?.querySelector('[data-back-to-seat]')?.addEventListener('click', () => showStage(2));
-    page?.querySelector('[data-continue-details]')?.addEventListener('click', () => { fillDetailsTicket(); showStage(3); contactForm?.querySelector('input[name="full_name"]')?.focus({ preventScroll: true }); });
+    page?.querySelector('[data-continue-details]')?.addEventListener('click', () => { fillDetailsTicket(); showStage(3); });
     routeSearch?.addEventListener('input', () => paintRoutes(routeSearch.value));
 
     const duplicateToast = document.querySelector('[data-duplicate-toast]');
@@ -321,6 +338,25 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
     };
     const closeDuplicateToast = () => { if (duplicateToast instanceof HTMLElement) duplicateToast.hidden = true; clearTimeout(duplicateToastTimer); };
     document.querySelector('[data-close-duplicate]')?.addEventListener('click', closeDuplicateToast);
+    cancelPendingButton?.addEventListener('click', async () => {
+      const status = contactForm?.querySelector('[data-form-status]');
+      const phone = String(new FormData(contactForm).get('phone_number') || '').trim();
+      const email = String(new FormData(contactForm).get('email') || '').trim();
+      cancelPendingButton.setAttribute('disabled', '');
+      if (status) status.textContent = 'Checking the pending checkout with Paystack…';
+      try {
+        const response = await fetch(paymentFunctionUrl, { method: 'POST', headers: { apikey: apiKey, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'cancel_pending', email, phone_number: phone }) });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || 'We could not cancel the pending checkout.');
+        paymentSession.remove(pendingReferenceKey);
+        cancelPendingButton.hidden = true;
+        if (result.reservation) { showPaymentSuccess(result.reservation); history.replaceState({}, '', window.location.pathname); }
+        else if (reservation.route && reservation.bus) await chooseBus(reservation.route, reservation.bus);
+        else showStage(2);
+      } catch (error) {
+        if (status) status.textContent = error instanceof Error ? error.message : 'We could not cancel the pending checkout.';
+      } finally { cancelPendingButton.removeAttribute('disabled'); }
+    });
     document.querySelector('[data-close-success]')?.addEventListener('click', () => { if (successDialog instanceof HTMLDialogElement) successDialog.close(); });
     successDialog?.addEventListener('close', () => {
       reservation.route = null; reservation.bus = null; reservation.seat = null;
@@ -331,49 +367,152 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
     });
     successDialog?.addEventListener('click', (event) => { if (event.target === successDialog && successDialog instanceof HTMLDialogElement) successDialog.close(); });
 
+    const showPaymentSuccess = (reservationData) => {
+      const firstName = String(reservationData.full_name || '').trim().split(/\s+/)[0];
+      for (const [selector, value] of [['[data-success-name]', firstName], ['[data-success-route]', reservationData.route_name], ['[data-success-bus]', `${reservationData.route_name} Bus ${reservationData.bus_number}`], ['[data-success-seat]', String(reservationData.seat_number).padStart(2,'0')], ['[data-success-date]', departureLabel(reservationData.departure_date)], ['[data-success-ticket]', reservationData.ticket_id]]) {
+        const target = document.querySelector(selector); if (target) target.textContent = value;
+      }
+      if (successDialog instanceof HTMLDialogElement) successDialog.showModal();
+    };
+    const paymentParams = new URLSearchParams(window.location.search);
+    const paymentReference = paymentParams.get('reference') || paymentParams.get('trxref');
+    const pendingReferenceKey = 'ymr_pending_bus_payment';
+    const backToSeatButton = page?.querySelector('[data-back-to-seat]');
+    const holdNote = page?.querySelector('[data-hold-note]');
+    const syncPendingCheckoutUI = () => {
+      const pendingReference = paymentSession.get(pendingReferenceKey);
+      if (backToSeatButton instanceof HTMLButtonElement) {
+        backToSeatButton.querySelector('span').textContent = pendingReference ? 'Cancel checkout & change seat' : 'Back';
+        backToSeatButton.setAttribute('aria-label', pendingReference ? 'Cancel pending checkout and change seat' : 'Back to seat selection');
+      }
+      if (cancelPendingButton instanceof HTMLButtonElement) cancelPendingButton.hidden = !pendingReference;
+      if (holdNote instanceof HTMLElement) holdNote.hidden = !pendingReference;
+    };
+    syncPendingCheckoutUI();
+    window.addEventListener('pageshow', syncPendingCheckoutUI);
+    backToSeatButton?.addEventListener('click', async () => {
+      const pendingReference = paymentSession.get(pendingReferenceKey);
+      if (pendingReference) {
+        backToSeatButton.setAttribute('aria-busy', 'true');
+        backToSeatButton.setAttribute('disabled', '');
+        const status = contactForm?.querySelector('[data-form-status]');
+        if (status) status.textContent = 'Checking with Paystack before releasing this seat…';
+        try {
+          const response = await fetch(paymentFunctionUrl, {
+            method: 'POST', headers: { apikey: apiKey, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'release', reference: pendingReference }),
+          });
+          const result = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(result.error || 'We could not release that checkout. Please try again.');
+          if (result.reservation) {
+            paymentSession.remove(pendingReferenceKey);
+            showPaymentSuccess(result.reservation);
+            history.replaceState({}, '', window.location.pathname);
+            syncPendingCheckoutUI();
+            backToSeatButton.removeAttribute('disabled');
+            backToSeatButton.removeAttribute('aria-busy');
+            return;
+          }
+          paymentSession.remove(pendingReferenceKey);
+          syncPendingCheckoutUI();
+          if (status) status.textContent = '';
+        } catch (error) {
+          if (status) status.textContent = error instanceof Error ? error.message : 'We could not release that checkout. Please try again.';
+          backToSeatButton.removeAttribute('disabled');
+          backToSeatButton.removeAttribute('aria-busy');
+          return;
+        }
+        backToSeatButton.removeAttribute('disabled');
+        backToSeatButton.removeAttribute('aria-busy');
+      }
+      if (reservation.route && reservation.bus) await chooseBus(reservation.route, reservation.bus);
+      else showStage(2);
+    });
+    const paymentReturnPanel = page?.querySelector('[data-payment-return-status]');
+    const paymentReturnTitle = page?.querySelector('[data-payment-return-title]');
+    const paymentReturnMessage = page?.querySelector('[data-payment-return-message]');
+    const paymentReturnReference = page?.querySelector('[data-payment-return-reference]');
+    const retryPaymentButton = page?.querySelector('[data-retry-payment]');
+    let activePaymentReference = paymentReference || paymentSession.get(pendingReferenceKey);
+    const verifyReturnedPayment = async () => {
+      if (!activePaymentReference) return;
+      if (paymentReturnPanel instanceof HTMLElement) paymentReturnPanel.hidden = false;
+      if (paymentReturnTitle) paymentReturnTitle.textContent = 'Checking your payment…';
+      if (paymentReturnMessage) paymentReturnMessage.textContent = 'Please wait while we confirm the payment and reserve your seat.';
+      if (paymentReturnReference) paymentReturnReference.textContent = activePaymentReference;
+      if (retryPaymentButton instanceof HTMLButtonElement) retryPaymentButton.disabled = true;
+      try {
+        const response = await fetch(paymentFunctionUrl, { method: 'POST', headers: { apikey: apiKey, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'verify', reference: activePaymentReference }) });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || 'We could not confirm the payment yet. Try again shortly.');
+        paymentSession.remove(pendingReferenceKey);
+        history.replaceState({}, '', window.location.pathname);
+        syncPendingCheckoutUI();
+        if (paymentReturnPanel instanceof HTMLElement) paymentReturnPanel.hidden = true;
+        showPaymentSuccess(result.reservation);
+      } catch (error) {
+        if (paymentReturnTitle) paymentReturnTitle.textContent = 'Your payment needs confirmation';
+        if (paymentReturnMessage) paymentReturnMessage.textContent = error instanceof Error ? error.message : 'We could not confirm the payment yet. Keep this page open and try again.';
+        if (retryPaymentButton instanceof HTMLButtonElement) retryPaymentButton.disabled = false;
+      }
+    };
+    retryPaymentButton?.addEventListener('click', verifyReturnedPayment);
+    if (paymentReference) {
+      activePaymentReference = paymentReference;
+      paymentSession.set(pendingReferenceKey, paymentReference);
+      verifyReturnedPayment();
+    } else if (activePaymentReference && paymentReturnPanel instanceof HTMLElement) {
+      paymentReturnPanel.hidden = false;
+      if (paymentReturnTitle) paymentReturnTitle.textContent = 'A payment is awaiting confirmation';
+      if (paymentReturnMessage) paymentReturnMessage.textContent = 'Check again to finish confirming your seat and open your ticket.';
+      if (paymentReturnReference) paymentReturnReference.textContent = activePaymentReference;
+    }
     contactForm?.addEventListener('submit', async (event) => {
       event.preventDefault();
-      if (!(contactForm instanceof HTMLFormElement) || !contactForm.reportValidity()) return;
-      const honeypot = contactForm.querySelector('[name="website"]');
-      if (honeypot instanceof HTMLInputElement && honeypot.value.trim()) return;
-      const submit = contactForm.querySelector('[data-confirm-button]');
+      if (!(contactForm instanceof HTMLFormElement)) return;
       const status = contactForm.querySelector('[data-form-status]');
+      if (!contactForm.checkValidity()) {
+        if (status) status.textContent = 'Please enter your full name, phone number, and a valid email address to continue.';
+        const firstInvalid = contactForm.querySelector(':invalid');
+        if (firstInvalid instanceof HTMLElement) {
+          firstInvalid.focus({ preventScroll: true });
+          firstInvalid.reportValidity();
+        }
+        return;
+      }
+      const submit = contactForm.querySelector('[data-confirm-button]');
       if (!(reservation.route && reservation.bus && reservation.seat)) { if (status) status.textContent = 'Choose a route, bus, and seat to continue.'; return; }
       if (submit instanceof HTMLButtonElement) submit.disabled = true;
-      if (status) status.textContent = 'Saving your seat…';
+      if (status) status.textContent = 'Opening secure Paystack checkout…';
+      if (submit instanceof HTMLButtonElement) submit.textContent = 'Connecting to Paystack…';
       const data = new FormData(contactForm);
       const phone = String(data.get('phone_number') || '').trim();
       const email = String(data.get('email') || '').trim();
       const name = String(data.get('full_name') || '').trim();
-      const payload = { bus_id: reservation.bus.id, full_name: name, phone_number: phone, email, seat_number: reservation.seat };
+      const payload = { action: 'initialize', bus_id: reservation.bus.id, full_name: name, phone_number: phone, email, seat_number: reservation.seat };
       try {
-        const response = await fetch(reservationEndpoint, {
+        if (!paymentFunctionUrl) throw new Error('Secure checkout is not configured yet. Please contact the YMR team.');
+        const response = await fetch(paymentFunctionUrl, {
           method: 'POST',
-          headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+          headers: { apikey: apiKey, 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
         });
+        const result = await response.json().catch(() => ({}));
         if (!response.ok) {
-          const detail = await response.json().catch(() => ({}));
-          const constraint = `${detail.constraint || ''} ${detail.message || ''}`;
-          if (/unique_(email|phone)/i.test(constraint)) throw new Error('Sorry, you already have a seat reserved.');
-          if (/unique_seat/i.test(constraint)) throw new Error('That seat has just been taken. Please choose another available seat.');
-          if (response.status === 409 || detail.code === '23505') throw new Error('We could not reserve this seat. Please go back and choose an available seat.');
-          throw new Error('We could not save that reservation. Please try again in a moment.');
+          if (response.status === 404) throw new Error('The checkout service is not running yet. Please contact the YMR team.');
+          throw new Error(result.error || 'Could not start payment. Please try again.');
         }
-        const firstName = name.trim().split(/\s+/)[0];
-        const successName = document.querySelector('[data-success-name]'); if (successName) successName.textContent = firstName;
-        const successRoute = document.querySelector('[data-success-route]'); if (successRoute) successRoute.textContent = reservation.route.route_name;
-        const successBus = document.querySelector('[data-success-bus]'); if (successBus) successBus.textContent = `${reservation.route.route_name} Bus ${reservation.bus.bus_number}`;
-        const successSeat = document.querySelector('[data-success-seat]'); if (successSeat) successSeat.textContent = String(reservation.seat).padStart(2, '0');
-        const successDate = document.querySelector('[data-success-date]'); if (successDate) successDate.textContent = departureLabel(reservation.route.departure_date);
-        const successTicket = document.querySelector('[data-success-ticket]'); if (successTicket) successTicket.textContent = ticketId(reservation.route, reservation.bus, reservation.seat);
-        if (successDialog instanceof HTMLDialogElement) successDialog.showModal();
-        contactForm.reset();
+        if (!result.authorization_url) throw new Error('Paystack did not return a checkout link. Please try again.');
+        paymentSession.set(pendingReferenceKey, result.reference);
+        window.location.assign(result.authorization_url);
       } catch (error) {
         const message = error instanceof Error ? error.message : 'We could not save that reservation. Please try again.';
         if (message === 'Sorry, you already have a seat reserved.') { if (status) status.textContent = ''; showDuplicateToast(); }
         else if (status) status.textContent = message;
-      } finally { if (submit instanceof HTMLButtonElement) submit.disabled = false; }
+        if (/checkout is already in progress/i.test(message) && cancelPendingButton instanceof HTMLButtonElement) cancelPendingButton.hidden = false;
+      } finally {
+        if (submit instanceof HTMLButtonElement) { submit.disabled = false; submit.textContent = 'Pay and Reserve Seat'; }
+      }
     });
 
     loadFleet().catch((error) => {
@@ -440,6 +579,7 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
     .bus-stage { padding: clamp(20px,3.5vw,36px); border: 1px solid var(--bus-line); border-radius: 20px; background: #fff; box-shadow: 0 14px 45px rgba(34,30,26,.04); scroll-margin-top: 110px; }
     .bus-stage[hidden] { display: none; }
     .bus-stage__heading { margin-bottom: 21px; }
+    .bus-hold-note { margin: -8px 0 18px; color: #8b4b0d; font-size: 11px; line-height: 1.5; }
     .bus-stage__top { display: flex; align-items: center; justify-content: space-between; gap: 22px; margin-bottom: 20px; }
     .bus-stage__top .bus-stage__heading { margin: 0; }
     .departure-date-card { display: flex; min-width: 180px; align-items: center; gap: 12px; padding: 13px 15px; border: 1px solid #f0d8be; border-radius: 13px; background: #fff8ef; color: var(--bus-orange-dark); }
@@ -465,6 +605,7 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
     .benin-flag { display: block; width: 25px; height: 17px; flex: 0 0 25px; border: 1px solid rgba(25,25,30,.16); border-radius: 2px; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
     .route-card__bottom { display: flex; align-items: center; border-top: 1px solid #eeeae6; padding-top: 8px; }
     .route-card__bus-count { color: #79736d; font-size: 8px; font-weight: 800; letter-spacing: .08em; }
+    .route-card__fare { margin-left: auto; color: var(--bus-orange-dark); font-size: 9px; font-weight: 800; white-space: nowrap; }
     .bus-back-link { display: inline-flex; min-height: 38px; align-items: center; justify-content: center; padding: 0 14px; border: 1px solid #dedbd7; border-radius: 9px; background: #fff; color: #534e49; font: 700 11px var(--display); cursor: pointer; transition: border-color .15s ease, background .15s ease, color .15s ease; }
     .bus-back-link:hover, .bus-back-link:focus-visible { border-color: var(--bus-orange); background: #fff8ef; color: var(--bus-orange-dark); outline: none; }
     .bus-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
@@ -477,6 +618,13 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
     .bus-choice__text strong { font: 750 16px/1.15 var(--display); }
     .bus-choice__text > span { color: var(--bus-muted); font-size: 9px; }
     .bus-inline-status { grid-column: 1/-1; padding: 12px; border-radius: 10px; background: #fff4e9; color: #764516; font-size: 12px; }
+    .bus-payment-return { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 28px; padding: 18px 20px; border: 1px solid #f2c18d; border-radius: 14px; background: #fff5e9; }
+    .bus-payment-return[hidden] { display: none; }
+    .bus-payment-return strong { display: block; color: #7a3b0a; font-size: 16px; }
+    .bus-payment-return p { margin: 5px 0; color: #5f5144; font-size: 14px; line-height: 1.5; }
+    .bus-payment-return small { color: #796b60; font-size: 12px; overflow-wrap: anywhere; }
+    .bus-payment-return button { flex: 0 0 auto; min-height: 44px; padding: 0 16px; border: 0; border-radius: 9px; background: #f6811d; color: #19191e; font-weight: 800; cursor: pointer; }
+    .bus-payment-return button:disabled { opacity: .65; cursor: wait; }
     .bus-stage__toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .bus-selected-summary { color: #6e6963; font-size: 10px; font-weight: 800; letter-spacing: .08em; }
     .seat-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin: 18px 0; color: #69645e; font-size: 9px; font-weight: 700; }
@@ -524,14 +672,15 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
     .details-ticket > span > small { font-size: 9px; }
     .details-ticket strong { overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
     .bus-contact-form { display: grid; max-width: 670px; grid-template-columns: 1fr 1fr; gap: 13px; }
-    .bus-contact-form > label:not(.bus-honeypot) { display: grid; gap: 6px; color: #4d4945; font-size: 10px; font-weight: 750; }
+    .bus-contact-form > label { display: grid; gap: 6px; color: #4d4945; font-size: 10px; font-weight: 750; }
     .bus-contact-form > label:first-child { grid-column: 1/-1; }
     .bus-contact-form input { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid #dedbd7; border-radius: 9px; background: #fff; color: var(--bus-ink); font: 500 12px var(--display); }
     .bus-contact-form input:focus-visible { border-color: var(--bus-orange); outline: 3px solid rgba(246,129,29,.17); }
-    .bus-honeypot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .bus-confirm { grid-column: 1/-1; width: 100%; min-height: 52px; font-size: 12px; }
     .bus-confirm:disabled { cursor: wait; opacity: .62; }
     .bus-form-status { grid-column: 1/-1; min-height: 17px; margin: 0; color: #a13d20; font-size: 10px; line-height: 1.5; }
+    .bus-cancel-pending { grid-column: 1/-1; justify-self: start; padding: 0; border: 0; background: transparent; color: #96500e; font: 700 10px var(--display); text-decoration: underline; cursor: pointer; }
+    .bus-cancel-pending[hidden] { display: none; }
     .bus-fine-print { display: grid; width: min(1160px,calc(100% - 40px)); grid-template-columns: 1fr 1fr; gap: 14px; margin: 0 auto 65px; }
     .bus-fine-print p { display: grid; gap: 7px; min-height: 88px; margin: 0; padding: 17px 20px; border: 1px solid var(--bus-line); border-radius: 14px; background: #fff; color: #6a655f; font-size: 13px; line-height: 1.55; }
     .bus-fine-print strong { color: #292622; font-size: 12px; }
@@ -567,6 +716,8 @@ const availabilityEndpoint = supabaseUrl ? `${supabaseUrl}/rest/v1/ymr_bus_seat_
     .bus-duplicate-toast button { display: grid; width: 30px; height: 30px; flex: 0 0 30px; place-items: center; border: 0; border-radius: 8px; background: #f1efed; color: #4a4642; font-size: 20px; cursor: pointer; }
     @media (max-width: 900px) { .route-grid { grid-template-columns: repeat(3,minmax(0,1fr)); } }
     @media (max-width: 650px) {
+      .bus-payment-return { align-items: stretch; flex-direction: column; gap: 12px; padding: 15px; }
+      .bus-payment-return button { width: 100%; }
       .bus-hero { padding-inline: 17px; }
       .bus-hero__topline { font-size: 7px; letter-spacing: .08em; }
       .bus-hero__main { min-height: 0; grid-template-columns: 1fr; gap: 4px; padding-block: 38px 10px; }
