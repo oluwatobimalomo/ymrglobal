@@ -23,7 +23,6 @@ if (root instanceof HTMLElement) {
   const dateFrom = root.querySelector('[data-date-from]');
   const dateTo = root.querySelector('[data-date-to]');
   const categoryFilter = root.querySelector('[data-category]');
-  const statusFilter = root.querySelector('[data-status-filter]');
   const searchFilter = root.querySelector('[data-search]');
   let activeSession = null;
   let allItems = [];
@@ -99,7 +98,6 @@ if (root instanceof HTMLElement) {
     const from = dateFrom?.value || '';
     const to = dateTo?.value || '';
     const category = categoryFilter?.value || '';
-    const state = statusFilter?.value || '';
     const search = (searchFilter?.value || '').trim().toLocaleLowerCase();
     return allItems.filter((item) => {
       const createdAt = item.created_at ? new Date(item.created_at) : null;
@@ -109,11 +107,10 @@ if (root instanceof HTMLElement) {
       if (from && (!date || date < from)) return false;
       if (to && (!date || date > to)) return false;
       if (category && (team === 'prayer' ? item.prayer_focus : item.category) !== category) return false;
-      if (state && item.status !== state) return false;
       if (search) {
         const searchableText = team === 'prayer'
           ? [item.name, item.email, item.prayer_focus, item.prayer_request]
-          : [item.name, item.category, item.status, item.testimony];
+          : [item.name, item.gender, item.email, item.phone, item.mode_of_participation, item.location, item.category, item.testimony];
         if (!searchableText.some((value) => String(value || '').toLocaleLowerCase().includes(search))) return false;
       }
       return true;
@@ -157,7 +154,7 @@ if (root instanceof HTMLElement) {
       if (team === 'prayer') {
         tr.append(cell(date), cell(item.name || 'Not provided'), cell(item.email || 'Not provided'), cell(item.prayer_focus), cell(item.prayer_request));
       } else {
-        tr.append(cell(date), cell(testimonyInitials(item.name)), cell(item.category), cell(item.status), cell(item.testimony));
+        tr.append(cell(date), cell(item.name || 'Not provided'), cell(item.gender || 'Not provided'), cell(item.email || 'Not provided'), cell(item.phone || 'Not provided'), cell(item.mode_of_participation || 'Not provided'), cell(item.location || 'Not provided'), cell(item.category), cell(item.testimony));
         if (cards instanceof HTMLElement) {
           const card = document.createElement('article');
           card.className = 'team-inbox__record-card';
@@ -174,19 +171,24 @@ if (root instanceof HTMLElement) {
             renderRows();
           });
           selectLabel.append(cardCheckbox, document.createTextNode('Select'));
-          const state = document.createElement('span');
-          state.className = `team-inbox__status-pill team-inbox__status-pill--${String(item.status || 'pending').toLowerCase()}`;
-          state.textContent = item.status || 'Pending';
-          head.append(selectLabel, state);
+          head.append(selectLabel);
           const title = document.createElement('h2');
-          title.textContent = testimonyInitials(item.name);
+          title.textContent = item.name || 'Name not provided';
           const meta = document.createElement('p');
           meta.className = 'team-inbox__record-meta';
           meta.textContent = [item.category || 'Uncategorised', date].filter(Boolean).join(' · ');
+          const contact = document.createElement('dl');
+          contact.className = 'team-inbox__record-contact';
+          for (const [label, value] of [['Gender', item.gender], ['Email', item.email], ['Phone', item.phone], ['Participation', item.mode_of_participation], ['Location', item.location]]) {
+            const row = document.createElement('div');
+            const term = document.createElement('dt'); term.textContent = label;
+            const description = document.createElement('dd'); description.textContent = value || 'Not provided';
+            row.append(term, description); contact.append(row);
+          }
           const testimony = document.createElement('p');
           testimony.className = 'team-inbox__record-copy';
           testimony.textContent = item.testimony || '';
-          card.append(head, title, meta, testimony);
+          card.append(head, title, meta, contact, testimony);
           cards.append(card);
         }
       }
@@ -195,7 +197,7 @@ if (root instanceof HTMLElement) {
     if (!items.length) {
       const tr = document.createElement('tr');
       const td = cell(allItems.length ? 'No submissions match these filters.' : 'No submissions have been received yet.');
-      td.colSpan = 6;
+      td.colSpan = team === 'prayer' ? 6 : 9;
       tr.append(td);
       rows.append(tr);
       if (cards instanceof HTMLElement && team === 'testimonies') {
@@ -228,7 +230,7 @@ if (root instanceof HTMLElement) {
     renderRows();
     if (records) records.hidden = false;
     if (logoutButton) logoutButton.hidden = false;
-    announce('Inbox loaded!', 'success');
+    announce('');
   };
 
   const login = async (email, password) => {
@@ -308,7 +310,7 @@ if (root instanceof HTMLElement) {
 
   downloadButton?.addEventListener('click', downloadMatching);
   selectedDownloadButton?.addEventListener('click', downloadSelected);
-  [dateFrom, dateTo, categoryFilter, statusFilter].forEach((filter) => filter?.addEventListener('change', renderRows));
+  [dateFrom, dateTo, categoryFilter].forEach((filter) => filter?.addEventListener('change', renderRows));
   searchFilter?.addEventListener('input', renderRows);
   selectAll?.addEventListener('change', () => {
     for (const item of filteredItems()) {

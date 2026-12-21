@@ -377,6 +377,11 @@ Halleluyah!`,
       <div class="testimony-submit__intro"><span class="section-index">STRENGTHEN THE FAITH OF OTHERS</span><h2 id="send-testimony-title">Tell us what God has done.</h2><p>Testimonies are proofs of God's ability to answer prayers and pointers to what He will still do.</p></div>
       <form class="testimony-form" data-testimony-form data-endpoint={supabaseUrl ? `${supabaseUrl}/rest/v1/testimony_submissions` : ''} data-api-key={supabaseKey}>
         <div class="testimony-form__field"><label for="testimony-name">Your name</label><input id="testimony-name" name="name" autocomplete="name" maxlength="100" required /></div>
+        <div class="testimony-form__field"><label for="testimony-gender">Gender</label><select id="testimony-gender" name="gender" required><option value="" selected disabled>Select gender</option><option>Female</option><option>Male</option><option>Prefer not to say</option></select></div>
+        <div class="testimony-form__field"><label for="testimony-email">Email address</label><input id="testimony-email" name="email" type="email" autocomplete="email" maxlength="200" required /></div>
+        <div class="testimony-form__field"><label for="testimony-phone">Phone number</label><input id="testimony-phone" name="phone" type="tel" autocomplete="tel" maxlength="40" required /></div>
+        <div class="testimony-form__field"><label for="testimony-mode">Mode of participation</label><select id="testimony-mode" name="mode_of_participation" required><option value="" selected disabled>Select mode</option><option>Physical</option><option>Online</option></select></div>
+        <div class="testimony-form__field testimony-form__field--full"><label for="testimony-location">Location</label><input id="testimony-location" name="location" autocomplete="address-level2" maxlength="160" required placeholder="City and country" /></div>
         <div class="testimony-form__field"><label for="testimony-category">Testimony category</label><select id="testimony-category" name="category" required><option value="" selected disabled>Choose a category</option>{categories.map((category) => <option value={category}>{category}</option>)}</select></div>
         <div class="testimony-form__field testimony-form__field--full"><label for="testimony-story">Your testimony</label><textarea id="testimony-story" name="testimony" rows="7" minlength="20" maxlength="2500" required placeholder="What are you grateful for?"></textarea></div>
         <p class="form-privacy-note">Your identity remains anonymous. <a href="/privacy">Privacy Policy</a>.</p>
@@ -453,6 +458,11 @@ Halleluyah!`,
           headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
           body: JSON.stringify({
             name: String(data.get('name') || '').trim(),
+            gender: String(data.get('gender') || ''),
+            email: String(data.get('email') || '').trim().toLowerCase(),
+            phone: String(data.get('phone') || '').trim(),
+            mode_of_participation: String(data.get('mode_of_participation') || ''),
+            location: String(data.get('location') || '').trim(),
             category: String(data.get('category') || ''),
             testimony: String(data.get('testimony') || '').trim(),
           }),

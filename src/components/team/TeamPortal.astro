@@ -12,7 +12,7 @@ const inboxPath = `${loginPath}/inbox`;
 const table = isPrayer ? 'prayer_requests' : 'testimony_submissions';
 const fields = isPrayer
   ? 'id,created_at,name,email,prayer_focus,prayer_request'
-  : 'id,created_at,name,category,testimony,status';
+  : 'id,created_at,name,gender,email,phone,mode_of_participation,location,category,testimony';
 ---
 
 <main
@@ -51,7 +51,7 @@ const fields = isPrayer
     <section class="team-inbox__panel team-inbox__panel--records" aria-labelledby="team-inbox-title">
       <div class="team-inbox__panel-heading">
         <div><span class="section-index">{pageTitle.toUpperCase()}</span><h1 id="team-inbox-title">{title}</h1></div>
-        <button class="button button--outline" type="button" data-logout>Sign out</button>
+        <button class="button button--outline team-inbox__signout" type="button" data-logout>Sign out</button>
       </div>
       <p class="team-inbox__status" data-status role="status" aria-live="polite">Checking your team access…</p>
       <div class="team-inbox__records" data-records hidden>
@@ -64,16 +64,15 @@ const fields = isPrayer
           </div>
         ) : (
           <div class="team-inbox__filters" aria-label="Filter testimonies">
-            <label>Search<input type="search" placeholder="Name or words in the testimony" data-search /></label>
+            <label>Search<input type="search" placeholder="Name, email, location or testimony" data-search /></label>
             <label>From<input type="date" data-date-from /></label>
             <label>To<input type="date" data-date-to /></label>
             <label>Category<select data-category><option value="">All categories</option><option>Healings</option><option>Academic Breakthroughs</option><option>Marital Settlement</option><option>Family &amp; Fruitfulness</option><option>Open Doors &amp; Provision</option><option>Deliverance &amp; Freedom</option><option>Business Breakthrough</option></select></label>
-            <label>Status<select data-status-filter><option value="">All statuses</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></label>
           </div>
         )}
         <div class="team-inbox__toolbar"><p data-count></p><div class="team-inbox__actions"><button class="button button--outline" type="button" data-download-selected>Download selected</button><button class="button button--ember" type="button" data-download>Download all matching</button></div></div>
         <div class="team-inbox__cards" data-cards aria-label={isPrayer ? 'Prayer request records' : 'Testimony records'}></div>
-        <div class="team-inbox__table-wrap"><table><thead><tr><th><input type="checkbox" aria-label={isPrayer ? 'Select all matching requests' : 'Select all matching testimonies'} data-select-all /></th><th>Received</th>{isPrayer ? <><th>Name</th><th>Email</th><th>Focus</th><th>Request</th></> : <><th>Name</th><th>Category</th><th>Status</th><th>Testimony</th></>}</tr></thead><tbody data-rows></tbody></table></div>
+        <div class="team-inbox__table-wrap"><table><thead><tr><th><input type="checkbox" aria-label={isPrayer ? 'Select all matching requests' : 'Select all matching testimonies'} data-select-all /></th><th>Received</th>{isPrayer ? <><th>Name</th><th>Email</th><th>Focus</th><th>Request</th></> : <><th>Name</th><th>Gender</th><th>Email</th><th>Phone</th><th>Participation</th><th>Location</th><th>Category</th><th>Testimony</th></>}</tr></thead><tbody data-rows></tbody></table></div>
       </div>
     </section>
   )}
@@ -90,6 +89,7 @@ const fields = isPrayer
   .team-inbox__panel { padding: clamp(18px, 3vw, 32px); border: 1px solid var(--line); border-radius: 18px; background: var(--surface); box-shadow: 0 12px 36px rgba(25,25,30,.045); }
   .team-inbox__panel--login { max-width: 900px; margin: 0 auto; }
   .team-inbox__panel-heading, .team-inbox__toolbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  .team-inbox__signout { width: auto !important; min-width: 0; min-height: 40px; padding: 0 16px; flex: 0 0 auto; }
   .team-inbox__panel h2, .team-inbox__panel-heading h1 { margin: 8px 0 0; font-size: clamp(1.6rem, 3vw, 2.4rem); letter-spacing: -.05em; }
   .team-inbox__login { display: grid; max-width: 520px; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 28px; }
   .team-inbox__login label { display: grid; gap: 8px; color: var(--ink); font-weight: 650; }
@@ -101,7 +101,7 @@ const fields = isPrayer
   .team-inbox__records { margin-top: 28px; }
   .team-inbox__toolbar { margin-bottom: 16px; }
   .team-inbox__toolbar p { color: var(--muted); }
-  .team-inbox__filters { display: grid; grid-template-columns: minmax(220px, 1.5fr) repeat(2,minmax(140px,.7fr)) repeat(2,minmax(170px,1fr)); gap: 12px; margin: 20px 0 17px; padding: 16px; border: 1px solid var(--line); border-radius: 13px; background: color-mix(in srgb, var(--paper) 70%, transparent); }
+  .team-inbox__filters { display: grid; grid-template-columns: minmax(240px,1.6fr) repeat(2,minmax(145px,.7fr)) minmax(190px,1fr); gap: 12px; margin: 18px 0 16px; padding: 14px; border: 1px solid var(--line); border-radius: 13px; background: color-mix(in srgb, var(--paper) 70%, transparent); }
   .team-inbox__filters label { display: grid; gap: 7px; color: var(--muted); font-size: .9rem; font-weight: 650; }
   .team-inbox__filters input, .team-inbox__filters select { min-width: 0; min-height: 44px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); color: var(--ink); font: inherit; }
   .team-inbox__actions { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -124,6 +124,6 @@ const fields = isPrayer
   .team-inbox th { background: var(--paper); font-size: .8rem; }
   .team-inbox td:last-child { min-width: 280px; white-space: pre-wrap; }
   .team-inbox tbody tr:last-child td { border-bottom: 0; }
-  @media (max-width: 1050px) { .team-inbox__filters { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+  @media (max-width: 1050px) { .team-inbox__filters { grid-template-columns: repeat(2,minmax(0,1fr)); } .team-inbox__filters label:first-child { grid-column: 1 / -1; } }
   @media (max-width: 700px) { .team-inbox { width: min(100% - 28px, 1280px); padding-top: 28px; } .team-inbox__login, .team-inbox__filters { grid-template-columns: 1fr; } .team-inbox__login button { grid-column: auto; } .team-inbox__panel-heading, .team-inbox__toolbar { align-items: stretch; flex-direction: column; } .team-inbox__panel-heading > button, .team-inbox__actions .button { width: 100%; justify-content: center; } .team-inbox__filters { padding: 12px; } .team-inbox__table-wrap { display: none; } .team-inbox__cards { display: grid; gap: 11px; } }
 </style>
