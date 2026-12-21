@@ -20,13 +20,12 @@ const formatTestimonyCredit = (credit: string) => {
   const parts = name.split(/\s+/).filter(Boolean);
   const isPlaceholder = !name || /^anonymous$|^ymr testimony$/i.test(name);
   const isRoleAndInitial = /^(bro|sis)\s+[a-z]\.??$/i.test(name);
-  const displayName = isPlaceholder || isRoleAndInitial
-    ? 'Anonymous'
-    : parts.length > 1
-      ? `${parts[0]} ${parts.at(-1)?.replace(/[^\p{L}].*$/u, '').charAt(0)}.`
-      : name;
-
-  return [displayName, ...details].join(' · ');
+  const displayName = isPlaceholder || isRoleAndInitial ? 'Anonymous' : parts.map((part) => `${part.replace(/[^\p{L}].*$/u, '').charAt(0)}.`).join('');
+  const country = details.join(' · ').trim();
+  const countryCode = new Intl.DisplayNames(['en'], { type: 'region' });
+  const flags: Record<string, string> = { Nigeria: '🇳🇬', 'United States': '🇺🇸', 'United Kingdom': '🇬🇧', Canada: '🇨🇦', Ghana: '🇬🇭', Kenya: '🇰🇪', SouthAfrica: '🇿🇦' };
+  const flag = flags[country] || '';
+  return country ? `${displayName}${flag ? ` · ${flag}` : ''}` : displayName;
 };
 
 const stories = [

@@ -15,6 +15,7 @@ if (root instanceof HTMLElement) {
   const records = root.querySelector('[data-records]');
   const logoutButton = root.querySelector('[data-logout]');
   const rows = root.querySelector('[data-rows]');
+  const cards = root.querySelector('[data-cards]');
   const count = root.querySelector('[data-count]');
   const downloadButton = root.querySelector('[data-download]');
   const selectedDownloadButton = root.querySelector('[data-download-selected]');
@@ -88,6 +89,12 @@ if (root instanceof HTMLElement) {
     return td;
   };
 
+  const testimonyInitials = (value) => {
+    const parts = String(value || '').trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return 'Not provided';
+    return parts.map((part) => `${Array.from(part)[0]?.toLocaleUpperCase() || ''}.`).join('');
+  };
+
   const filteredItems = () => {
     const from = dateFrom?.value || '';
     const to = dateTo?.value || '';
@@ -130,6 +137,7 @@ if (root instanceof HTMLElement) {
     if (!(rows instanceof HTMLElement)) return;
     const items = filteredItems();
     rows.replaceChildren();
+    if (cards instanceof HTMLElement) cards.replaceChildren();
     for (const item of items) {
       const tr = document.createElement('tr');
       const date = item.created_at ? new Date(item.created_at).toLocaleString() : '';
@@ -149,7 +157,38 @@ if (root instanceof HTMLElement) {
       if (team === 'prayer') {
         tr.append(cell(date), cell(item.name || 'Not provided'), cell(item.email || 'Not provided'), cell(item.prayer_focus), cell(item.prayer_request));
       } else {
-        tr.append(cell(date), cell(item.name), cell(item.category), cell(item.status), cell(item.testimony));
+        tr.append(cell(date), cell(testimonyInitials(item.name)), cell(item.category), cell(item.status), cell(item.testimony));
+        if (cards instanceof HTMLElement) {
+          const card = document.createElement('article');
+          card.className = 'team-inbox__record-card';
+          const head = document.createElement('div');
+          head.className = 'team-inbox__record-card-head';
+          const selectLabel = document.createElement('label');
+          selectLabel.className = 'team-inbox__record-select';
+          const cardCheckbox = document.createElement('input');
+          cardCheckbox.type = 'checkbox';
+          cardCheckbox.checked = selectedIds.has(String(item.id));
+          cardCheckbox.setAttribute('aria-label', `Select testimony received ${date || 'on unknown date'}`);
+          cardCheckbox.addEventListener('change', () => {
+            if (cardCheckbox.checked) selectedIds.add(String(item.id)); else selectedIds.delete(String(item.id));
+            renderRows();
+          });
+          selectLabel.append(cardCheckbox, document.createTextNode('Select'));
+          const state = document.createElement('span');
+          state.className = `team-inbox__status-pill team-inbox__status-pill--${String(item.status || 'pending').toLowerCase()}`;
+          state.textContent = item.status || 'Pending';
+          head.append(selectLabel, state);
+          const title = document.createElement('h2');
+          title.textContent = testimonyInitials(item.name);
+          const meta = document.createElement('p');
+          meta.className = 'team-inbox__record-meta';
+          meta.textContent = [item.category || 'Uncategorised', date].filter(Boolean).join(' · ');
+          const testimony = document.createElement('p');
+          testimony.className = 'team-inbox__record-copy';
+          testimony.textContent = item.testimony || '';
+          card.append(head, title, meta, testimony);
+          cards.append(card);
+        }
       }
       rows.append(tr);
     }
@@ -159,6 +198,12 @@ if (root instanceof HTMLElement) {
       td.colSpan = 6;
       tr.append(td);
       rows.append(tr);
+      if (cards instanceof HTMLElement && team === 'testimonies') {
+        const empty = document.createElement('p');
+        empty.className = 'team-inbox__empty';
+        empty.textContent = allItems.length ? 'No submissions match these filters.' : 'No submissions have been received yet.';
+        cards.append(empty);
+      }
     }
     if (count) count.textContent = `Showing ${items.length} of ${allItems.length} ${team === 'prayer' ? 'requests' : 'submissions'} · ${selectedIds.size} selected`;
     updateSelectionControls(items);
