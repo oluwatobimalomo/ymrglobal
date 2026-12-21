@@ -16,6 +16,7 @@ create table if not exists public.ymr_bus_reservation_batches (
 alter table public.ymr_bus_reservation_batches enable row level security;
 revoke all on public.ymr_bus_reservation_batches from public, anon, authenticated;
 alter table public.ymr_bus_reservation_batches add column if not exists authorization_url text;
+alter table public.ymr_bus_reservation_batches add column if not exists coordinator_name text;
 alter table public.ymr_bus_reservation_batches add column if not exists group_ticket_id text;
 
 create or replace function public.generate_ymr_bus_group_ticket_id(p_bus_id text)

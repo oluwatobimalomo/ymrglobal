@@ -1,13 +1,25 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
-const cors = {
-  'Access-Control-Allow-Origin': Deno.env.get('PAYSTACK_ALLOWED_ORIGIN') || 'http://localhost:4321',
+const allowedOrigins = new Set((Deno.env.get('PAYSTACK_ALLOWED_ORIGIN') || 'http://localhost:4321').split(',').map((origin) => origin.trim()).filter(Boolean));
+const corsHeaders = (origin = '') => ({
+  'Access-Control-Allow-Origin': allowedOrigins.has(origin) ? origin : [...allowedOrigins][0] || 'null',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
-};
-const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
+  'Vary': 'Origin',
+});
 const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 const secret = Deno.env.get('PAYSTACK_SECRET_KEY');
+const recoveryPepper = Deno.env.get('YMR_TICKET_RECOVERY_SECRET');
+const resendApiKey = Deno.env.get('RESEND_API_KEY');
+const recoveryFrom = Deno.env.get('YMR_TICKET_RECOVERY_FROM');
+const normalizePhone = (value: unknown) => String(value || '').replace(/\D/g, '');
+const normalizeEmail = (value: unknown) => String(value || '').trim().toLowerCase();
+const hashRecoveryCode = async (id: string, code: string, email: string, phone: string) => {
+  if (!recoveryPepper) throw new Error('Ticket recovery is not configured.');
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(recoveryPepper), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const digest = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${id}:${code}:${email}:${phone}`)));
+  return Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('');
+};
 
 const verifyAndReserve = async (reference: string): Promise<{ error?: string; status?: number; reservation?: any; displayReference?: string }> => {
   // Accept legacy references for pending checkouts; new checkouts use YMR-BUS.
@@ -91,7 +103,9 @@ const verifyAndReserve = async (reference: string): Promise<{ error?: string; st
 };
 
 Deno.serve(async (request) => {
-  if (request.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  const requestOrigin = request.headers.get('origin') || '';
+  const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders(requestOrigin), 'Content-Type': 'application/json' } });
+  if (request.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders(requestOrigin) });
   if (request.method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
   if (!secret) return json({ error: 'Payments are not configured yet.' }, 503);
 
@@ -112,6 +126,144 @@ Deno.serve(async (request) => {
       return json({ received: true });
     }
     if (body.event) return json({ received: true });
+    if (body.action === 'ticket_recovery_send') {
+      const purpose = body.purpose === 'manifest' ? 'manifest' : 'ticket';
+      const email = normalizeEmail(body.email);
+      const phone = normalizePhone(body.phone_number);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || phone.length < 7 || phone.length > 15) {
+        return json({ error: 'Enter the email address and phone number used for the reservation.' }, 400);
+      }
+      if (!recoveryPepper || !resendApiKey || !recoveryFrom) return json({ error: 'Ticket recovery email is not configured yet. Please contact YMR support.' }, 503);
+      const genericResponse = { ok: true, message: 'If a confirmed reservation matches those details, a verification code will be sent to the booking email.' };
+      const { error: cleanupError } = await supabase.from('ymr_bus_ticket_recovery_codes').delete().lt('expires_at', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString());
+      if (cleanupError) throw cleanupError;
+      const since = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+      const { count: recentRequests, error: rateLimitError } = await supabase.from('ymr_bus_ticket_recovery_codes')
+        .select('id', { count: 'exact', head: true }).eq('purpose', purpose).eq('email', email).gte('created_at', since);
+      if (rateLimitError) throw rateLimitError;
+      if ((recentRequests || 0) >= 3) return json(genericResponse);
+      let hasReservation = false;
+      if (purpose === 'manifest') {
+        const { data, error } = await supabase.from('ymr_bus_reservation_batches').select('reference,coordinator_phone').eq('status','success').eq('coordinator_email',email).limit(100);
+        if (error) throw error;
+        hasReservation = (data || []).some((batch) => normalizePhone(batch.coordinator_phone) === phone);
+      } else {
+        const { data: emailMatches, error: reservationLookupError } = await supabase.from('bus_seat_reservations').select('id,phone_number').eq('email', email).limit(100);
+        if (reservationLookupError) throw reservationLookupError;
+        hasReservation = (emailMatches || []).some((reservation) => normalizePhone(reservation.phone_number) === phone);
+      }
+      if (!hasReservation) return json(genericResponse);
+
+      const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000).padStart(6, '0');
+      const id = crypto.randomUUID();
+      const codeHash = await hashRecoveryCode(id, code, email, phone);
+      const { error: insertError } = await supabase.from('ymr_bus_ticket_recovery_codes').insert({
+        id, email, phone_number: phone, purpose, code_hash: codeHash,
+        expires_at: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
+      });
+      if (insertError) throw insertError;
+      const mail = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${resendApiKey}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          from: recoveryFrom,
+          to: [email],
+          subject: purpose === 'manifest' ? 'Your YMR route manifest access code' : 'Your YMR bus ticket access code',
+          text: `Your YMR ${purpose === 'manifest' ? 'route manifest' : 'bus ticket'} access code is ${code}. It expires in 10 minutes. If you did not request it, you can ignore this email.`,
+          html: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+          <body style="margin:0;padding:0;background-color:#f4efe8;font-family:Arial,Helvetica,sans-serif;color:#19191e">
+          <div style="display:none;max-height:0;overflow:hidden;opacity:0">Your YMR transport verification code is ready.</div>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f2ede6"><tr><td align="center" style="padding:32px 12px">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;background-color:#ffffff;border:1px solid #e3d8ca;border-radius:20px;overflow:hidden">
+            <tr><td height="6" bgcolor="#f6811d" style="height:6px;font-size:0;line-height:0">&nbsp;</td></tr>
+            <tr><td bgcolor="#19191e" style="padding:26px 30px;background-color:#19191e;color:#ffffff">
+              <img src="https://ymrglobal.org/images/brand/ymr-high-quality-logo.webp" width="106" alt="YMR" style="display:block;width:106px;height:auto;border:0">
+              <div style="padding-top:14px;font-size:11px;letter-spacing:2px;font-weight:700;color:#ffad66">TRANSPORTATION</div>
+            </td></tr>
+            <tr><td style="padding:34px 30px 30px">
+              <p style="margin:0 0 10px;color:#a35b25;font-size:10px;font-weight:700;letter-spacing:2px">YMR 2026 &nbsp;·&nbsp; VERIFICATION</p>
+              <h1 style="margin:0 0 10px;color:#19191e;font-size:32px;line-height:1.2">Your access code</h1>
+              <p style="margin:0 0 24px;color:#625950;font-size:16px;line-height:1.6">Use this code to ${purpose === 'manifest' ? 'open your route manifests' : 'find your confirmed bus ticket'}.</p>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="#fff1e2" style="padding:24px 8px;background-color:#fff1e2;border:1px solid #f1c69e;border-radius:10px;color:#792f06;font-family:Arial,Helvetica,sans-serif;font-size:36px;font-weight:700;letter-spacing:8px;line-height:1.3">${code}</td></tr></table>
+              <p style="margin:18px 0 0;color:#625950;font-size:13px;line-height:1.55">This code expires in 10 minutes. If you did not request it, you can ignore this email.</p>
+            </td></tr>
+            <tr><td bgcolor="#fff7ed" style="padding:18px 30px;background-color:#fff7ed;color:#76583e;font-size:10px;font-weight:700;letter-spacing:1px">YMR 2026 &nbsp;·&nbsp; City Takers</td></tr>
+          </table></td></tr></table></body></html>`,
+        }),
+      });
+      if (!mail.ok) {
+        const mailError = await mail.text();
+        console.error('Ticket recovery email delivery failed', { status: mail.status, response: mailError.slice(0, 500) });
+        return json({ error: 'We could not send the verification code. Please try again shortly or contact YMR support.' }, 502);
+      }
+      return json(genericResponse);
+    }
+    if (body.action === 'ticket_recovery_verify' || body.action === 'manifest_recovery_verify') {
+      const purpose = body.action === 'manifest_recovery_verify' ? 'manifest' : 'ticket';
+      const email = normalizeEmail(body.email);
+      const phone = normalizePhone(body.phone_number);
+      const code = String(body.code || '').trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || phone.length < 7 || phone.length > 15 || !/^\d{6}$/.test(code)) {
+        return json({ error: 'Enter the six-digit code sent to the booking email.' }, 400);
+      }
+      if (!recoveryPepper) return json({ error: 'Ticket recovery is not configured yet. Please contact YMR support.' }, 503);
+      const { data: challenge, error: challengeLookupError } = await supabase.from('ymr_bus_ticket_recovery_codes')
+        .select('id,code_hash,attempts').eq('purpose',purpose).eq('email', email).eq('phone_number', phone)
+        .is('consumed_at', null).gt('expires_at', new Date().toISOString())
+        .order('created_at', { ascending: false }).limit(1).maybeSingle();
+      if (challengeLookupError) throw challengeLookupError;
+      if (!challenge || Number(challenge.attempts) >= 5) return json({ error: 'That code has expired or is incorrect. Request a new code and try again.' }, 400);
+      const candidateHash = await hashRecoveryCode(challenge.id, code, email, phone);
+      let mismatch = candidateHash.length ^ String(challenge.code_hash || '').length;
+      for (let i = 0; i < Math.max(candidateHash.length, String(challenge.code_hash || '').length); i += 1) {
+        mismatch |= (candidateHash.charCodeAt(i) || 0) ^ (String(challenge.code_hash || '').charCodeAt(i) || 0);
+      }
+      if (mismatch !== 0) {
+        const { error: attemptError } = await supabase.from('ymr_bus_ticket_recovery_codes').update({ attempts: Number(challenge.attempts) + 1 }).eq('id', challenge.id);
+        if (attemptError) throw attemptError;
+        return json({ error: 'That code is incorrect. Check the email and try again.' }, 400);
+      }
+      if (purpose === 'manifest') {
+        const {data:batches,error:batchLookupError}=await supabase.from('ymr_bus_reservation_batches').select('reference,bus_id,coordinator_name,coordinator_email,coordinator_phone,status').eq('status','success').eq('coordinator_email',email).limit(100);
+        if(batchLookupError)throw batchLookupError;
+        const owned=(batches||[]).filter((b)=>normalizePhone(b.coordinator_phone)===phone);
+        if(!owned.length)return json({error:'No confirmed route manifests were found for those details.'},404);
+        const refs=owned.map((b)=>b.reference);
+        const {data:rows,error:rowsError}=await supabase.from('bus_seat_reservations').select('reservation_group_reference,route_name,bus_number,seat_number,ticket_id,departure_date').in('reservation_group_reference',refs).order('seat_number',{ascending:true});
+        if(rowsError)throw rowsError;
+        const { error: consumeError } = await supabase.from('ymr_bus_ticket_recovery_codes').update({ consumed_at: new Date().toISOString() }).eq('purpose','manifest').eq('email',email).eq('phone_number',phone).is('consumed_at',null);
+        if(consumeError)throw consumeError;
+        const grouped=new Map<string,any>();
+        for(const row of rows||[]){const batch=owned.find((b)=>b.reference===row.reservation_group_reference);const k=String(row.bus_number);if(!grouped.has(k))grouped.set(k,{bus_number:row.bus_number,seats:[],route_name:row.route_name,departure_date:row.departure_date});grouped.get(k).seats.push({ticket_id:row.ticket_id,seat_number:row.seat_number});}
+        const first=owned[0];const firstBus=(rows||[])[0];
+        return json({coordinator_name:first.coordinator_name||'Coordinator',route_name:firstBus?.route_name||'Your route',buses:[...grouped.values()].sort((a,b)=>Number(a.bus_number)-Number(b.bus_number))});
+      }
+      const { data: emailMatches, error: reservationLookupError } = await supabase.from('bus_seat_reservations')
+        .select('id,phone_number,route_name,bus_number,seat_number,ticket_id,departure_date,reservation_group_reference,payment_reference')
+        .eq('email', email).order('seat_number', { ascending: true }).limit(100);
+      if (reservationLookupError) throw reservationLookupError;
+      const reservations = (emailMatches || []).filter((reservation) => normalizePhone(reservation.phone_number) === phone);
+      if (!reservations.length) return json({ error: 'No confirmed tickets were found for those details.' }, 404);
+      const groupReferences = [...new Set(reservations.map((item) => item.reservation_group_reference).filter(Boolean))];
+      const bookingReferences = new Map<string, string>();
+      if (groupReferences.length) {
+        const { data: batches, error: batchError } = await supabase.from('ymr_bus_reservation_batches')
+          .select('reference,group_ticket_id').in('reference', groupReferences).eq('status', 'success');
+        if (batchError) throw batchError;
+        for (const batch of batches || []) bookingReferences.set(batch.reference, batch.group_ticket_id);
+      }
+      const { error: consumeError } = await supabase.from('ymr_bus_ticket_recovery_codes')
+        .update({ consumed_at: new Date().toISOString() }).eq('id', challenge.id).is('consumed_at', null);
+      if (consumeError) throw consumeError;
+      return json({ tickets: reservations.map((reservation) => ({
+        route_name: reservation.route_name,
+        bus_number: reservation.bus_number,
+        seat_number: reservation.seat_number,
+        ticket_id: reservation.ticket_id,
+        departure_date: reservation.departure_date,
+        booking_reference: reservation.reservation_group_reference ? bookingReferences.get(reservation.reservation_group_reference) || null : null,
+      })) });
+    }
     if (body.action === 'release') {
       const reference = String(body.reference || '');
       if (!/^YMR-(?:BUS-)?[0-9a-f-]{36}$/i.test(reference)) return json({ error: 'Invalid payment reference.' }, 400);
@@ -214,13 +366,15 @@ Deno.serve(async (request) => {
         return json({ error: 'Coordinator bulk booking is currently closed. Please contact the YMR transport team.' }, 403);
       }
       const { bus_id, seat_numbers, phone_number, email, access_code } = body;
+      const coordinatorName = String(body.coordinator_name || '').trim();
       const normalizedPhone = String(phone_number || '').replace(/\D/g, '');
       if (String(access_code || '') !== accessCode) return json({ error: 'The coordinator access code is incorrect.' }, 403);
       if (!bus_id || String(bus_id).length > 100 || !Array.isArray(seat_numbers) || seat_numbers.length < 1 || seat_numbers.length > 55
           || seat_numbers.some((seat) => !Number.isInteger(seat) || seat < 1 || seat > 55)
           || new Set(seat_numbers).size !== seat_numbers.length
           || String(phone_number || '').trim().length > 40 || normalizedPhone.length < 7 || normalizedPhone.length > 15
-          || String(email || '').trim().length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email).trim())) {
+          || String(email || '').trim().length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email).trim())
+          || !coordinatorName || coordinatorName.length > 120) {
         return json({ error: 'Enter a valid coordinator phone and email, and select one or more seats.' }, 400);
       }
       const callbackOrigin = Deno.env.get('PAYSTACK_CALLBACK_ORIGIN') || request.headers.get('origin');
@@ -243,6 +397,8 @@ Deno.serve(async (request) => {
               : 'One or more selected seats are no longer available. Refresh the seats and try again.';
         return json({ error: message }, 409);
       }
+      const { error: coordinatorNameError } = await supabase.from('ymr_bus_reservation_batches').update({ coordinator_name: coordinatorName }).eq('reference',reference);
+      if (coordinatorNameError) throw coordinatorNameError;
       const initialized = await fetch('https://api.paystack.co/transaction/initialize', {
         method: 'POST', headers: { Authorization: `Bearer ${secret}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: hold.email, amount: hold.amount_kobo, currency: 'NGN', reference, bearer: 'account',

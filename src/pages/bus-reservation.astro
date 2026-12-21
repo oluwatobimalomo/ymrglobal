@@ -54,6 +54,7 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
           <button type="button" data-retry-payment>Check payment again</button>
         </div>
         <div class="bus-stage__heading"><span class="bus-stage__index">01 / ROUTE</span><h3 id="route-stage-title">Which route will you take?</h3><p>Select your departure city or route.</p></div>
+        <div class="bus-ticket-recovery-prompt"><span>Already paid?</span><button type="button" data-open-ticket-recovery>Find or download your ticket</button></div>
         <label class="route-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg><input type="search" placeholder="Find your city or route" autocomplete="off" data-route-search aria-label="Search city or bus route" /></label>
         <div class="route-grid" data-route-grid></div>
       </section>
@@ -86,6 +87,7 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
         <p class="details-bulk-seats" data-details-bulk-seats hidden></p>
         <form class="bus-contact-form" data-contact-form novalidate>
           <label for="traveller-name" data-individual-name-field>Full name<input id="traveller-name" name="full_name" autocomplete="name" maxlength="120" placeholder="Name on your reservation" required /></label>
+          <label for="coordinator-name" data-coordinator-name-field hidden>Coordinator name<input id="coordinator-name" name="coordinator_name" autocomplete="name" maxlength="120" placeholder="Name of route coordinator" disabled /></label>
           <label class="bulk-access-field" for="bulk-access-code" data-bulk-access-field hidden>Coordinator access code<input id="bulk-access-code" name="access_code" type="password" autocomplete="off" maxlength="100" placeholder="Enter the code from YMR transport" disabled /></label>
           <label for="traveller-phone">Phone number<input id="traveller-phone" name="phone_number" type="tel" autocomplete="tel" maxlength="40" placeholder="e.g. +234 801 234 5678" required /></label>
           <label for="traveller-email">Email address<input id="traveller-email" name="email" type="email" autocomplete="email" maxlength="200" placeholder="you@example.com" required /></label>
@@ -112,6 +114,28 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
     <button class="bus-download-ticket" type="button" data-download-ticket>Download ticket</button>
     <a class="bus-join-group" href="https://links.ymrglobal.org/bus-groups" target="_blank" rel="noopener noreferrer">Join Group</a>
     <button type="button" data-close-success>Close</button>
+  </dialog>
+  <dialog class="bus-ticket-recovery" data-ticket-recovery aria-labelledby="ticket-recovery-title">
+    <button class="bus-ticket-recovery__close" type="button" data-close-ticket-recovery aria-label="Close ticket recovery">×</button>
+    <span class="bus-section-label">YMR BUS RESERVATION</span>
+    <h2 id="ticket-recovery-title">Find your ticket.</h2>
+    <p class="bus-ticket-recovery__lede">Your paid seat, ready to go.</p>
+    <form data-ticket-recovery-form>
+      <label>Email address<input name="email" type="email" autocomplete="email" maxlength="200" required placeholder="you@example.com" /></label>
+      <label>Phone number<input name="phone_number" type="tel" autocomplete="tel" maxlength="40" required placeholder="e.g. +234 801 234 5678" /></label>
+      <button class="bus-ticket-recovery__send" type="button" data-recovery-send>Send verification code</button>
+      <div class="bus-ticket-recovery__code" data-recovery-code-fields hidden>
+        <label>One-time email code<input name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="6-digit code" /></label>
+        <button class="bus-ticket-recovery__verify" type="button" data-recovery-verify>Verify and find tickets</button>
+      </div>
+      <p class="bus-ticket-recovery__status" data-recovery-status role="status" aria-live="polite"></p>
+    </form>
+    <section class="bus-ticket-recovery__results" data-recovery-results hidden aria-live="polite">
+      <h3>Your confirmed tickets</h3>
+      <p class="bus-ticket-recovery__hint">Your ticket is ready. Save the image to your photos or files.</p>
+      <div data-recovery-ticket-list></div>
+      <button class="bus-ticket-recovery__download" type="button" data-recovery-download>Download tickets</button>
+    </section>
   </dialog>
   <div class="bus-duplicate-toast" data-duplicate-toast role="alert" aria-live="assertive" hidden>
     <span aria-hidden="true">😅</span><p>Sorry, you already have a seat reserved.</p><button type="button" data-close-duplicate aria-label="Dismiss message">×</button>
@@ -203,10 +227,14 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
       });
       const nameField = page?.querySelector('[data-individual-name-field]');
       const nameInput = page?.querySelector('#traveller-name');
+      const coordinatorNameField = page?.querySelector('[data-coordinator-name-field]');
+      const coordinatorNameInput = page?.querySelector('#coordinator-name');
       const codeField = page?.querySelector('[data-bulk-access-field]');
       const codeInput = page?.querySelector('#bulk-access-code');
       if (nameField instanceof HTMLElement) nameField.hidden = bulk;
       if (nameInput instanceof HTMLInputElement) { nameInput.disabled = bulk; nameInput.required = !bulk; }
+      if (coordinatorNameField instanceof HTMLElement) coordinatorNameField.hidden = !bulk;
+      if (coordinatorNameInput instanceof HTMLInputElement) { coordinatorNameInput.disabled = !bulk; coordinatorNameInput.required = bulk; }
       if (codeField instanceof HTMLElement) codeField.hidden = !bulk;
       if (codeInput instanceof HTMLInputElement) { codeInput.disabled = !bulk; codeInput.required = bulk; }
       const heading = page?.querySelector('#details-stage-title');
@@ -394,6 +422,101 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
 
     const duplicateToast = document.querySelector('[data-duplicate-toast]');
     let duplicateToastTimer;
+    const ticketRecoveryDialog = document.querySelector('[data-ticket-recovery]');
+    const ticketRecoveryForm = ticketRecoveryDialog?.querySelector('[data-ticket-recovery-form]');
+    const recoveryStatus = ticketRecoveryDialog?.querySelector('[data-recovery-status]');
+    const recoveryCodeFields = ticketRecoveryDialog?.querySelector('[data-recovery-code-fields]');
+    const recoveryResults = ticketRecoveryDialog?.querySelector('[data-recovery-results]');
+    const recoveryTicketList = ticketRecoveryDialog?.querySelector('[data-recovery-ticket-list]');
+    const recoverySendButton = ticketRecoveryDialog?.querySelector('[data-recovery-send]');
+    const recoveryVerifyButton = ticketRecoveryDialog?.querySelector('[data-recovery-verify]');
+    const setRecoveryBusy = (busy) => {
+      for (const button of [recoverySendButton, recoveryVerifyButton]) if (button instanceof HTMLButtonElement) button.disabled = busy;
+    };
+    document.querySelector('[data-open-ticket-recovery]')?.addEventListener('click', () => {
+      if (ticketRecoveryDialog instanceof HTMLDialogElement) ticketRecoveryDialog.showModal();
+    });
+    document.querySelector('[data-close-ticket-recovery]')?.addEventListener('click', () => {
+      if (ticketRecoveryDialog instanceof HTMLDialogElement) ticketRecoveryDialog.close();
+    });
+    ticketRecoveryDialog?.addEventListener('click', (event) => {
+      if (event.target === ticketRecoveryDialog && ticketRecoveryDialog instanceof HTMLDialogElement) ticketRecoveryDialog.close();
+    });
+    recoverySendButton?.addEventListener('click', async () => {
+      if (!(ticketRecoveryForm instanceof HTMLFormElement) || !ticketRecoveryForm.reportValidity()) return;
+      const data = new FormData(ticketRecoveryForm);
+      setRecoveryBusy(true);
+      if (recoveryStatus) recoveryStatus.textContent = 'Requesting a verification code…';
+      if (recoveryResults instanceof HTMLElement) recoveryResults.hidden = true;
+      try {
+        const response = await fetch(paymentFunctionUrl, {
+          method: 'POST', headers: { apikey: apiKey, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'ticket_recovery_send', email: String(data.get('email') || '').trim(), phone_number: String(data.get('phone_number') || '').trim() }),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || 'We could not send a code. Please try again.');
+        if (recoveryCodeFields instanceof HTMLElement) recoveryCodeFields.hidden = false;
+        if (recoveryStatus) recoveryStatus.textContent = result.message || 'If a confirmed reservation matches those details, a code will be sent to the booking email.';
+        ticketRecoveryForm.querySelector('[name="code"]')?.focus();
+      } catch (error) {
+        if (recoveryStatus) recoveryStatus.textContent = error instanceof Error ? error.message : 'We could not send a code. Please try again.';
+      } finally { setRecoveryBusy(false); }
+    });
+    recoveryVerifyButton?.addEventListener('click', async () => {
+      if (!(ticketRecoveryForm instanceof HTMLFormElement)) return;
+      const codeInput = ticketRecoveryForm.querySelector('[name="code"]');
+      if (!(codeInput instanceof HTMLInputElement) || !codeInput.reportValidity()) return;
+      const data = new FormData(ticketRecoveryForm);
+      setRecoveryBusy(true);
+      if (recoveryStatus) recoveryStatus.textContent = 'Verifying your code…';
+      try {
+        const response = await fetch(paymentFunctionUrl, {
+          method: 'POST', headers: { apikey: apiKey, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'ticket_recovery_verify', email: String(data.get('email') || '').trim(), phone_number: String(data.get('phone_number') || '').trim(), code: String(data.get('code') || '').trim() }),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || 'We could not find tickets for those details.');
+        if (!(recoveryTicketList instanceof HTMLElement) || !Array.isArray(result.tickets) || !result.tickets.length) throw new Error('No confirmed tickets were found for those details.');
+        recoveryTicketList.replaceChildren();
+        result.tickets.forEach((ticket) => {
+          const item = document.createElement('article');
+          item.className = 'success-ticket bus-recovered-ticket';
+          item.innerHTML = '<div class="success-ticket__brand"><span class="success-ticket__logos"><img src="/images/brand/ymr-site-logo.png" alt="YMR"><img src="/images/brand/ymr-at-10-logo.webp" alt="YMR at 10"></span><span class="success-ticket__id"><small>TICKET ID</small><strong></strong></span></div><span><small>ROUTE</small><strong data-recovery-route></strong></span><span><small>BUS</small><strong data-recovery-bus></strong></span><span><small>SEAT</small><strong data-recovery-seat></strong></span><p class="recovered-ticket-date"><strong>OUTBOUND</strong> <span data-recovery-date></span><i>·</i> RETURN 30 DECEMBER AFTER YMR</p>';
+          item.querySelector('.success-ticket__id strong').textContent = ticket.ticket_id;
+          item.querySelector('[data-recovery-route]').textContent = ticket.route_name;
+          item.querySelector('[data-recovery-bus]').textContent = `${ticket.route_name} Bus ${ticket.bus_number}`;
+          item.querySelector('[data-recovery-seat]').textContent = String(ticket.seat_number).padStart(2, '0');
+          item.querySelector('[data-recovery-date]').textContent = departureLabel(ticket.departure_date);
+          if (ticket.booking_reference) {
+            const booking = document.createElement('small');
+            booking.textContent = `Booking reference: ${ticket.booking_reference}`;
+            item.append(booking);
+          }
+          recoveryTicketList.append(item);
+        });
+        if (recoveryResults instanceof HTMLElement) recoveryResults.hidden = false;
+        if (recoveryStatus) recoveryStatus.textContent = `${result.tickets.length} confirmed ${result.tickets.length === 1 ? 'ticket' : 'tickets'} found.`;
+      } catch (error) {
+        if (recoveryStatus) recoveryStatus.textContent = error instanceof Error ? error.message : 'We could not find tickets for those details.';
+      } finally { setRecoveryBusy(false); }
+    });
+    document.querySelector('[data-recovery-download]')?.addEventListener('click', async () => {
+      const tickets = [...(recoveryTicketList?.querySelectorAll('.bus-recovered-ticket') || [])];
+      if (!tickets.length) return;
+      const button = document.querySelector('[data-recovery-download]');
+      if (button instanceof HTMLButtonElement) { button.disabled = true; button.textContent = 'Preparing ticket images…'; }
+      try {
+        const { default: html2canvas } = await import('html2canvas');
+        const canvases = [];
+        for (const ticket of tickets) {
+          const canvas = await html2canvas(ticket, { scale: 2, backgroundColor: '#fffdfa', useCORS: true });
+          canvases.push({ canvas, id: ticket.querySelector('.success-ticket__id strong').textContent });
+        }
+        if (canvases.length === 1) { const {canvas,id}=canvases[0];const link=document.createElement('a');link.href=canvas.toDataURL('image/png');link.download=`ymr-ticket-${id}.png`;link.click(); }
+        else { const {jsPDF}=await import('jspdf');const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});canvases.forEach(({canvas},index)=>{if(index)pdf.addPage();const width=180;const height=canvas.height*width/canvas.width;pdf.addImage(canvas.toDataURL('image/png'),'PNG',15,25,width,Math.min(height,245))});pdf.save('ymr-bus-tickets.pdf'); }
+      } catch { window.print(); }
+      finally { if (button instanceof HTMLButtonElement) { button.disabled = false; button.textContent = 'Download tickets'; } }
+    });
     const showDuplicateToast = () => {
       if (!(duplicateToast instanceof HTMLElement)) return;
       duplicateToast.hidden = false;
@@ -608,7 +731,7 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
       const name = reservation.bulk ? 'Bulk Reservation' : String(data.get('full_name') || '').trim();
       const seats = [...reservation.seats].sort((a, b) => a - b);
       const payload = reservation.bulk
-        ? { action: 'initialize_bulk', bus_id: reservation.bus.id, seat_numbers: seats, phone_number: phone, email, access_code: String(data.get('access_code') || '') }
+        ? { action: 'initialize_bulk', bus_id: reservation.bus.id, seat_numbers: seats, phone_number: phone, email, coordinator_name: String(data.get('coordinator_name') || '').trim(), access_code: String(data.get('access_code') || '') }
         : { action: 'initialize', bus_id: reservation.bus.id, full_name: name, phone_number: phone, email, seat_number: seats[0] };
       try {
         if (!paymentFunctionUrl) throw new Error('Secure checkout is not configured yet. Please contact the YMR team.');
@@ -712,6 +835,9 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
     .bus-stage__heading h3 { margin: 8px 0 5px; font: 730 clamp(1.55rem,3.5vw,2.35rem)/1.1 var(--display); letter-spacing: -.055em; }
     .bus-stage__heading h3 span { color: var(--bus-orange-dark); }
     .bus-stage__heading p { margin: 0; color: var(--bus-muted); font-size: 12px; line-height: 1.5; }
+    .bus-ticket-recovery-prompt { display: flex; align-items: center; gap: 6px; margin: -8px 0 18px; color: var(--bus-muted); font-size: 11px; }
+    .bus-ticket-recovery-prompt button { padding: 0; border: 0; background: transparent; color: var(--bus-orange-dark); font: 750 11px var(--display); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    .bus-ticket-recovery-prompt a { color:var(--bus-orange-dark);font:750 11px var(--display);text-decoration:underline;text-underline-offset:3px; }
     .route-search { display: flex; min-height: 47px; align-items: center; gap: 10px; margin-bottom: 25px; padding: 0 13px; border: 1px solid var(--bus-line); border-radius: 10px; color: #999; }
     .route-search > svg { width: 19px; height: 19px; flex: 0 0 19px; fill: none; stroke: #8b8985; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .route-search input { width: 100%; border: 0; outline: 0; background: transparent; color: var(--bus-ink); font: 500 13px var(--display); }
@@ -856,6 +982,27 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
     .bus-download-ticket:hover { border-color: var(--bus-orange); background: #fff3e3; }
     .bus-success-dialog > .bus-join-group { margin-top: 9px; }
     .bus-success-dialog > [data-close-success] { display: block; width: 40%; min-width: 112px; min-height: 42px; margin: 18px auto 0; border: 0; border-radius: 10px; background: var(--bus-orange); color: #211a12; font: 800 11px var(--display); cursor: pointer; }
+    .bus-ticket-recovery { position: relative; width: min(470px,calc(100vw - 26px)); max-height: min(88dvh,760px); margin: auto; padding: 30px; overflow: auto; border: 1px solid rgba(25,25,30,.12); border-radius: 21px; background: #fffdfa; color: var(--bus-ink); box-shadow: 0 27px 90px rgba(12,15,21,.3); }
+    .bus-ticket-recovery::backdrop { background: rgba(17,19,25,.63); backdrop-filter: blur(6px); }
+    .bus-ticket-recovery[open] { animation: bus-dialog-in .25s cubic-bezier(.2,.7,.25,1) both; }
+    .bus-ticket-recovery__close { position: absolute; top: 15px; right: 15px; display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid var(--bus-line); border-radius: 9px; background: #fff; color: var(--bus-ink); font-size: 23px; cursor: pointer; }
+    .bus-ticket-recovery h2 { margin: 10px 36px 8px 0; font: 760 clamp(1.8rem,6vw,2.5rem)/1.05 var(--display); letter-spacing: -.06em; }
+    .bus-ticket-recovery > p { margin: 0 0 20px; color: var(--bus-muted); font-size: 12px; line-height: 1.5; }
+    .bus-ticket-recovery form { display: grid; gap: 13px; }
+    .bus-ticket-recovery form > label, .bus-ticket-recovery__code label { display: grid; gap: 6px; color: #514d49; font-size: 11px; font-weight: 750; }
+    .bus-ticket-recovery input { width: 100%; min-height: 48px; padding: 0 13px; border: 1px solid var(--bus-line); border-radius: 10px; background: #fff; color: var(--bus-ink); font: 500 13px var(--display); }
+    .bus-ticket-recovery input:focus-visible { outline: 3px solid rgba(246,129,29,.26); border-color: var(--bus-orange); }
+    .bus-ticket-recovery__send, .bus-ticket-recovery__verify, .bus-ticket-recovery__download { min-height: 45px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--bus-orange); color: #211a12; font: 800 12px var(--display); cursor: pointer; }
+    .bus-ticket-recovery__send:disabled, .bus-ticket-recovery__verify:disabled { opacity: .6; cursor: wait; }
+    .bus-ticket-recovery__code { display: grid; gap: 11px; padding-top: 3px; }
+    .bus-ticket-recovery__code[hidden], .bus-ticket-recovery__results[hidden] { display: none; }
+    .bus-ticket-recovery__status { min-height: 17px; margin: 0; color: var(--bus-muted); font-size: 11px; line-height: 1.5; }
+    .bus-ticket-recovery__results { margin-top: 16px; padding-top: 17px; border-top: 1px solid var(--bus-line); }
+    .bus-ticket-recovery__results h3 { margin: 0 0 10px; font: 750 16px var(--display); }
+    .bus-ticket-recovery__download { width: 100%; margin-top: 12px; }
+    .bus-recovered-ticket { display: grid; gap: 5px; margin-top: 8px; padding: 12px; border: 1px solid #efe1d1; border-radius: 10px; background: #fff7ec; }
+    .bus-recovered-ticket strong { color: var(--bus-orange-dark); font: 800 15px var(--display); letter-spacing: .02em; }
+    .bus-recovered-ticket span, .bus-recovered-ticket small { color: #625950; font-size: 11px; line-height: 1.4; }
     .bus-duplicate-toast { position: fixed; z-index: 10020; top: 50%; left: 50%; display: flex; width: min(370px,calc(100vw - 32px)); align-items: center; gap: 13px; padding: 14px 15px; transform: translate(-50%,-50%); border: 1px solid #f1d9ba; border-radius: 15px; background: #fffdfa; color: var(--bus-ink); box-shadow: 0 15px 45px rgba(24,20,18,.2); animation: duplicate-toast-in .2s ease-out both; }
     @keyframes duplicate-toast-in { from { opacity: 0; transform: translate(-50%,-50%) scale(.96); } to { opacity: 1; transform: translate(-50%,-50%) scale(1); } }
     .bus-duplicate-toast[hidden] { display: none; }
@@ -865,11 +1012,11 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
     @media print {
       @page { margin: 12mm; }
       body * { visibility: hidden !important; }
-      .bus-success-dialog[open], .bus-success-dialog[open] * { visibility: visible !important; }
-      .bus-success-dialog[open] { position: absolute; inset: 0; width: 100%; max-width: none; max-height: none; margin: 0; padding: 0; overflow: visible; border: 0; border-radius: 0; background: #fff; box-shadow: none; color: #19191e; }
-      .bus-success-dialog::backdrop { background: transparent; }
-      .bus-success-dialog__emoji, .success-brand-row, .bus-success-kicker, .bus-download-ticket, .bus-join-group, [data-close-success] { display: none !important; }
-      .success-ticket, .success-manifest { break-inside: avoid; }
+      .bus-success-dialog[open], .bus-success-dialog[open] *, .bus-ticket-recovery[open], .bus-ticket-recovery[open] * { visibility: visible !important; }
+      .bus-success-dialog[open], .bus-ticket-recovery[open] { position: absolute; inset: 0; width: 100%; max-width: none; max-height: none; margin: 0; padding: 0; overflow: visible; border: 0; border-radius: 0; background: #fff; box-shadow: none; color: #19191e; }
+      .bus-success-dialog::backdrop, .bus-ticket-recovery::backdrop { background: transparent; }
+      .bus-success-dialog__emoji, .success-brand-row, .bus-success-kicker, .bus-download-ticket, .bus-join-group, [data-close-success], .bus-ticket-recovery__close, .bus-ticket-recovery form, .bus-ticket-recovery__download { display: none !important; }
+      .success-ticket, .success-manifest, .bus-recovered-ticket { break-inside: avoid; }
       .success-ticket__brand { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .success-manifest ul { display: grid !important; max-height: none; overflow: visible; }
       .success-manifest p { display: block; }
@@ -888,6 +1035,8 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
       .bus-hero__bottom { gap: 8px; min-height: 38px; font-size: 7px; letter-spacing: .06em; }
       .bus-reserve { width: calc(100% - 28px); padding-block: 38px 52px; scroll-margin-top: 62px; }
       .bus-reserve__heading h2 { font-size: 27px; }
+      .bus-ticket-recovery-prompt { flex-wrap: wrap; font-size: 10px; }
+      .bus-ticket-recovery { padding: 24px 20px; border-radius: 17px; }
       .bus-stepper { gap: 5px; margin: 21px 0 18px; }
       .bus-stepper span { gap: 4px; font-size: 8px; }
       .bus-stepper span i { width: 25px; height: 25px; font-size: 8px; }
@@ -942,5 +1091,29 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
       .success-brand-row img + img { height: 36px; max-width: 52px; }
     }
     @media (prefers-reduced-motion: reduce) { .route-card,.bus-choice,.seat,.bus-success-dialog[open] { animation: none; transition: none; } }
+    .bus-ticket-recovery { width:min(640px,calc(100vw - 28px)); padding:34px; }
+    .bus-ticket-recovery > .bus-section-label { display:inline-flex; align-items:center; gap:8px; color:#aa622d; font-size:9px; font-weight:850; letter-spacing:.17em; }
+    .bus-ticket-recovery > .bus-section-label:before { width:7px;height:7px;border-radius:50%;background:var(--bus-orange);content:''; }
+    .bus-ticket-recovery h2 { margin-top:13px; }
+    .bus-ticket-recovery__lede { margin:0 0 22px!important; font-size:13px!important; }
+    .bus-ticket-recovery form { grid-template-columns:1fr 1fr; gap:12px; }
+    .bus-ticket-recovery form > label { align-content:start; }
+    .bus-ticket-recovery__send { grid-column:1/-1; }
+    .bus-ticket-recovery__code { grid-column:1/-1; grid-template-columns:1fr 1fr; align-items:end; }
+    .bus-ticket-recovery__status { grid-column:1/-1; }
+    .bus-ticket-recovery__results { margin-top:20px; }
+    .bus-ticket-recovery__results h3 { margin-bottom:5px; }
+    .bus-ticket-recovery__hint { margin:0 0 14px;color:var(--bus-muted);font-size:11px; }
+    .bus-recovered-ticket { position:relative; isolation:isolate; overflow:hidden; margin:13px 0; padding:9px; border:1px solid #ead9c5; border-radius:15px; background:linear-gradient(140deg,#fffaf4,#fff0dc 62%,#fffdfa); box-shadow:0 8px 22px rgba(92,51,18,.08); }
+    .bus-recovered-ticket:before { position:absolute; z-index:-1; top:-48px;right:-45px;width:150px;height:150px;border:1px solid rgba(238,126,34,.22);border-radius:50%;box-shadow:0 0 0 14px rgba(238,126,34,.04),0 0 0 28px rgba(238,126,34,.035);content:''; }
+    .bus-recovered-ticket .success-ticket__brand { background:linear-gradient(112deg,#19191e 0%,#25232a 60%,#542a14 100%); }
+    .bus-recovered-ticket .success-ticket__brand:after { position:absolute;top:0;left:0;width:100%;height:3px;background:linear-gradient(90deg,#f6811d,#ffc17c,#fff0d8);content:''; }
+    .bus-recovered-ticket .success-ticket__id small { color:#f2bd8d; }
+    .bus-recovered-ticket > span { position:relative; }
+    .bus-recovered-ticket > span:nth-of-type(2) strong { color:#c96c20; }
+    .recovered-ticket-date { display:flex; grid-column:1/-1;align-items:center;gap:7px;margin:5px 2px 1px;padding:9px 10px;border-top:1px dashed #dfc7ae;color:#6f6256;font-size:9px;font-weight:750;letter-spacing:.035em; }
+    .recovered-ticket-date strong { color:#a15c2c;font-size:8px;letter-spacing:.11em; }
+    .recovered-ticket-date i { color:var(--bus-orange);font-style:normal; }
+    @media(max-width:540px){.bus-ticket-recovery{padding:25px 19px}.bus-ticket-recovery form{grid-template-columns:1fr}.bus-ticket-recovery__send,.bus-ticket-recovery__status{grid-column:auto}.bus-ticket-recovery__code{grid-template-columns:1fr}.recovered-ticket-date{flex-wrap:wrap;font-size:8px}}
   </style>
 </SiteLayout>

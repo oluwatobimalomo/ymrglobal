@@ -1,0 +1,74 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+const url=(import.meta.env.PUBLIC_SUPABASE_URL||'').replace(/\/$/,'');
+const key=import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY||'';
+---
+<SiteLayout title="Route manifests | YMR Global" description="YMR bus coordinator manifests" current="bus-reservation">
+<main class="manifest-page" data-url={url} data-key={key}>
+  <header class="manifest-hero"><span class="manifest-eyebrow">YMR 2026 <i></i> TRANSPORT DESK</span><h1>Every seat.<br /><em>Accounted for.</em></h1><p>ROUTE MANIFESTS</p></header>
+  <section class="manifest-access" aria-labelledby="manifest-access-title">
+    <div class="manifest-section-head"><span>COORDINATOR ACCESS</span><h2 id="manifest-access-title">Open your route manifest.</h2></div>
+    <form data-form>
+      <label>Email address<input type="email" name="email" autocomplete="email" required placeholder="name@example.com" /></label>
+      <label>Phone number<input type="tel" name="phone" autocomplete="tel" required placeholder="+234 800 000 0000" /></label>
+      <button class="manifest-primary" type="button" data-send>Send code</button>
+      <div class="manifest-code" data-code hidden><label>6-digit code<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" /></label><button class="manifest-primary" type="button" data-verify>Verify and open manifests</button></div>
+      <p class="manifest-status" data-status role="status" aria-live="polite"></p>
+    </form>
+  </section>
+  <section class="manifest-results" data-results hidden aria-live="polite">
+    <div class="manifest-welcome"><span>ROUTE COORDINATOR</span><h2 data-welcome></h2><p data-summary></p></div>
+    <div class="manifest-workspace"><nav class="manifest-bus-list" data-buses aria-label="Buses on your route"></nav><article class="manifest-sheet" data-manifest><div class="manifest-empty"><h3>Choose a bus</h3><p>Your passenger list will appear here.</p></div></article></div>
+    <button class="manifest-download" type="button" data-download disabled>Download bus manifest</button>
+  </section>
+</main>
+<script>
+const root=document.querySelector('[data-url]'), form=document.querySelector('[data-form]'), status=document.querySelector('[data-status]');let activeBus=null, routeName='';
+const call=async(action)=>{const d=new FormData(form);const r=await fetch(`${root.dataset.url}/functions/v1/bus-payments`,{method:'POST',headers:{apikey:root.dataset.key,'Content-Type':'application/json'},body:JSON.stringify({action,purpose:'manifest',email:d.get('email'),phone_number:d.get('phone'),code:d.get('code')})});const x=await r.json();if(!r.ok)throw Error(x.error||'Unable to continue');return x};
+document.querySelector('[data-send]').onclick=async()=>{if(!form.reportValidity())return;const b=document.querySelector('[data-send]');b.disabled=true;status.textContent='Sending code…';try{await call('ticket_recovery_send');document.querySelector('[data-code]').hidden=false;status.textContent='Code sent. Check your inbox.';form.elements.code.focus()}catch(e){status.textContent=e.message}finally{b.disabled=false}};
+const escapeHtml=(s)=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.querySelector('[data-verify]').onclick=async()=>{const input=form.elements.code;if(!input.reportValidity())return;const b=document.querySelector('[data-verify]');b.disabled=true;status.textContent='Checking code…';try{const x=await call('manifest_recovery_verify');const buses=x.buses||[];routeName=x.route_name||'Your route';document.querySelector('[data-results]').hidden=false;document.querySelector('[data-welcome]').textContent=`Welcome, ${x.coordinator_name||'Coordinator'}.`;document.querySelector('[data-summary]').textContent=`There ${buses.length===1?'is':'are'} ${buses.length} ${buses.length===1?'bus':'buses'} on your route. ${buses.length===1?'Here is the manifest.':'Here are the manifests.'}`;const nav=document.querySelector('[data-buses]');nav.replaceChildren();buses.forEach((bus,i)=>{const button=document.createElement('button');button.type='button';button.className='manifest-bus-button';button.innerHTML=`<span class="manifest-bus-number">${String(i+1).padStart(2,'0')}</span><span>${escapeHtml(routeName)} Bus ${escapeHtml(bus.bus_number)}</span>`;button.onclick=()=>showBus(bus,button);nav.append(button)});status.textContent='';if(buses.length)showBus(buses[0],nav.firstElementChild)}catch(e){status.textContent=e.message}finally{b.disabled=false}};
+function showBus(bus,button){activeBus=bus;document.querySelectorAll('.manifest-bus-button').forEach(x=>x.classList.toggle('is-active',x===button));const seats=[...(bus.seats||[])].sort((a,b)=>Number(a.seat_number)-Number(b.seat_number));const sheet=document.querySelector('[data-manifest]');sheet.innerHTML=`<div class="manifest-sheet-top"><div><span>YMR 2026 · PASSENGER LIST</span><h3>${escapeHtml(routeName)} Bus ${escapeHtml(bus.bus_number)}</h3></div><b>${String(seats.length).padStart(2,'0')}<small>SEATS</small></b></div><div class="manifest-table-head"><span>SEAT</span><span>TICKET ID</span></div>${seats.map(s=>`<div class="manifest-row"><b>${String(s.seat_number).padStart(2,'0')}</b><span>${escapeHtml(s.ticket_id)}</span></div>`).join('')||'<p class="manifest-none">No confirmed seats on this bus.</p>'}<footer>YOUTH MISSION REVIVAL · ROUTE MANIFEST</footer>`;document.querySelector('[data-download]').disabled=!seats.length}
+document.querySelector('[data-download]').onclick=async()=>{
+  if(!activeBus)return;
+  const button=document.querySelector('[data-download]');button.disabled=true;button.textContent='Preparing PDF…';
+  try {
+    const {jsPDF}=await import('jspdf');
+    const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+    const seats=[...(activeBus.seats||[])].sort((a,b)=>Number(a.seat_number)-Number(b.seat_number));
+    const heading=()=>{
+      pdf.setFillColor(24,24,30);pdf.rect(0,0,210,53,'F');pdf.setFillColor(248,131,28);pdf.rect(0,0,210,3,'F');
+      pdf.setTextColor(248,131,28);pdf.setFont('helvetica','bold');pdf.setFontSize(9);pdf.text('YMR 2026  /  TRANSPORT DESK',16,17);
+      pdf.setTextColor(255,255,255);pdf.setFontSize(23);pdf.text(`${routeName} Bus ${activeBus.bus_number}`,16,31);
+      pdf.setFontSize(10);pdf.setTextColor(220,217,212);pdf.text(`COORDINATOR MANIFEST  /  ${seats.length} CONFIRMED SEATS`,16,42);
+      pdf.setTextColor(65,59,54);pdf.setFont('helvetica','bold');pdf.setFontSize(8);
+      pdf.text('SEAT',17,66);pdf.text('TICKET ID',39,66);pdf.text('SEAT',108,66);pdf.text('TICKET ID',130,66);
+      pdf.setDrawColor(235,224,211);pdf.line(16,70,194,70);
+    };
+    heading();
+    // Two vertical columns fit all 55 seats on one A4 page.
+    const rowsPerColumn=28,rowGap=6.8,startY=78;
+    seats.forEach((s,i)=>{
+      const column=Math.floor(i/rowsPerColumn),row=i%rowsPerColumn;
+      const x=column===0?16:107,y=startY+row*rowGap;
+      if(row%2===0){pdf.setFillColor(255,247,236);pdf.roundedRect(x,y-4.2,87,5.8,1,1,'F');}
+      pdf.setFont('helvetica','bold');pdf.setFontSize(7.5);pdf.setTextColor(190,83,10);pdf.text(String(s.seat_number).padStart(2,'0'),x+2,y);
+      pdf.setFont('helvetica','normal');pdf.setTextColor(38,36,33);pdf.text(String(s.ticket_id),x+23,y,{maxWidth:62});
+    });
+    for(let i=1;i<=pdf.getNumberOfPages();i++){pdf.setPage(i);pdf.setFontSize(8);pdf.setTextColor(110,100,90);pdf.text(`YOUTH MISSION REVIVAL  /  BOARDING MANIFEST     ${i}`,16,285);}
+    pdf.save(`YMR-${routeName.replace(/[^a-z0-9]+/gi,'-')}-Bus-${activeBus.bus_number}-Manifest.pdf`);
+  } catch {status.textContent='PDF could not be prepared. Please try again.';}
+  finally {button.disabled=false;button.textContent='Download bus manifest';}
+};
+</script>
+<style is:global>
+.manifest-page [hidden]{display:none!important}.manifest-page{--m-ink:#19191e;--m-orange:#f6811d;--m-muted:#81776e;max-width:1120px;margin:38px auto 90px;padding:0 28px;color:var(--m-ink)}.manifest-hero{position:relative;min-height:320px;overflow:hidden;padding:42px 48px;border-radius:24px;background:radial-gradient(ellipse at 88% 115%,rgba(246,129,29,.55),transparent 42%),linear-gradient(118deg,#18181e 0%,#2c2522 56%,#643113 100%);color:white}.manifest-hero:after{position:absolute;right:-105px;top:-180px;width:420px;height:420px;border:1px solid rgba(255,255,255,.13);border-radius:50%;box-shadow:0 0 0 34px rgba(255,255,255,.035),0 0 0 72px rgba(255,255,255,.025);content:''}.manifest-eyebrow,.manifest-section-head>span,.manifest-welcome>span{font-size:10px;font-weight:850;letter-spacing:.18em}.manifest-eyebrow{color:#ffd4ad}.manifest-eyebrow i{display:inline-block;width:5px;height:5px;margin:0 8px 2px;border-radius:50%;background:var(--m-orange)}.manifest-hero h1{position:relative;z-index:1;margin:30px 0 12px;font-size:clamp(42px,7vw,78px);line-height:.91;letter-spacing:-.075em}.manifest-hero h1 em{color:#ff9c48;font-style:normal}.manifest-hero>p{margin:0;font-size:10px;font-weight:800;letter-spacing:.22em;color:#d7c5b6}.manifest-route-mark{position:absolute;z-index:1;right:50px;bottom:38px;color:#ff9c48;font-size:78px;font-weight:300}.manifest-access,.manifest-results{margin-top:22px;padding:30px 34px;border:1px solid #e8e0d7;border-radius:20px;background:#fffdfa}.manifest-section-head{display:flex;align-items:baseline;justify-content:space-between;gap:15px;margin-bottom:24px}.manifest-section-head>span{color:#9a6c44}.manifest-section-head h2{margin:0;font-size:clamp(18px,3vw,25px);letter-spacing:-.045em}.manifest-access form{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:12px}.manifest-access label,.manifest-code label{display:grid;gap:8px;color:#514a44;font-size:11px;font-weight:750}.manifest-access input{width:100%;height:48px;padding:0 13px;border:1px solid #ded5cb;border-radius:9px;background:#fff;color:var(--m-ink);font:500 13px inherit}.manifest-access input:focus-visible{outline:3px solid #f6811d45;border-color:var(--m-orange)}.manifest-primary,.manifest-download{height:48px;padding:0 18px;border:0;border-radius:9px;background:var(--m-orange);color:#1d1915;font-size:12px;font-weight:850;cursor:pointer}.manifest-primary span{margin-left:14px}.manifest-primary:disabled,.manifest-download:disabled{opacity:.55;cursor:wait}.manifest-code{display:contents}.manifest-status{grid-column:1/-1;min-height:16px;margin:0;color:var(--m-muted);font-size:11px}.manifest-welcome{margin-bottom:24px}.manifest-welcome>span{color:#ad6a30}.manifest-welcome h2{margin:8px 0 4px;font-size:clamp(25px,4vw,38px);letter-spacing:-.06em}.manifest-welcome p{margin:0;color:var(--m-muted);font-size:13px}.manifest-workspace{display:grid;grid-template-columns:minmax(230px,.78fr) minmax(0,1.6fr);gap:15px;align-items:stretch}.manifest-bus-list{display:grid;align-content:start;gap:8px}.manifest-bus-button{display:grid;grid-template-columns:38px 1fr 18px;align-items:center;gap:10px;min-height:58px;padding:8px 12px;border:1px solid #e8e0d7;border-radius:11px;background:#fff;color:var(--m-ink);text-align:left;font-size:12px;font-weight:800;cursor:pointer}.manifest-bus-button:hover,.manifest-bus-button.is-active{border-color:#f6811d;background:#fff5e9}.manifest-bus-button b{color:#c8732d}.manifest-bus-number{display:grid;width:34px;height:34px;place-items:center;border-radius:8px;background:#f3ece4;color:#886342;font-size:10px}.manifest-bus-button.is-active .manifest-bus-number{background:#19191e;color:#ffad67}.manifest-sheet{min-height:360px;padding:23px;border:1px solid #e9e1d8;border-radius:13px;background:#fff}.manifest-empty{display:grid;min-height:310px;place-content:center;justify-items:center;text-align:center}.manifest-empty>span{display:grid;width:48px;height:48px;place-items:center;border-radius:50%;background:#fff1e2;color:#e7781a;font-size:25px}.manifest-empty h3{margin:14px 0 4px;font-size:18px;letter-spacing:-.04em}.manifest-empty p{margin:0;color:var(--m-muted);font-size:12px}.manifest-sheet-top{display:flex;justify-content:space-between;gap:12px;padding-bottom:18px;border-bottom:1px solid #eee5dc}.manifest-sheet-top span{color:#a77348;font-size:9px;font-weight:850;letter-spacing:.15em}.manifest-sheet-top h3{margin:7px 0 0;font-size:24px;letter-spacing:-.05em}.manifest-sheet-top>b{display:grid;align-content:center;justify-items:end;color:#e7781a;font-size:25px}.manifest-sheet-top small{font-size:8px;letter-spacing:.12em}.manifest-table-head,.manifest-row{display:grid;grid-template-columns:75px 1fr;align-items:center;gap:10px}.manifest-table-head{padding:17px 9px 9px;color:#94877b;font-size:9px;font-weight:850;letter-spacing:.12em}.manifest-row{min-height:35px;padding:5px 9px;border-radius:6px;font-size:11px}.manifest-row:nth-of-type(even){background:#fff7ec}.manifest-row>b{color:#d87524;font-variant-numeric:tabular-nums}.manifest-row span{font-weight:750}.manifest-sheet footer{margin-top:20px;padding-top:12px;border-top:1px solid #eee5dc;color:#a0958a;font-size:8px;font-weight:800;letter-spacing:.14em}.manifest-none{color:var(--m-muted);font-size:12px}.manifest-download{display:block;margin:15px 0 0 auto}.manifest-download span{margin-right:10px;font-size:17px}@media(max-width:760px){.manifest-page{margin:20px auto 60px;padding:0 14px}.manifest-hero{min-height:265px;padding:30px 25px}.manifest-route-mark{right:25px;font-size:55px}.manifest-access,.manifest-results{padding:23px 19px}.manifest-section-head{display:block}.manifest-section-head h2{margin-top:8px}.manifest-access form{grid-template-columns:1fr}.manifest-code{display:grid;gap:12px}.manifest-status{grid-column:auto}.manifest-workspace{grid-template-columns:1fr}.manifest-bus-list{grid-template-columns:repeat(2,minmax(0,1fr))}.manifest-bus-button{grid-template-columns:30px 1fr;gap:7px;font-size:10px}.manifest-bus-button>b{display:none}.manifest-bus-number{width:28px;height:28px}.manifest-sheet{min-height:300px;padding:17px}.manifest-download{width:100%}}
+
+/* Keep actions compact and centered at every screen size. */
+.manifest-access form .manifest-primary{grid-column:1/-1;justify-self:center;width:auto;min-width:130px;padding:0 22px}
+.manifest-access .manifest-code{display:contents}
+.manifest-access .manifest-code label{grid-column:1/-1;width:min(100%,280px);justify-self:center}
+.manifest-bus-button{grid-template-columns:38px 1fr}
+@media(max-width:760px){.manifest-bus-button{grid-template-columns:30px 1fr}}
+</style>
+</SiteLayout>
