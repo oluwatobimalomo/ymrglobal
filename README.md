@@ -57,3 +57,15 @@ The retreat photos are local copies of public assets from the current YMR websit
 The homepage opens directly on the content with a staggered headline reveal, grouped scroll reveals, and a scroll-reactive Three.js flame. Motion respects the reduced-motion preference, and all content remains visible if JavaScript or WebGL is unavailable.
 
 The countdown is set to midnight at the start of December 26, 2026 in Nigeria (WAT, UTC+1). Update `eventStart` in `src/components/Countdown.astro` if the event's official start time is later in the day.
+# Super-admin bus reassignment
+
+The private admin desk is available at `/bus-admin` and is not linked from the public navigation. It supports moving confirmed passengers to another bus on the same route and reallocating an empty route's final bus to another route. Coordinator tools remain limited to bulk reservation and manifest download.
+
+Before using it in production:
+
+1. Run `supabase/bus-admin-reassignment.sql` in the Supabase SQL Editor. It creates two restricted RPCs and does not change existing reservation data.
+2. Add `YMR_BUS_SUPERADMIN_CODE` as a Supabase Edge Function secret. Use a long, unique private value; do not add it as a `PUBLIC_` website variable.
+3. Deploy the updated `supabase/functions/bus-payments/index.ts` Edge Function.
+4. Open `/bus-admin`, enter the same code, and use the desk.
+
+Passenger moves preserve payment references and reservation group references. Ticket IDs are recalculated for the destination bus. A bus can be reallocated only if it is the route's final numbered bus and has no confirmed reservations or active checkouts; the source route must retain at least one bus. These checks run atomically in Postgres.

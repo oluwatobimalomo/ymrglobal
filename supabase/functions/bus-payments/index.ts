@@ -126,6 +126,59 @@ Deno.serve(async (request) => {
       return json({ received: true });
     }
     if (body.event) return json({ received: true });
+    if (body.action === 'admin_bus_fleet') {
+      const adminCode = Deno.env.get('YMR_BUS_SUPERADMIN_CODE') || '';
+      if (!adminCode || String(body.admin_code || '') !== adminCode) return json({ error: 'Super-admin access code is incorrect.' }, 403);
+      const { data, error } = await supabase.from('ymr_bus_fleet').select('id,bus_number,route_order,ymr_bus_routes(route_name,route_code)').order('route_order').order('bus_number');
+      if (error) throw error;
+      return json({ buses: data || [] });
+    }
+    if (body.action === 'admin_bus_reservations') {
+      const adminCode = Deno.env.get('YMR_BUS_SUPERADMIN_CODE') || '';
+      if (!adminCode || String(body.admin_code || '') !== adminCode) return json({ error: 'Super-admin access code is incorrect.' }, 403);
+      const busId = String(body.bus_id || '');
+      if (!busId || busId.length > 100) return json({ error: 'Choose a bus.' }, 400);
+      const { data, error } = await supabase.from('bus_seat_reservations').select('id,bus_id,route_name,bus_number,seat_number,ticket_id,full_name,phone_number,email,payment_reference,reservation_group_reference').eq('bus_id', busId).order('seat_number');
+      if (error) throw error;
+      return json({ reservations: data || [] });
+    }
+    if (body.action === 'admin_reassign_bus_seats') {
+      const adminCode = Deno.env.get('YMR_BUS_SUPERADMIN_CODE') || '';
+      if (!adminCode || String(body.admin_code || '') !== adminCode) return json({ error: 'Super-admin access code is incorrect.' }, 403);
+      const ids = body.reservation_ids;
+      const destinationBusId = String(body.destination_bus_id || '');
+      if (!Array.isArray(ids) || !ids.length || ids.length > 55 || ids.some((id) => typeof id !== 'string') || !destinationBusId) return json({ error: 'Choose passengers and a destination bus.' }, 400);
+      const { data, error } = await supabase.rpc('move_ymr_bus_reservations', { p_reservation_ids: ids, p_destination_bus_id: destinationBusId });
+      if (error) throw error;
+      if (!data?.ok) {
+        const message = data?.reason === 'not_enough_seats' ? 'There are not enough available seats on the destination bus for everyone selected.'
+          : data?.reason === 'seat_conflict' || data?.reason === 'seat_held' ? 'The destination seats changed while this move was processing. Refresh the buses and try again.'
+          : data?.reason === 'route_mismatch' ? 'Passengers can only be moved to another bus on the same route.'
+            : data?.reason === 'reservation_not_found' ? 'Some selected reservations no longer exist. Reload the bus manifest.'
+              : 'That move could not be completed. Reload and try again.';
+        return json({ error: message }, 409);
+      }
+      return json({ moved: data.moved });
+    }
+    if (body.action === 'admin_reassign_empty_bus') {
+      const adminCode = Deno.env.get('YMR_BUS_SUPERADMIN_CODE') || '';
+      if (!adminCode || String(body.admin_code || '') !== adminCode) return json({ error: 'Super-admin access code is incorrect.' }, 403);
+      const busId = String(body.bus_id || '');
+      const routeOrder = Number(body.destination_route_order);
+      if (!busId || !Number.isInteger(routeOrder) || routeOrder < 1 || routeOrder > 99) return json({ error: 'Choose a bus and destination route.' }, 400);
+      const { data, error } = await supabase.rpc('reassign_empty_ymr_bus', { p_bus_id: busId, p_destination_route_order: routeOrder });
+      if (error) throw error;
+      if (!data?.ok) {
+        const message = data?.reason === 'bus_not_empty' ? 'This bus still has confirmed reservations or active checkouts. Move or resolve those first.'
+          : data?.reason === 'source_not_last' ? 'Only the last numbered bus on a route can be reallocated, so the route numbering stays consecutive.'
+            : data?.reason === 'last_route_bus' ? 'A route must keep at least one bus.'
+            : data?.reason === 'same_route' ? 'Choose a different destination route.'
+              : data?.reason === 'destination_conflict' ? 'The destination bus number is already in use. Refresh the fleet and try again.'
+                : 'That bus could not be reallocated. Refresh the fleet and try again.';
+        return json({ error: message }, 409);
+      }
+      return json({ bus: data });
+    }
     if (body.action === 'ticket_recovery_send') {
       const purpose = body.purpose === 'manifest' ? 'manifest' : 'ticket';
       const email = normalizeEmail(body.email);
@@ -229,14 +282,14 @@ Deno.serve(async (request) => {
         const owned=(batches||[]).filter((b)=>normalizePhone(b.coordinator_phone)===phone);
         if(!owned.length)return json({error:'No confirmed route manifests were found for those details.'},404);
         const refs=owned.map((b)=>b.reference);
-        const {data:rows,error:rowsError}=await supabase.from('bus_seat_reservations').select('reservation_group_reference,route_name,bus_number,seat_number,ticket_id,departure_date').in('reservation_group_reference',refs).order('seat_number',{ascending:true});
+        const {data:rows,error:rowsError}=await supabase.from('bus_seat_reservations').select('bus_id,reservation_group_reference,route_name,bus_number,seat_number,ticket_id,departure_date,full_name,phone_number,email').in('reservation_group_reference',refs).order('seat_number',{ascending:true});
         if(rowsError)throw rowsError;
         const { error: consumeError } = await supabase.from('ymr_bus_ticket_recovery_codes').update({ consumed_at: new Date().toISOString() }).eq('purpose','manifest').eq('email',email).eq('phone_number',phone).is('consumed_at',null);
         if(consumeError)throw consumeError;
         const grouped=new Map<string,any>();
-        for(const row of rows||[]){const batch=owned.find((b)=>b.reference===row.reservation_group_reference);const k=String(row.bus_number);if(!grouped.has(k))grouped.set(k,{bus_number:row.bus_number,seats:[],route_name:row.route_name,departure_date:row.departure_date});grouped.get(k).seats.push({ticket_id:row.ticket_id,seat_number:row.seat_number});}
+        for(const row of rows||[]){const k=String(row.bus_id);if(!grouped.has(k))grouped.set(k,{bus_id:row.bus_id,bus_number:row.bus_number,seats:[],route_name:row.route_name,departure_date:row.departure_date});grouped.get(k).seats.push({ticket_id:row.ticket_id,seat_number:row.seat_number,full_name:row.full_name,phone_number:row.phone_number,email:row.email});}
         const first=owned[0];const firstBus=(rows||[])[0];
-        return json({coordinator_name:first.coordinator_name||'Coordinator',route_name:firstBus?.route_name||'Your route',buses:[...grouped.values()].sort((a,b)=>Number(a.bus_number)-Number(b.bus_number))});
+        return json({coordinator_name:first.coordinator_name||'Coordinator',route_name:firstBus?.route_name||'Your route',buses:[...grouped.values()].sort((a,b)=>String(a.bus_id).localeCompare(String(b.bus_id)))});
       }
       const { data: emailMatches, error: reservationLookupError } = await supabase.from('bus_seat_reservations')
         .select('id,phone_number,route_name,bus_number,seat_number,ticket_id,departure_date,reservation_group_reference,payment_reference')
