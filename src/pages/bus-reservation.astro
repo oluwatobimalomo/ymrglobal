@@ -169,25 +169,24 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
     const cancelPendingButton = page?.querySelector('[data-cancel-pending]');
     const fleet = [];
     const updatedRoutes = {
-      1: { route_name: 'Ilaro', bus_count: 2 },
-      2: { route_name: 'Sango Ota', bus_count: 3 },
-      3: { route_name: 'Ogbomoso/Oyo', bus_count: 1 },
-      4: { route_name: 'Osogbo', bus_count: 3 },
-      5: { route_name: 'Ile-Ife', bus_count: 3 },
-      6: { route_name: 'Ilesha', bus_count: 2 },
-      7: { route_name: 'Akure', bus_count: 2 },
-      8: { route_name: 'Ore', bus_count: 1 },
-      9: { route_name: 'Ilaje', bus_count: 1 },
-      10: { route_name: 'Ondo Town/Ile-Oluji', bus_count: 1 },
-      11: { route_name: 'Akoko/Owo', bus_count: 1 },
-      12: { route_name: 'Ado-Ekiti', bus_count: 2 },
-      13: { route_name: 'Ilorin', bus_count: 2 },
-      15: { route_name: 'Abeokuta', bus_count: 5 },
-      16: { route_name: 'Ijebu Ode', bus_count: 1 },
-      17: { route_name: 'Ago-Iwoye', bus_count: 1 },
-      18: { route_name: 'Ibadan', bus_count: 6 },
+      1: { route_name: 'Ilaro' },
+      2: { route_name: 'Sango Ota' },
+      3: { route_name: 'Ogbomoso/Oyo' },
+      4: { route_name: 'Osogbo' },
+      5: { route_name: 'Ile-Ife' },
+      6: { route_name: 'Ilesha' },
+      7: { route_name: 'Akure' },
+      8: { route_name: 'Ore' },
+      9: { route_name: 'Ilaje/Okitipupa' },
+      10: { route_name: 'Ondo Town/Ile-Oluji' },
+      11: { route_name: 'Akoko/Owo' },
+      12: { route_name: 'Ado-Ekiti' },
+      13: { route_name: 'Ilorin' },
+      15: { route_name: 'Abeokuta' },
+      16: { route_name: 'Ijebu Ode' },
+      17: { route_name: 'Ago-Iwoye' },
+      18: { route_name: 'Ibadan' },
     };
-    updatedRoutes[9].route_name = 'Ilaje/Okitipupa';
     const routeFares = { 1: 4000, 2: 5000, 3: 5000, 4: 5000, 5: 5000, 6: 5000, 7: 5000, 8: 5000, 9: 5000, 10: 5000, 11: 5000, 12: 5000, 13: 5000, 15: 4000, 16: 3000, 17: 4000, 18: 4000 };
     const paymentFunctionUrl = page?.dataset.paymentEndpoint || '';
     const formatNaira = (amount) => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(amount);
@@ -288,7 +287,7 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
         ...route,
         route_order: Number(route.route_order ?? route.id),
         route_name: updatedRoutes[Number(route.route_order ?? route.id)].route_name,
-        bus_count: updatedRoutes[Number(route.route_order ?? route.id)].bus_count,
+        bus_count: Number(route.bus_count),
         departure_date: '2026-12-27',
       }));
       matches.forEach((route) => routeGrid.append(createRouteButton(route)));
