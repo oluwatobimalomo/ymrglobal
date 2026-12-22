@@ -191,7 +191,7 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
     const paymentFunctionUrl = page?.dataset.paymentEndpoint || '';
     const formatNaira = (amount) => new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(amount);
     const seatsPerBus = 55;
-    const reservation = { route: null, bus: null, seat: null, seats: new Set(), occupied: new Set(), bulk: false };
+    const reservation = { route: null, bus: null, seat: null, seats: new Set(), occupied: new Set(), reserved: new Set(), bulk: false };
     const departureLabel = (date) => { const day = Number(String(date).slice(-2)); const suffix = day % 10 === 1 && day !== 11 ? 'st' : day % 10 === 2 && day !== 12 ? 'nd' : day % 10 === 3 && day !== 13 ? 'rd' : 'th'; return `${day}${suffix} December`; };
     const ticketId = (route, bus, seat) => `${route.route_code}-${String(bus.bus_number).padStart(2, '0')}-${String(seat).padStart(2, '0')}`;
     const seatLabel = (number) => `Seat ${String(number).padStart(2, '0')}`;
@@ -346,10 +346,11 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
       if (summary) summary.textContent = `${route.route_name} Bus ${bus.bus_number}`;
       if (seatGrid) seatGrid.replaceChildren();
       try {
-        const response = await fetch(`${availabilityEndpoint}?select=seat_number&bus_id=eq.${encodeURIComponent(bus.id)}`, { headers: { apikey: apiKey } });
+        const response = await fetch(`${availabilityEndpoint}?select=seat_number,reservation_label&bus_id=eq.${encodeURIComponent(bus.id)}`, { headers: { apikey: apiKey } });
         if (!response.ok) throw new Error('Seat availability could not be loaded. Please go back and try again.');
         const seats = await response.json();
         reservation.occupied = new Set(seats.map((item) => Number(item.seat_number)));
+        reservation.reserved = new Set(seats.filter((item) => item.reservation_label === 'R').map((item) => Number(item.seat_number)));
         renderSeatMap();
         if (seatNote) seatNote.textContent = reservation.bulk ? 'Select all seats this coordinator is paying for.' : 'Select one available seat to continue.';
       } catch (error) { if (seatNote) seatNote.textContent = error instanceof Error ? error.message : 'Unable to load seats.'; }
@@ -365,11 +366,13 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
         rowSeats.forEach((number, seatIndex) => {
         if (seatIndex === 2) { const gap = document.createElement('span'); gap.className = 'seat-aisle'; gap.setAttribute('aria-hidden', 'true'); rowElement.append(gap); }
         const button = document.createElement('button');
-        button.type = 'button'; button.className = 'seat'; button.textContent = String(number).padStart(2, '0');
-        button.setAttribute('aria-label', `${seatLabel(number)}${reservation.occupied.has(number) ? ', taken' : ', available'}`);
+        const isReserved = reservation.reserved.has(number);
+        button.type = 'button'; button.className = 'seat'; button.textContent = isReserved ? 'R' : String(number).padStart(2, '0');
+        button.setAttribute('aria-label', `${seatLabel(number)}${isReserved ? ', reserved by YMR' : reservation.occupied.has(number) ? ', taken' : ', available'}`);
         button.disabled = reservation.occupied.has(number);
         button.setAttribute('aria-pressed', String(reservation.seats.has(number)));
-        if (button.disabled) button.classList.add('is-taken');
+        if (isReserved) button.classList.add('is-reserved');
+        else if (button.disabled) button.classList.add('is-taken');
         if (reservation.seats.has(number)) button.classList.add('is-selected');
         button.addEventListener('click', () => {
           if (reservation.bulk) {
@@ -898,6 +901,7 @@ const paymentFunctionEndpoint = (import.meta.env.PUBLIC_SUPABASE_FUNCTIONS_URL |
     .seat.is-selected { border-color: #d36a0b; background: var(--bus-orange); color: #211911; box-shadow: inset 0 -4px 0 rgba(113,58,12,.16), 0 0 0 2px rgba(246,129,29,.15); }
     .seat.is-selected::before { background: rgba(60,35,13,.27); }
     .seat.is-taken { border-color: #e1dfdc; background: #e9e7e4; color: #aaa6a1; box-shadow: inset 0 -4px 0 #dedbd7; cursor: not-allowed; }
+    .seat.is-reserved { border-color: #4b5320; background: #4b5320; color: #fff; box-shadow: inset 0 -4px 0 rgba(0,0,0,.18); cursor: not-allowed; font-weight: 850; }
     .seat-aisle { display: block; width: 100%; min-height: 38px; border-right: 1px dashed #ece7e1; border-left: 1px dashed #ece7e1; background: linear-gradient(90deg,transparent,rgba(234,230,224,.22),transparent); }
     .bus-layout__rear { display: flex; justify-content: space-between; margin-top: 17px; padding-top: 12px; border-top: 1px dashed #d4d0cb; color: #8a847d; font-size: 8px; font-weight: 800; letter-spacing: .13em; }
     .bus-layout__rear span:last-child { color: #8d877f; font-size: 7px; }
