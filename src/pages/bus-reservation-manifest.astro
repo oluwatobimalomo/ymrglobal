@@ -28,35 +28,28 @@ const call=async(action)=>{const d=new FormData(form);const r=await fetch(`${roo
 document.querySelector('[data-send]').onclick=async()=>{if(!form.reportValidity())return;const b=document.querySelector('[data-send]');b.disabled=true;status.textContent='Sending code…';try{await call('ticket_recovery_send');document.querySelector('[data-code]').hidden=false;status.textContent='Code sent. Check your inbox.';form.elements.code.focus()}catch(e){status.textContent=e.message}finally{b.disabled=false}};
 const escapeHtml=(s)=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.querySelector('[data-verify]').onclick=async()=>{const input=form.elements.code;if(!input.reportValidity())return;const b=document.querySelector('[data-verify]');b.disabled=true;status.textContent='Checking code…';try{const x=await call('manifest_recovery_verify');const buses=x.buses||[];routeName=x.route_name||'Your route';document.querySelector('[data-results]').hidden=false;document.querySelector('[data-welcome]').textContent=`Welcome, ${x.coordinator_name||'Coordinator'}.`;document.querySelector('[data-summary]').textContent=`There ${buses.length===1?'is':'are'} ${buses.length} ${buses.length===1?'bus':'buses'} on your route. ${buses.length===1?'Here is the manifest.':'Here are the manifests.'}`;const nav=document.querySelector('[data-buses]');nav.replaceChildren();buses.forEach((bus,i)=>{const button=document.createElement('button');button.type='button';button.className='manifest-bus-button';button.innerHTML=`<span class="manifest-bus-number">${String(i+1).padStart(2,'0')}</span><span>${escapeHtml(routeName)} Bus ${escapeHtml(bus.bus_number)}</span>`;button.onclick=()=>showBus(bus,button);nav.append(button)});status.textContent='';if(buses.length)showBus(buses[0],nav.firstElementChild)}catch(e){status.textContent=e.message}finally{b.disabled=false}};
-function showBus(bus,button){activeBus=bus;document.querySelectorAll('.manifest-bus-button').forEach(x=>x.classList.toggle('is-active',x===button));const seats=[...(bus.seats||[])].sort((a,b)=>Number(a.seat_number)-Number(b.seat_number));const sheet=document.querySelector('[data-manifest]');sheet.innerHTML=`<div class="manifest-sheet-top"><div><span>YMR 2026 · PASSENGER LIST</span><h3>${escapeHtml(routeName)} Bus ${escapeHtml(bus.bus_number)}</h3></div><b>${String(seats.length).padStart(2,'0')}<small>SEATS</small></b></div><div class="manifest-table-head"><span>SEAT · PASSENGER · CONTACT</span></div>${seats.map(s=>`<div class="manifest-row"><b>${String(s.seat_number).padStart(2,'0')}</b><span><strong>${escapeHtml(s.full_name||'Passenger')}</strong><small>${escapeHtml(s.phone_number||'')} · ${escapeHtml(s.email||'')}</small><small>Ticket ${escapeHtml(s.ticket_id)}</small></span></div>`).join('')||'<p class="manifest-none">No confirmed seats on this bus.</p>'}<footer>YOUTH MISSION REVIVAL · ROUTE MANIFEST</footer>`;document.querySelector('[data-download]').disabled=!seats.length}
+function showBus(bus,button){activeBus=bus;document.querySelectorAll('.manifest-bus-button').forEach(x=>x.classList.toggle('is-active',x===button));const seats=[...(bus.seats||[])].sort((a,b)=>Number(a.seat_number)-Number(b.seat_number));const sheet=document.querySelector('[data-manifest]');sheet.innerHTML=`<div class="manifest-sheet-top"><div><span>YMR 2026 · PASSENGER LIST</span><h3>${escapeHtml(routeName)} Bus ${escapeHtml(bus.bus_number)}</h3></div><b>${String(seats.length).padStart(2,'0')}<small>SEATS</small></b></div>${seats.length?`<div class="manifest-screen-table"><table><thead><tr><th>Seat Number</th><th>Ticket ID</th><th>Name</th><th>Phone Number</th><th>Email Address</th></tr></thead><tbody>${seats.map(s=>`<tr><td>${String(s.seat_number).padStart(2,'0')}</td><td>${escapeHtml(s.ticket_id)}</td><td>${escapeHtml(s.full_name||'Passenger')}</td><td>${escapeHtml(s.phone_number||'')}</td><td>${escapeHtml(s.email||'')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="manifest-none">No confirmed seats on this bus.</p>'}<footer>YOUTH MISSION REVIVAL · ROUTE MANIFEST</footer>`;document.querySelector('[data-download]').disabled=!seats.length}
 document.querySelector('[data-download]').onclick=async()=>{
   if(!activeBus)return;
   const button=document.querySelector('[data-download]');button.disabled=true;button.textContent='Preparing PDF…';
   try {
     const {jsPDF}=await import('jspdf');
-    const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+    const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+    const loadLogo=async path=>{const image=new Image();image.src=path;await image.decode();const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;canvas.getContext('2d').drawImage(image,0,0);return canvas.toDataURL('image/png')};
+    const [officialLogo,anniversaryLogo]=await Promise.all([loadLogo('/images/brand/ymr-high-quality-logo.webp'),loadLogo('/images/brand/ymr-at-10-logo.webp')]);
     const seats=[...(activeBus.seats||[])].sort((a,b)=>Number(a.seat_number)-Number(b.seat_number));
-    const heading=()=>{
-      pdf.setFillColor(24,24,30);pdf.rect(0,0,210,53,'F');pdf.setFillColor(248,131,28);pdf.rect(0,0,210,3,'F');
-      pdf.setTextColor(248,131,28);pdf.setFont('helvetica','bold');pdf.setFontSize(9);pdf.text('YMR 2026  /  TRANSPORT DESK',16,17);
-      pdf.setTextColor(255,255,255);pdf.setFontSize(23);pdf.text(`${routeName} Bus ${activeBus.bus_number}`,16,31);
-      pdf.setFontSize(10);pdf.setTextColor(220,217,212);pdf.text(`COORDINATOR MANIFEST  /  ${seats.length} CONFIRMED SEATS`,16,42);
-      pdf.setTextColor(65,59,54);pdf.setFont('helvetica','bold');pdf.setFontSize(8);
-      pdf.text('SEAT / PASSENGER / CONTACT',17,66);pdf.text('SEAT / PASSENGER / CONTACT',108,66);
-      pdf.setDrawColor(235,224,211);pdf.line(16,70,194,70);
-    };
-    heading();
-    // Two vertical columns fit all 55 seats on one A4 page.
-    const rowsPerColumn=28,rowGap=6.8,startY=78;
-    seats.forEach((s,i)=>{
-      const column=Math.floor(i/rowsPerColumn),row=i%rowsPerColumn;
-      const x=column===0?16:107,y=startY+row*rowGap;
-      if(row%2===0){pdf.setFillColor(255,247,236);pdf.roundedRect(x,y-4.2,87,5.8,1,1,'F');}
-      pdf.setFont('helvetica','bold');pdf.setFontSize(7.5);pdf.setTextColor(190,83,10);pdf.text(String(s.seat_number).padStart(2,'0'),x+2,y);
-      pdf.setFont('helvetica','bold');pdf.setFontSize(6.8);pdf.setTextColor(38,36,33);pdf.text(String(s.full_name||'Passenger'),x+14,y,{maxWidth:71});
-      pdf.setFont('helvetica','normal');pdf.setFontSize(5.4);pdf.setTextColor(95,88,80);pdf.text(`${s.phone_number||''}  ${s.email||''}  ·  ${s.ticket_id}`,x+14,y+2.5,{maxWidth:71});
-    });
-    for(let i=1;i<=pdf.getNumberOfPages();i++){pdf.setPage(i);pdf.setFontSize(8);pdf.setTextColor(110,100,90);pdf.text(`YOUTH MISSION REVIVAL  /  BOARDING MANIFEST     ${i}`,16,285);}
+    const pageRows=30, xs=[12,34,82,151,201], widths=[20,46,67,48,84], rowH=5.05;
+    for(let start=0;start<seats.length;start+=pageRows){
+      if(start)pdf.addPage('a4','landscape');
+      pdf.setFillColor(24,24,30);pdf.rect(0,0,297,29,'F');pdf.setFillColor(248,131,28);pdf.rect(0,0,297,2.5,'F');pdf.setFillColor(255,255,255);pdf.roundedRect(12,5,64,19,2,2,'F');pdf.addImage(officialLogo,'PNG',14,7,28,15);pdf.addImage(anniversaryLogo,'PNG',44,7,30,15);
+      pdf.setTextColor(248,131,28);pdf.setFont('helvetica','bold');pdf.setFontSize(8);pdf.text('YMR 2026  /  TRANSPORT DESK',84,11);
+      pdf.setTextColor(255,255,255);pdf.setFontSize(17);pdf.text(`${routeName} Bus ${activeBus.bus_number}`,84,21);
+      pdf.setFontSize(8);pdf.setTextColor(220,217,212);pdf.text(`MANIFEST  ·  ${seats.length} CONFIRMED PASSENGERS  ·  PAGE ${Math.floor(start/pageRows)+1}`,285,20,{align:'right'});
+      const hy=36;pdf.setFillColor(247,240,231);pdf.roundedRect(12,hy-4,273,7,1,1,'F');pdf.setFont('helvetica','bold');pdf.setFontSize(7.5);pdf.setTextColor(92,73,55);
+      ['SEAT NUMBER','TICKET ID','NAME','PHONE NUMBER','EMAIL ADDRESS'].forEach((label,i)=>pdf.text(label,xs[i]+1,hy));
+      seats.slice(start,start+pageRows).forEach((s,index)=>{const y=hy+7+index*rowH;if(index%2===1){pdf.setFillColor(255,249,242);pdf.rect(12,y-3.5,273,rowH,'F')}const vals=[String(s.seat_number).padStart(2,'0'),s.ticket_id||'',s.full_name||'Passenger',s.phone_number||'',s.email||''];vals.forEach((value,i)=>{pdf.setFont('helvetica',i<2?'bold':'normal');pdf.setFontSize(7.5);pdf.setTextColor(i===0?188:45,i===0?83:43,i===0?12:40);const text=pdf.splitTextToSize(String(value),widths[i]-2)[0]||'';pdf.text(text,xs[i]+1,y,{maxWidth:widths[i]-2})})});
+      pdf.setFont('helvetica','normal');pdf.setFontSize(7);pdf.setTextColor(115,105,96);pdf.text('YOUNG MINISTERS RETREAT - BOARDING MANIFEST',12,204);pdf.text(`${Math.min(start+pageRows,seats.length)} of ${seats.length}`,285,204,{align:'right'});
+    }
     pdf.save(`YMR-${routeName.replace(/[^a-z0-9]+/gi,'-')}-Bus-${activeBus.bus_number}-Manifest.pdf`);
   } catch {status.textContent='PDF could not be prepared. Please try again.';}
   finally {button.disabled=false;button.textContent='Download bus manifest';}
@@ -71,5 +64,6 @@ document.querySelector('[data-download]').onclick=async()=>{
 .manifest-access .manifest-code label{grid-column:1/-1;width:min(100%,280px);justify-self:center}
 .manifest-bus-button{grid-template-columns:38px 1fr}
 @media(max-width:760px){.manifest-bus-button{grid-template-columns:30px 1fr}}
+.manifest-screen-table{overflow-x:auto;margin-top:16px}.manifest-screen-table table{width:100%;min-width:650px;border-collapse:collapse;font-size:11px}.manifest-screen-table th{padding:9px 7px;background:#f7f0e7;color:#76583e;text-align:left;font-size:9px;letter-spacing:.06em}.manifest-screen-table td{padding:8px 7px;border-bottom:1px solid #f0e9e2}.manifest-screen-table tbody tr:nth-child(even){background:#fff9f2}.manifest-screen-table td:first-child,.manifest-screen-table td:nth-child(2){font-weight:750;white-space:nowrap}
 </style>
 </SiteLayout>

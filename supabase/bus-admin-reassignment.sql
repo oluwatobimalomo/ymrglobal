@@ -36,6 +36,7 @@ begin
     where not exists(select 1 from public.bus_seat_reservations r where r.bus_id=p_destination_bus_id and r.seat_number=seats.seat_number)
       and not exists(select 1 from public.ymr_bus_seat_holds h where h.bus_id=p_destination_bus_id and h.seat_number=seats.seat_number)
       and not exists(select 1 from public.ymr_bus_bulk_seat_holds h where h.bus_id=p_destination_bus_id and h.seat_number=seats.seat_number)
+      and not exists(select 1 from public.ymr_bus_reserved_seats r where r.bus_id=p_destination_bus_id and r.seat_number=seats.seat_number)
     order by seats.seat_number
     limit cardinality(p_reservation_ids)
   ) free_seat;

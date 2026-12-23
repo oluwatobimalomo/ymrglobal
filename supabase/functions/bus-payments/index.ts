@@ -282,14 +282,27 @@ Deno.serve(async (request) => {
         const owned=(batches||[]).filter((b)=>normalizePhone(b.coordinator_phone)===phone);
         if(!owned.length)return json({error:'No confirmed route manifests were found for those details.'},404);
         const refs=owned.map((b)=>b.reference);
-        const {data:rows,error:rowsError}=await supabase.from('bus_seat_reservations').select('bus_id,reservation_group_reference,route_name,bus_number,seat_number,ticket_id,departure_date,full_name,phone_number,email').in('reservation_group_reference',refs).order('seat_number',{ascending:true});
+        const routeBusIds=[...new Set(owned.map((batch)=>String(batch.bus_id)))];
+        const {data:fleet,error:fleetError}=await supabase.from('ymr_bus_fleet').select('id,bus_number,ymr_bus_routes!inner(route_name,route_code,departure_date)').in('id',routeBusIds).order('bus_number');
+        if(fleetError)throw fleetError;
+        if(!fleet?.length)return json({error:'No buses were found for this route. Please contact YMR support.'},404);
+        const routeOrder=owned[0]?.bus_id;
+        const {data:routeRecord,error:routeError}=await supabase.from('ymr_bus_fleet').select('route_order').eq('id',routeOrder).maybeSingle();
+        if(routeError)throw routeError;
+        if(!routeRecord)return json({error:'The coordinator route could not be found.'},404);
+        const {data:allFleet,error:allFleetError}=await supabase.from('ymr_bus_fleet').select('id,bus_number,ymr_bus_routes!inner(route_name,route_code,departure_date)').eq('route_order',routeRecord.route_order).order('bus_number');
+        if(allFleetError)throw allFleetError;
+        const busIds=(allFleet||[]).map((bus)=>String(bus.id));
+        const {data:rows,error:rowsError}=await supabase.from('bus_seat_reservations').select('bus_id,reservation_group_reference,route_name,bus_number,seat_number,ticket_id,departure_date,full_name,phone_number,email').in('bus_id',busIds).order('seat_number',{ascending:true});
         if(rowsError)throw rowsError;
         const { error: consumeError } = await supabase.from('ymr_bus_ticket_recovery_codes').update({ consumed_at: new Date().toISOString() }).eq('purpose','manifest').eq('email',email).eq('phone_number',phone).is('consumed_at',null);
         if(consumeError)throw consumeError;
         const grouped=new Map<string,any>();
-        for(const row of rows||[]){const k=String(row.bus_id);if(!grouped.has(k))grouped.set(k,{bus_id:row.bus_id,bus_number:row.bus_number,seats:[],route_name:row.route_name,departure_date:row.departure_date});grouped.get(k).seats.push({ticket_id:row.ticket_id,seat_number:row.seat_number,full_name:row.full_name,phone_number:row.phone_number,email:row.email});}
-        const first=owned[0];const firstBus=(rows||[])[0];
-        return json({coordinator_name:first.coordinator_name||'Coordinator',route_name:firstBus?.route_name||'Your route',buses:[...grouped.values()].sort((a,b)=>String(a.bus_id).localeCompare(String(b.bus_id)))});
+        for(const bus of allFleet||[]){const route=Array.isArray(bus.ymr_bus_routes)?bus.ymr_bus_routes[0]:bus.ymr_bus_routes;grouped.set(String(bus.id),{bus_id:bus.id,bus_number:bus.bus_number,seats:[],route_name:route?.route_name||'',departure_date:route?.departure_date||''});}
+        for(const row of rows||[]){grouped.get(String(row.bus_id))?.seats.push({ticket_id:row.ticket_id,seat_number:row.seat_number,full_name:row.full_name,phone_number:row.phone_number,email:row.email});}
+        const first=owned[0];
+        const route=Array.isArray(allFleet?.[0]?.ymr_bus_routes)?allFleet?.[0]?.ymr_bus_routes[0]:allFleet?.[0]?.ymr_bus_routes;
+        return json({coordinator_name:first.coordinator_name||'Coordinator',route_name:route?.route_name||'Your route',buses:[...grouped.values()].sort((a,b)=>Number(a.bus_number)-Number(b.bus_number))});
       }
       const { data: emailMatches, error: reservationLookupError } = await supabase.from('bus_seat_reservations')
         .select('id,phone_number,route_name,bus_number,seat_number,ticket_id,departure_date,reservation_group_reference,payment_reference')
