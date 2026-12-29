@@ -1,0 +1,179 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+const url = (import.meta.env.PUBLIC_SUPABASE_URL || '').trim().replace(/\/$/, '');
+const key = (import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY || '').trim();
+---
+<SiteLayout title="Your Expectations | YMR Global" description="Write your expectations and share your prayer requests with the YMR prayer team.">
+  <main id="main" class="expectation" data-endpoint={url ? `${url}/functions/v1/expectation-submit` : ''} data-key={key}>
+    <div class="expectation__wrap">
+      <header class="expectation__intro"><span class="eyebrow">YMR 2026 · EXPECTATION CARD</span><h1>Write it in faith<span>.</span></h1><p>“...present your requests to God.” - Phil. 4:6</p></header>
+      <div class="expectation__desk">
+        <aside class="expectation__aside"><span class="eyebrow">A WORD TO HOLD ON TO</span><blockquote>“Write the vision, and make it plain upon tables, that he may run that readeth it.”</blockquote><cite>Habakkuk 2:2 · KJV</cite><div class="aside-line"></div><p>Every request is received by the YMR prayer team. Your words are kept private.</p></aside>
+        <form class="paper" data-form>
+          <div class="paper__heading"><span>PERSONAL PRAYER NOTES</span><span>YMR / 2026</span></div>
+          <h2>Dear Lord,</h2>
+          <div class="paper__contacts"><label>Name <small>Optional</small><input name="name" autocomplete="name" maxlength="100" placeholder="Name" /></label><label>Email address <small>Optional</small><input name="email" type="email" autocomplete="email" maxlength="200" placeholder="you@example.com" /></label></div>
+          <div class="expectation-lines" data-lines>
+            <label class="expectation-line"><span>Expectation 1</span><textarea name="request" required minlength="10" maxlength="2500" rows="4" placeholder="What are you trusting the Lord for?"></textarea></label>
+          </div>
+          <button class="add-line" type="button" data-add>Add expectation</button>
+          <label class="trap" aria-hidden="true">Leave empty<input name="website" tabindex="-1" autocomplete="off" /></label>
+          <div class="paper__footer"><button type="submit">Submit</button></div>
+          <p data-status role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+    <dialog class="expectation-dialog" data-success><div class="dialog-mark"><img src="/images/brand/ymr-site-logo.png" alt="YMR" /><img src="/images/brand/ymr-at-10-logo.webp" alt="YMR at 10" /></div><h2>Your expectation has been submitted.</h2><p>Your testimonies are next.</p><p data-email-notice hidden role="status"></p><button type="button" data-close>Done</button></dialog>
+  </main>
+  <script>
+    const root = document.querySelector<HTMLElement>('.expectation');
+    const form = root?.querySelector<HTMLFormElement>('[data-form]');
+    const status = root?.querySelector<HTMLElement>('[data-status]');
+    const dialog = root?.querySelector<HTMLDialogElement>('[data-success]');
+    const lines = root?.querySelector<HTMLElement>('[data-lines]');
+    root?.querySelector('[data-add]')?.addEventListener('click', () => {
+      if (!lines || lines.children.length >= 10) return;
+      const line = document.createElement('label');
+      line.className = 'expectation-line';
+      const title = document.createElement('span');
+      title.textContent = `Expectation ${lines.children.length + 1}`;
+      const input = document.createElement('textarea');
+      input.name = 'request'; input.rows = 4; input.maxLength = 2500;
+      input.placeholder = 'What are you trusting the Lord for?';
+      line.append(title, input); lines.append(line); input.focus();
+    });
+    form?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      if (data.get('website')) return;
+      const combined = data.getAll('request').map(v => String(v).trim()).filter(Boolean).map((v, i) => `${i + 1}. ${v}`).join('\n');
+      if (combined.length < 10 || combined.length > 2500) { if (status) status.textContent = 'Keep your combined expectations between 10 and 2,500 characters.'; return; }
+      const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+      if (!root?.dataset.endpoint || !root.dataset.key) { if (status) status.textContent = 'Submissions are temporarily unavailable. Please try again later.'; return; }
+      const notice = dialog?.querySelector<HTMLElement>('[data-email-notice]'); if (notice) notice.hidden = true;
+      if (button) button.disabled = true;
+      if (status) status.textContent = 'Sending your expectation…';
+      try {
+        const key = root.dataset.key;
+        const response = await fetch(root.dataset.endpoint, { method: 'POST', headers: { apikey: key, 'Content-Type': 'application/json' }, body: JSON.stringify({ name: String(data.get('name') || '').trim() || null, email: String(data.get('email') || '').trim() || null, prayer_request: combined }) });
+        if (!response.ok) throw new Error('Submission failed');
+        form.reset();
+        if (lines) while (lines.children.length > 1) lines.lastElementChild?.remove();
+        if (status) status.textContent = '';
+        dialog?.showModal();
+        const result = await response.json();
+        if (result.email_failed) {
+          const notice = dialog?.querySelector<HTMLElement>('[data-email-notice]');
+          if (notice) { notice.hidden = false; notice.textContent = 'Your card was saved, but the email could not be sent.'; }
+        }
+      } catch { if (status) status.textContent = 'Your request could not be sent. Please try again.'; }
+      finally { if (button) button.disabled = false; }
+    });
+    root?.querySelector('[data-close]')?.addEventListener('click', () => dialog?.close());
+  </script>
+</SiteLayout>
+
+<style is:global>
+  .expectation {
+    color: var(--ink);
+    background: radial-gradient(ellipse at 92% 0%, rgba(246,139,30,.12), transparent 35%), var(--paper);
+    padding: clamp(32px, 6vw, 80px) clamp(16px, 5vw, 72px) 72px;
+    min-height: 75vh;
+    font-family: var(--display);
+  }
+  .expectation .expectation__wrap { max-width: 1100px; margin: 0 auto; }
+  .expectation .expectation__intro { margin-bottom: clamp(24px, 4vw, 44px); }
+  .expectation .eyebrow, .expectation .paper__heading {
+    font: 750 11px/1.4 var(--display); letter-spacing: .13em; color: var(--ember-ink);
+  }
+  .expectation h1 {
+    font: 700 var(--type-display)/1.04 var(--display);
+    letter-spacing: -.065em; margin: 12px 0;
+  }
+  .expectation h1 span { color: var(--ember); }
+  .expectation__intro p, .expectation__aside p { color: var(--muted); line-height: 1.6; }
+  .expectation__intro p { margin: 0; font-size: 17px; }
+  .expectation .expectation__desk {
+    display: grid; grid-template-columns: minmax(0,.75fr) minmax(0,1.5fr);
+    gap: clamp(20px, 4vw, 48px); align-items: start;
+  }
+  .expectation .expectation__aside { padding: 24px 0; }
+  .expectation .expectation__aside blockquote {
+    margin: 16px 0; font: 650 clamp(22px, 3vw, 34px)/1.23 var(--display);
+    letter-spacing: -.045em; color: var(--ink);
+  }
+  .expectation .expectation__aside cite { font: 700 12px/1.4 var(--display); color: var(--ember-ink); }
+  .expectation .aside-line { width: 45px; height: 3px; background: var(--ember); margin: 24px 0; }
+  .expectation .paper {
+    min-width: 0; padding: clamp(20px, 4vw, 42px); position: relative;
+    background: var(--cream); border: 1px solid var(--line);
+    border-top: 4px solid var(--ember); border-radius: var(--radius-card);
+    box-shadow: 0 12px 30px rgba(33,29,26,.07);
+  }
+  .expectation .paper__heading {
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    border-bottom: 1px solid var(--line); padding-bottom: 14px;
+  }
+  .expectation .paper h2 {
+    font: 700 clamp(32px, 5vw, 52px)/1.1 var(--display);
+    letter-spacing: -.06em; margin: 20px 0;
+  }
+  .expectation .paper__contacts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+  .expectation .paper label { display: grid; gap: 6px; font: 700 14px/1.4 var(--display); color: var(--ink); }
+  .expectation .paper small { font-size: 12px; font-weight: 400; color: var(--muted); }
+  .expectation .paper input {
+    width: 100%; min-width: 0; background: transparent; color: var(--ink);
+    border: 1px solid var(--line); border-radius: var(--radius-control);
+    padding: 12px; font: 400 16px/1.4 var(--display);
+  }
+  .expectation .expectation-lines { display: grid; gap: 18px; margin-top: 24px; }
+  .expectation .paper .expectation-line textarea {
+    display: block; width: 100%; min-width: 0; height: 120px; min-height: 120px;
+    max-height: 120px; padding: 0 5px; border: 0; border-radius: 0;
+    resize: none; background: repeating-linear-gradient(to bottom, transparent 0, transparent 29px, var(--line) 29px, var(--line) 30px);
+    background-size: 100% 120px; background-repeat: no-repeat;
+    font: 400 16px/30px var(--display); color: var(--ink);
+  }
+  .expectation .expectation-line textarea::placeholder { color: var(--muted); opacity: 1; }
+  .expectation :is(button, input, textarea):focus-visible { outline: 2px solid var(--ember-ink); outline-offset: 3px; }
+  .expectation button {
+    cursor: pointer; border: 0; border-radius: var(--radius-control);
+    padding: 13px 20px; background: var(--ink); color: var(--cream);
+    font: 700 15px/1.3 var(--display);
+  }
+  .expectation button:disabled { opacity: .6; cursor: wait; }
+  .expectation .add-line {
+    margin-top: 16px; background: transparent; color: var(--ink); border: 1px solid var(--line);
+  }
+  .expectation .paper .trap { position: absolute; left: -9999px; }
+  .expectation .paper__footer { display: flex; justify-content: flex-end; margin-top: 22px; }
+  .expectation [data-status] { color: var(--muted); font-size: 14px; }
+  .expectation .expectation-dialog {
+    box-sizing: border-box; width: min(480px, calc(100vw - 32px)); max-width: calc(100vw - 32px);
+    max-height: calc(100dvh - 32px); overflow: auto; margin: auto;
+    padding: clamp(20px, 5vw, 36px); border: 1px solid var(--line);
+    border-radius: 20px; background: var(--cream); color: var(--ink); text-align: center;
+    box-shadow: 0 20px 60px rgba(33,29,26,.22);
+  }
+  .expectation .expectation-dialog::backdrop { background: rgba(24,20,17,.68); backdrop-filter: blur(4px); }
+  .expectation .dialog-mark {
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    width: fit-content; max-width: 100%; margin: 0 auto 20px; padding: 9px 14px;
+    border-radius: 12px; background: #19191e;
+  }
+  .expectation .dialog-mark img { display: block; width: 76px; height: 36px; object-fit: contain; }
+  .expectation .dialog-mark img + img { width: 45px; }
+  .expectation .expectation-dialog h2 {
+    font: 700 clamp(20px, 4.8vw, 28px)/1.18 var(--display);
+    letter-spacing: -.045em; white-space: normal; overflow-wrap: anywhere; margin: 0;
+  }
+  .expectation .expectation-dialog p { color: var(--ember-ink); font: 600 17px/1.45 var(--display); margin: 12px 0 20px; }
+  .expectation .expectation-dialog p[hidden] { display: none; }
+  .expectation .expectation-dialog button { background: var(--ember); color: var(--ink); min-width: 110px; }
+  @media (max-width: 740px) {
+    .expectation .expectation__desk { grid-template-columns: minmax(0,1fr); gap: 16px; }
+    .expectation .expectation__aside { order: 2; padding: 12px 4px; }
+    .expectation .paper__contacts { grid-template-columns: minmax(0,1fr); }
+    .expectation .paper__footer button { width: 100%; }
+  }
+</style>
