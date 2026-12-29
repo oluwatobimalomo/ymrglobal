@@ -5,3 +5,6 @@ verify_jwt = false
 
 [functions.expectation-submit]
 verify_jwt = false
+
+[functions.flame-bearer-submit]
+verify_jwt = false

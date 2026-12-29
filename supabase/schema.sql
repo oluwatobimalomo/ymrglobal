@@ -28,6 +28,11 @@ create table if not exists public.prayer_requests (
 create table if not exists public.testimony_submissions (
   id uuid primary key default gen_random_uuid(),
   name text not null,
+  gender text,
+  email text,
+  phone text,
+  mode_of_participation text,
+  location text,
   category text not null,
   testimony text not null,
   status text not null default 'pending',
@@ -54,7 +59,7 @@ revoke all on table public.testimony_submissions from public, anon, authenticate
 grant usage on schema public to anon;
 grant insert (name, email, prayer_focus, prayer_request)
   on table public.prayer_requests to anon;
-grant insert (name, category, testimony)
+grant insert (name, gender, email, phone, mode_of_participation, location, category, testimony)
   on table public.testimony_submissions to anon;
 
 drop policy if exists "Public can submit prayer requests" on public.prayer_requests;
