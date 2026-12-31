@@ -23,7 +23,7 @@ const key = (import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY || '').trim();
         </form>
       </div>
     </div>
-    <dialog class="expectation-dialog" data-success><div class="dialog-mark"><img src="/images/brand/ymr-site-logo.png" alt="YMR" /><img src="/images/brand/ymr-at-10-logo.webp" alt="YMR at 10" /></div><h2>Your expectation has been submitted.</h2><p>Your testimonies are next.</p><p data-email-notice hidden role="status"></p><button type="button" data-close>Done</button></dialog>
+    <dialog class="expectation-dialog" data-success><div class="dialog-mark"><img src="/images/brand/ymr-site-logo.png" alt="YMR" /><img src="/images/brand/ymr-at-10-logo.webp" alt="YMR at 10" /></div><h2>Your expectation has been submitted.</h2><p>Your testimonies are next.</p><p data-email-notice hidden role="status"></p><button type="button" data-download>Download Card</button></dialog>
   </main>
   <script>
     const root = document.querySelector<HTMLElement>('.expectation');
@@ -31,6 +31,7 @@ const key = (import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY || '').trim();
     const status = root?.querySelector<HTMLElement>('[data-status]');
     const dialog = root?.querySelector<HTMLDialogElement>('[data-success]');
     const lines = root?.querySelector<HTMLElement>('[data-lines]');
+    let savedCard: { name: string; expectations: string[] } = { name: '', expectations: [] };
     root?.querySelector('[data-add]')?.addEventListener('click', () => {
       if (!lines || lines.children.length >= 10) return;
       const line = document.createElement('label');
@@ -46,7 +47,9 @@ const key = (import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY || '').trim();
       event.preventDefault();
       const data = new FormData(form);
       if (data.get('website')) return;
-      const combined = data.getAll('request').map(v => String(v).trim()).filter(Boolean).map((v, i) => `${i + 1}. ${v}`).join('\n');
+      const expectations = data.getAll('request').map(v => String(v).trim()).filter(Boolean);
+      const combined = expectations.map((v, i) => `${i + 1}. ${v}`).join('\n');
+      savedCard = { name: String(data.get('name') || '').trim(), expectations };
       if (combined.length < 10 || combined.length > 2500) { if (status) status.textContent = 'Keep your combined expectations between 10 and 2,500 characters.'; return; }
       const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
       if (!root?.dataset.endpoint || !root.dataset.key) { if (status) status.textContent = 'Submissions are temporarily unavailable. Please try again later.'; return; }
@@ -69,7 +72,14 @@ const key = (import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY || '').trim();
       } catch { if (status) status.textContent = 'Your request could not be sent. Please try again.'; }
       finally { if (button) button.disabled = false; }
     });
-    root?.querySelector('[data-close]')?.addEventListener('click', () => dialog?.close());
+    root?.querySelector('[data-download]')?.addEventListener('click', async () => {
+      const canvas = document.createElement('canvas'); canvas.width = 1200; canvas.height = 1600; const ctx = canvas.getContext('2d'); if (!ctx) return;
+      ctx.fillStyle = '#f4f1eb'; ctx.fillRect(0,0,1200,1600); ctx.fillStyle = '#211d1a'; ctx.fillRect(70,70,1060,1460); ctx.fillStyle = '#f68b1e'; ctx.fillRect(70,70,1060,12);
+      ctx.fillStyle = '#19191e'; ctx.fillRect(95,110,1010,190); const logoOne=new Image();logoOne.src='/images/brand/ymr-site-logo.png';const logoTwo=new Image();logoTwo.src='/images/brand/ymr-at-10-logo.webp';await Promise.all([logoOne.decode(),logoTwo.decode()]);ctx.drawImage(logoOne,260,150,360,110);ctx.drawImage(logoTwo,675,145,185,120);ctx.fillStyle='#fffaf1';ctx.font='bold 34px Arial';ctx.textAlign='center';ctx.fillText('YOUR YMR 2026 EXPECTATION CARD',600,385);ctx.textAlign='left';ctx.font='28px Arial';ctx.fillText(savedCard.name ? `City Taker, ${savedCard.name}` : 'City Taker',120,470);
+      let y=560; ctx.font='bold 28px Arial'; savedCard.expectations.forEach((item,i)=>{ctx.fillStyle='#f68b1e';ctx.fillText('□',120,y);ctx.fillStyle='#fffaf1';const words=item.split(' ');let line='';for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>860){ctx.fillText(line,180,y);line=word;y+=42}else line=test}if(line)ctx.fillText(line,180,y);y+=62;});
+      const link=document.createElement('a');link.download='YMR-Expectation-Card.png';link.href=canvas.toDataURL('image/png');link.click();
+    });
+
   </script>
 </SiteLayout>
 

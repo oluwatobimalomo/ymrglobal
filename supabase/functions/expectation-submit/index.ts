@@ -27,26 +27,26 @@ Deno.serve(async req => {
     const from = 'YMR Global <prayers@ymrglobal.org>';
     if (!apiKey) return reply({ ok: true, email_failed: true });
     try {
-      const items = request.split('\n').filter(Boolean);
+      const items = request.split('\n').filter(Boolean).map(item => item.replace(/^\s*\d+\.\s*/, '')); 
       const rows = items.map(item => `<tr><td width="28" valign="top" style="padding:16px 8px 16px 0;border-bottom:1px solid #ded4c5;font:20px Arial,sans-serif;color:#99511d">□</td><td valign="top" style="padding:16px 0;border-bottom:1px solid #ded4c5;font:16px/1.55 Arial,Helvetica,sans-serif;color:#302820;white-space:pre-wrap">${escapeHtml(item)}</td></tr>`).join('');
       const html = `<!doctype html><html><head><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
       <body style="margin:0;padding:0;background-color:#f4f1eb;color:#211d1a;font-family:Arial,Helvetica,sans-serif">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#f4f1eb"><tr><td align="center" style="padding:24px 12px">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#fffaf1" style="max-width:540px;border:1px solid #ded9d1;border-radius:16px;overflow:hidden">
       <tr><td bgcolor="#211d1a" style="padding:18px 24px;border-bottom:4px solid #f68b1e">
-        <img src="cid:ymr-logo" width="126" alt="Young Ministers Retreat" style="display:block;width:126px;max-width:100%;height:auto;border:0">
+        <div style="background:#211d1a;border-radius:10px;padding:14px 18px;text-align:center"><img src="cid:ymr-logo" width="118" alt="Young Ministers Retreat" style="vertical-align:middle;max-width:48%;height:auto;border:0"><img src="https://ymrglobal.org/images/brand/ymr-at-10-logo.webp" width="58" alt="YMR at 10" style="vertical-align:middle;max-width:25%;height:auto;margin-left:14px;border:0"></div>
       </td></tr>
       <tr><td bgcolor="#fffaf1" style="padding:24px 24px 16px">
         <p style="margin:0 0 8px;font:bold 11px/1.4 Arial,Helvetica,sans-serif;letter-spacing:1.6px;color:#b65a00">YMR 2026 · EXPECTATION CARD</p>
-        <h1 style="margin:0;font:bold 25px/1.2 Arial,Helvetica,sans-serif;letter-spacing:-.5px;color:#211d1a">Your list of upcoming testimonies...</h1>
-        ${name ? `<p style="margin:12px 0 0;font:15px/1.5 Arial,Helvetica,sans-serif;color:#6c665f">Name · ${escapeHtml(name)}</p>` : ''}
+        <h1 style="margin:0;font:bold 19px/1.2 Arial,Helvetica,sans-serif;letter-spacing:-.35px;white-space:nowrap;color:#211d1a">Your list of upcoming testimonies...</h1>
+        ${name ? `<p style="margin:12px 0 0;font:15px/1.5 Arial,Helvetica,sans-serif;color:#6c665f">Dear City Taker ${escapeHtml(name.trim().split(/\s+/)[0])}</p>` : ''}
       </td></tr>
       <tr><td bgcolor="#fffaf1" style="padding:0 24px 24px">
-        <p style="margin:0;padding:14px 16px;background-color:#f4f1eb;border-left:3px solid #f68b1e;font:italic 16px/1.5 Georgia,serif;color:#211d1a">“...present your requests to God.” — Phil. 4:6</p>
+        
         <p style="font:14px/1.55 Arial,Helvetica,sans-serif;color:#6c665f;margin:18px 0 6px">Keep this card and check off each answered prayer as you return to your list.</p>
         <table width="100%" cellpadding="0" cellspacing="0" bgcolor="#fffaf1">${rows}</table>
-        <p style="margin:22px 0 12px;font:15px/1.65 Arial,Helvetica,sans-serif;color:#211d1a">We are standing in the gap with you and believe you will return next year rejoicing for answered prayers.</p>
-        <p style="margin:0;font:italic 24px/1.3 Georgia,serif;color:#b65a00">YMR Global</p>
+        <p style="margin:22px 0 12px;font:italic 14px/1.65 Arial,Helvetica,sans-serif;color:#8b847b">We are standing in the gap with you and believe you will return next year rejoicing for answered prayers.</p>
+        <p style="margin:0;font:600 15px/1.3 Arial,Helvetica,sans-serif;color:#6c665f">YMR Global</p>
       </td></tr></table></td></tr></table></body></html>`;
       const mail = await fetch('https://api.resend.com/emails', {
         method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
